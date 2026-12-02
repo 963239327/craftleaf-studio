@@ -712,6 +712,68 @@
             </div>
           </div>
 
+          <!-- #100: Locked Back-Cover Booklet Imposer & Fold Proof (ISO A4 & US Letter) — 14-Page Rulebook Comparison -->
+          <div id="bookletBackCoverSection" class="suit-fan-demo-box">
+            <div class="preflight-head">
+              <div>
+                <span class="pnp-badge" style="background:#dbeafe;color:#1e40af;">📖 ADDED 2 RULEBOOK PAGES &amp; YOUR BACK COVER TURNED BLANK?</span>
+                <h4 style="margin:4px 0 4px;font-size:15px;color:#0f172a;">Keep Your Rulebook's Back Cover on the Outside When Booklet Printing Needs Blank Pages</h4>
+                <p class="pnp-cross-desc" style="margin:0;">
+                  Add two pages to a 12-page rulebook (now <code>14 pages</code>) and naive booklet padding appends two blanks at the end — turning Sheet 1's outer face into <strong><code>Blank | 1</code></strong>!
+                  Inside the <strong>$12.99 Creator Kit</strong>, local <code>Booklet_Back_Cover_Imposer.html</code> + offline <code>impose_booklet_cli.py</code> lock the final page as the outside Back Cover, insert blanks immediately before it (folded order <code>1–13, Blank, Blank, 14</code>), and export checked <strong>ISO A4</strong> &amp; <strong>US Letter</strong> folded editions plus a separate <strong>Numbered Fold Proof</strong> (a 12-page input needs 0 blanks):
+                </p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="bkMode14LockedBtn" class="btn btn-primary" style="font-size:12px;">✅ 14p Locked (14 | 1)</button>
+                <button type="button" id="bkMode14NaiveBtn" class="btn" style="font-size:12px;">❌ 14p Naive Bug (Blank | 1)</button>
+                <button type="button" id="bkMode12Btn" class="btn" style="font-size:12px;">📄 12p (0 Blanks Needed)</button>
+              </div>
+            </div>
+
+            <div class="board-tiler-2col">
+              <!-- Left: Sheet 1 Outer Cover Face -->
+              <div id="bkOuterCard" class="pf-card pf-ok">
+                <div class="pf-card-top">
+                  <strong>1. Sheet 1 Front (Outer Cover Face)</strong>
+                  <span id="bkOuterBadge" class="pf-pill pf-pill-ok">OUTER 14 | 1 · BACK COVER LOCKED</span>
+                </div>
+                <svg viewBox="0 0 360 150" class="board-tiler-svg" aria-label="Sheet 1 outer face showing locked back cover page 14 on left and front cover page 1 on right">
+                  <rect id="bkLeftPanel" x="14" y="14" width="160" height="122" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2.5" />
+                  <text id="bkLeftNum" x="94" y="72" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="800">PAGE 14</text>
+                  <text id="bkLeftRole" x="94" y="94" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">Locked Back Cover</text>
+                  <line x1="180" y1="8" x2="180" y2="142" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 4" />
+                  <rect x="186" y="14" width="160" height="122" rx="6" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2" />
+                  <text x="266" y="72" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">PAGE 1</text>
+                  <text x="266" y="94" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">Front Cover</text>
+                </svg>
+                <p id="bkOuterCaption" class="pf-caption"><strong>4-Sheet A4 / US Letter Booklet (Locked):</strong> Outer Sheet 1 prints <code>14 | 1</code>; inner Sheet 1 prints <code>2 | Blank</code>. Back cover stays on the outside when folded.</p>
+              </div>
+
+              <!-- Right: Folded Reading Order & Sheet Proof -->
+              <div class="pf-card">
+                <div class="pf-card-top">
+                  <strong>2. Folded Reading Order &amp; 4-Sheet Proof</strong>
+                  <span id="bkOrderBadge" class="pf-pill pf-pill-ok">2 BLANKS BEFORE P.14</span>
+                </div>
+                <div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#0f172a;margin:8px 0;">
+                  <div id="bkOrderLine" style="font-weight:800;margin-bottom:6px;">Folded order: 1-13, Blank, Blank, 14</div>
+                  <div id="bkSheetsLine" style="font-size:11px;color:#475569;line-height:1.55;">Sheet 1: 14|1 &amp; 2|Blank · Sheet 2: Blank|3 &amp; 4|13 · Sheet 3: 12|5 &amp; 6|11 · Sheet 4 (Center): 10|7 &amp; 8|9</div>
+                </div>
+                <p id="bkScopeCaption" class="pf-caption">Scoped to one nested, stapled half-fold booklet (ISO A4 &amp; US Letter); software checks page order &amp; panel geometry only, with no commercial press or printer-feed promises.</p>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #cbd5e1;">
+              <span style="font-size:12px;color:#334155;">Preparing A4 + US Letter folded rulebooks? Anonymous 1-click check (0 checkout, 0 email, 0 upload):</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="val100BuyBtn" class="btn" style="font-size:11.5px;">👍 I would buy the $12.99 kit for this fold proof</button>
+                <button type="button" id="val100OwnBtn" class="btn" style="font-size:11.5px;">📦 I already own the kit</button>
+                <button type="button" id="val100FreeBtn" class="btn" style="font-size:11.5px;">🆓 Free imposition is enough</button>
+              </div>
+              <span id="val100Msg" style="font-size:11.5px;color:#047857;font-weight:700;width:100%;"></span>
+            </div>
+          </div>
+
           <div class="preflight-foot">
             <span class="preflight-note">
               <strong>Human judgment &amp; printer physics:</strong> Wrong card sizes, unmapped suit faces, and unplaceable protected board areas block export automatically rather than guessing or shrinking; software controls file boundaries, not individual printer paper-feed tolerances.
@@ -720,7 +782,8 @@
               <a href="../previews/poker_deck_preflight_sample_preview.pdf" target="_blank" rel="noopener" class="btn">👁️ Free Bleed Guide PDF</a>
               <a href="../previews/fanned_suit_mark_stamper_sample_preview.pdf" target="_blank" rel="noopener" class="btn">👁️ Free Suit-Mark Guide PDF</a>
               <a href="../previews/board_protected_join_tiler_sample_preview.pdf" target="_blank" rel="noopener" class="btn">👁️ Free Board-Tiler Guide PDF</a>
-              <a id="creatorKitPreflightLink" data-buy-event="cardsheet-creator-kit-preflight" href="https://stardustdemo.gumroad.com/l/tabletop-pnp-creator-kit" target="_blank" rel="noopener" class="btn btn-primary">🛠️ Get Deck Checker, Suit Stamper &amp; Board Tiler in Creator Kit ($12.99)</a>
+              <a href="../previews/booklet_back_cover_imposer_sample_preview.pdf" target="_blank" rel="noopener" class="btn">👁️ Free Booklet Fold Proof PDF</a>
+              <a id="creatorKitPreflightLink" data-buy-event="cardsheet-creator-kit-preflight" href="https://stardustdemo.gumroad.com/l/tabletop-pnp-creator-kit" target="_blank" rel="noopener" class="btn btn-primary">🛠️ Get All 4 PnP Pre-Print Tools in Creator Kit ($12.99)</a>
             </div>
           </div>
         </div>

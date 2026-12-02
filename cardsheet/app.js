@@ -1563,6 +1563,102 @@
       $('val97FreeBtn').addEventListener('click', function () { submitBoardTilerVote97('free'); });
     }
 
+    // #100: Locked Back-Cover Booklet Imposer & Fold Proof interactive 14p/12p comparison
+    function setBookletDemoMode100(mode) {
+      var b14L = $('bkMode14LockedBtn');
+      var b14N = $('bkMode14NaiveBtn');
+      var b12 = $('bkMode12Btn');
+      var outerCard = $('bkOuterCard');
+      var outerBadge = $('bkOuterBadge');
+      var leftPanel = $('bkLeftPanel');
+      var leftNum = $('bkLeftNum');
+      var leftRole = $('bkLeftRole');
+      var outerCap = $('bkOuterCaption');
+      var orderBadge = $('bkOrderBadge');
+      var orderLine = $('bkOrderLine');
+      var sheetsLine = $('bkSheetsLine');
+      if (!outerBadge || !orderLine) return;
+      [b14L, b14N, b12].forEach(function (b) { if (b) b.className = 'btn'; });
+      if (mode === 'naive14') {
+        if (b14N) b14N.className = 'btn btn-primary';
+        if (outerCard) outerCard.className = 'pf-card pf-err';
+        outerBadge.className = 'pf-pill pf-pill-err';
+        outerBadge.textContent = 'OUTER BLANK | 1 · BACK COVER BUG';
+        if (leftPanel) { leftPanel.setAttribute('fill', '#f1f5f9'); leftPanel.setAttribute('stroke', '#dc2626'); }
+        if (leftNum) { leftNum.setAttribute('fill', '#b91c1c'); leftNum.textContent = 'BLANK'; }
+        if (leftRole) { leftRole.setAttribute('fill', '#991b1b'); leftRole.textContent = 'Naive End Padding Bug!'; }
+        if (outerCap) outerCap.textContent = 'Naive 14p Padding Bug: Blanks append at the end, turning Sheet 1 outer left into Blank | 1 and burying original Page 14 inside on Sheet 2 Front (14 | 3).';
+        if (orderBadge) { orderBadge.className = 'pf-pill pf-pill-err'; orderBadge.textContent = 'BACK COVER BURIED ON SHEET 2'; }
+        orderLine.textContent = 'Folded order: 1-14, Blank, Blank (Blank becomes outside back cover!)';
+        if (sheetsLine) sheetsLine.textContent = 'Sheet 1: Blank|1 & 2|Blank · Sheet 2: 14|3 & 4|13 · Sheet 3: 12|5 & 6|11 · Sheet 4 (Center): 10|7 & 8|9';
+      } else if (mode === 'p12') {
+        if (b12) b12.className = 'btn btn-primary';
+        if (outerCard) outerCard.className = 'pf-card pf-ok';
+        outerBadge.className = 'pf-pill pf-pill-ok';
+        outerBadge.textContent = 'OUTER 12 | 1 · 0 BLANKS NEEDED';
+        if (leftPanel) { leftPanel.setAttribute('fill', '#0f172a'); leftPanel.setAttribute('stroke', '#10b981'); }
+        if (leftNum) { leftNum.setAttribute('fill', '#fef08a'); leftNum.textContent = 'PAGE 12'; }
+        if (leftRole) { leftRole.setAttribute('fill', '#cbd5e1'); leftRole.textContent = 'Back Cover (Exact Fit)'; }
+        if (outerCap) outerCap.textContent = '3-Sheet A4 / US Letter Booklet (12p): Already divisible by 4, so 0 blank pages are inserted and Sheet 1 outer face is 12 | 1.';
+        if (orderBadge) { orderBadge.className = 'pf-pill pf-pill-ok'; orderBadge.textContent = '0 BLANKS · 3 SHEETS'; }
+        orderLine.textContent = 'Folded order: 1-12 (0 blank pages inserted)';
+        if (sheetsLine) sheetsLine.textContent = 'Sheet 1: 12|1 & 2|11 · Sheet 2: 10|3 & 4|9 · Sheet 3 (Center): 8|5 & 6|7';
+      } else {
+        if (b14L) b14L.className = 'btn btn-primary';
+        if (outerCard) outerCard.className = 'pf-card pf-ok';
+        outerBadge.className = 'pf-pill pf-pill-ok';
+        outerBadge.textContent = 'OUTER 14 | 1 · BACK COVER LOCKED';
+        if (leftPanel) { leftPanel.setAttribute('fill', '#0f172a'); leftPanel.setAttribute('stroke', '#10b981'); }
+        if (leftNum) { leftNum.setAttribute('fill', '#fef08a'); leftNum.textContent = 'PAGE 14'; }
+        if (leftRole) { leftRole.setAttribute('fill', '#cbd5e1'); leftRole.textContent = 'Locked Back Cover'; }
+        if (outerCap) outerCap.textContent = '4-Sheet A4 / US Letter Booklet (Locked): Outer Sheet 1 prints 14 | 1; inner Sheet 1 prints 2 | Blank. Back cover stays on the outside when folded.';
+        if (orderBadge) { orderBadge.className = 'pf-pill pf-pill-ok'; orderBadge.textContent = '2 BLANKS BEFORE P.14'; }
+        orderLine.textContent = 'Folded order: 1-13, Blank, Blank, 14';
+        if (sheetsLine) sheetsLine.textContent = 'Sheet 1: 14|1 & 2|Blank · Sheet 2: Blank|3 & 4|13 · Sheet 3: 12|5 & 6|11 · Sheet 4 (Center): 10|7 & 8|9';
+      }
+    }
+
+    function submitBookletVote100(choice) {
+      var msgEl = $('val100Msg');
+      if (!msgEl) return;
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage && localStorage.getItem('craftleaf_val100_voted')) {
+          msgEl.textContent = 'Recorded once per browser — thank you!';
+          return;
+        }
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          localStorage.setItem('craftleaf_val100_voted', choice);
+        }
+      } catch (_e) {}
+      if (window.CraftLeafSDK && typeof window.CraftLeafSDK.trackEvent === 'function') {
+        window.CraftLeafSDK.trackEvent('idea100-' + choice, 'Idea 100 Booklet Back Cover Vote: ' + choice);
+      }
+      msgEl.textContent = 'Thank you — anonymous response recorded once for this browser.';
+    }
+
+    if ($('bkMode14LockedBtn') && $('bkMode14NaiveBtn') && $('bkMode12Btn')) {
+      try {
+        if (state.lang !== 'zh' && typeof localStorage !== 'undefined' && localStorage && !localStorage.getItem('craftleaf_val100_viewed')) {
+          localStorage.setItem('craftleaf_val100_viewed', '1');
+          if (window.CraftLeafSDK && typeof window.CraftLeafSDK.trackEvent === 'function') {
+            window.CraftLeafSDK.trackEvent('idea100-view', 'Idea 100 Locked Back Cover Booklet Comparison View');
+          }
+        }
+      } catch (_e) {}
+      $('bkMode14LockedBtn').addEventListener('click', function () { setBookletDemoMode100('locked14'); });
+      $('bkMode14NaiveBtn').addEventListener('click', function () { setBookletDemoMode100('naive14'); });
+      $('bkMode12Btn').addEventListener('click', function () { setBookletDemoMode100('p12'); });
+    }
+    if ($('val100BuyBtn')) {
+      $('val100BuyBtn').addEventListener('click', function () { submitBookletVote100('buy'); });
+    }
+    if ($('val100OwnBtn')) {
+      $('val100OwnBtn').addEventListener('click', function () { submitBookletVote100('own'); });
+    }
+    if ($('val100FreeBtn')) {
+      $('val100FreeBtn').addEventListener('click', function () { submitBookletVote100('free'); });
+    }
+
     // Workspace Mode Tabs
     $('tabCardsBtn').addEventListener('click', function () {
       state.workspaceTab = 'cards';
