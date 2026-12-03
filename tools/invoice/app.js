@@ -2113,6 +2113,179 @@
     return out;
   }
 
+  // =========================================================================
+  // Issue #104: Monthly Retainer Hours FIFO Rollover & Expiry Ledger
+  // =========================================================================
+  var SAMPLE_RETAINER_WORKED = [
+    { month: '2026-08', includedHours: '20', loggedHours: '12', note: 'Month 1: 8h unused (expires end of 2026-10)' },
+    { month: '2026-09', includedHours: '20', loggedHours: '5', note: 'Month 2: draws 5h from 2026-08' },
+    { month: '2026-10', includedHours: '20', loggedHours: '2', note: 'Month 3: draws 2h from 2026-08; 1h expires at close' },
+    { month: '2026-11', includedHours: '20', loggedHours: '25', note: 'Month 4: draws 20h M2 + 5h M3 -> 0h overage, 35h left' }
+  ];
+  var SAMPLE_RETAINER_CAP = [
+    { month: '2026-08', includedHours: '20', loggedHours: '4', note: '16h unused -> 10h cap trims 6h' },
+    { month: '2026-09', includedHours: '20', loggedHours: '15', note: '15h unused -> 10h cap trims 5h' },
+    { month: '2026-10', includedHours: '20', loggedHours: '28', note: 'Draws 10h M2 + 18h M3 -> 2h left, 0h overage' }
+  ];
+  var SAMPLE_RETAINER_OVERAGE = [
+    { month: '2026-08', includedHours: '20', loggedHours: '12', note: '8h unused from Month 1' },
+    { month: '2026-09', includedHours: '20', loggedHours: '5', note: '3h M1 + 20h M2' },
+    { month: '2026-10', includedHours: '20', loggedHours: '2', note: '1h M1 expires at close' },
+    { month: '2026-11', includedHours: '20', loggedHours: '62.5', note: '60h FIFO available -> 2.5h overage ($300)' }
+  ];
+  var SAMPLE_RETAINER_HOLD = [
+    { month: '2026-08', includedHours: '20', loggedHours: '12', note: 'Valid Month 1' },
+    { month: '2026-08', includedHours: '20', loggedHours: '5', note: 'Duplicate month label -> hold' },
+    { month: '2026-09', includedHours: '20', loggedHours: '-3', note: 'Negative logged hours -> hold' }
+  ];
+
+  function retParseNonNeg(raw) {
+    var s = String(raw === null || raw === undefined ? '' : raw).trim().replace(/[$,\s]/g, '');
+    if (!s || !/^[+]?\d+(?:\.\d+)?$/.test(s)) return { ok: false, value: 0 };
+    var n = Number(s);
+    if (!isFinite(n) || n < 0) return { ok: false, value: 0 };
+    return { ok: true, value: n };
+  }
+
+  function retFmtHours(mins) { return (mins / 60).toFixed(2); }
+  function retFmtMoney(cents) {
+    var sign = cents < 0 ? '-' : '';
+    var abs = Math.abs(Math.round(cents));
+    var d = Math.floor(abs / 100);
+    var c = abs % 100;
+    return sign + d + '.' + (c < 10 ? '0' + c : String(c));
+  }
+
+  function computeRetainerFifoRollover(monthRows, config) {
+    var cfg = config || {};
+    var rows = Array.isArray(monthRows) ? monthRows : [];
+    var holds = [];
+    var rmRaw = cfg.rolloverMonths !== undefined && cfg.rolloverMonths !== '' ? cfg.rolloverMonths : 2;
+    var rmNum = Number(rmRaw);
+    if (!isFinite(rmNum) || rmNum < 0 || Math.floor(rmNum) !== rmNum) {
+      holds.push({ code: 'INVALID_ROLLOVER_MONTHS', ref: String(rmRaw), detail: 'Rollover window must be a non-negative integer.' });
+    }
+    var rolloverMonths = Math.max(0, Math.floor(isFinite(rmNum) ? rmNum : 2));
+    var capRaw = cfg.rolloverCapHours;
+    var hasCap = capRaw !== undefined && capRaw !== null && String(capRaw).trim() !== '';
+    var capMins = null;
+    if (hasCap) {
+      var cp = retParseNonNeg(capRaw);
+      if (!cp.ok) holds.push({ code: 'INVALID_ROLLOVER_CAP', ref: String(capRaw), detail: 'Max carryover cap must be blank or non-negative hours.' });
+      else capMins = Math.round(cp.value * 60);
+    }
+    var rateRaw = cfg.overageRateUsd !== undefined && cfg.overageRateUsd !== '' ? cfg.overageRateUsd : 120;
+    var rp = retParseNonNeg(rateRaw);
+    if (!rp.ok) holds.push({ code: 'INVALID_OVERAGE_RATE', ref: String(rateRaw), detail: 'Overage rate must be a non-negative amount.' });
+    var overageRateCents = rp.ok ? Math.round(rp.value * 100) : 0;
+    if (!rows.length) holds.push({ code: 'NO_MONTH_ROWS', ref: '-', detail: 'Enter at least one monthly retainer row.' });
+
+    var seen = {};
+    var parsed = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i] || {};
+      var ml = String(r.month || '').trim();
+      if (!ml) holds.push({ code: 'MISSING_MONTH', ref: 'Row #' + (i + 1), detail: 'Month label is blank.' });
+      else if (seen[ml.toUpperCase()]) holds.push({ code: 'DUPLICATE_MONTH', ref: ml, detail: 'Duplicate month "' + ml + '" detected.' });
+      else seen[ml.toUpperCase()] = true;
+      var ip = retParseNonNeg(r.includedHours);
+      var lp = retParseNonNeg(r.loggedHours);
+      if (!ip.ok) holds.push({ code: 'INVALID_INCLUDED_HOURS', ref: ml || ('Row #' + (i + 1)), detail: 'IncludedHours must be >= 0.' });
+      if (!lp.ok) holds.push({ code: 'INVALID_LOGGED_HOURS', ref: ml || ('Row #' + (i + 1)), detail: 'LoggedHours must be >= 0.' });
+      parsed.push({
+        month: ml || ('Row #' + (i + 1)),
+        includedMins: ip.ok ? Math.round(ip.value * 60) : 0,
+        loggedMins: lp.ok ? Math.round(lp.value * 60) : 0,
+        note: String(r.note || '')
+      });
+    }
+    if (holds.length > 0) {
+      return {
+        status: 'HOLD_FOR_REVIEW', rolloverMonths: rolloverMonths, rolloverCapHours: hasCap && capMins !== null ? capMins / 60 : null,
+        overageRateCents: overageRateCents, holds: holds, months: [],
+        summary: { totalIncludedMins: 0, totalLoggedMins: 0, totalExpiredMins: 0, totalCappedMins: 0, totalOverageMins: 0, totalOverageCents: 0, endingFifoMins: 0, endingNaiveMins: 0, naiveOverstatementMins: 0 }
+      };
+    }
+
+    var buckets = [];
+    var monthsOut = [];
+    var cumInc = 0, cumLog = 0, totExp = 0, totCap = 0, totOvM = 0, totOvC = 0;
+    for (var m = 0; m < parsed.length; m++) {
+      var pr = parsed[m];
+      cumInc += pr.includedMins;
+      cumLog += pr.loggedMins;
+      buckets.push({ sourceMonth: pr.month, remainingMins: pr.includedMins, expiresAtCloseOfIdx: m + rolloverMonths });
+      var toDraw = pr.loggedMins;
+      var draws = [];
+      for (var b = 0; b < buckets.length && toDraw > 0; b++) {
+        if (buckets[b].remainingMins <= 0) continue;
+        var take = Math.min(buckets[b].remainingMins, toDraw);
+        buckets[b].remainingMins -= take;
+        toDraw -= take;
+        draws.push(buckets[b].sourceMonth + ':' + retFmtHours(take) + 'h');
+      }
+      var ovMins = toDraw;
+      var ovCents = Math.round((ovMins / 60) * overageRateCents);
+      totOvM += ovMins;
+      totOvC += ovCents;
+
+      var expMins = 0;
+      for (var e = 0; e < buckets.length; e++) {
+        if (buckets[e].remainingMins > 0 && buckets[e].expiresAtCloseOfIdx <= m) {
+          expMins += buckets[e].remainingMins;
+          buckets[e].remainingMins = 0;
+        }
+      }
+      totExp += expMins;
+
+      var cappedMins = 0;
+      if (capMins !== null) {
+        var totalRem = 0;
+        for (var t = 0; t < buckets.length; t++) totalRem += buckets[t].remainingMins;
+        if (totalRem > capMins) {
+          var trim = totalRem - capMins;
+          cappedMins = trim;
+          for (var c = 0; c < buckets.length && trim > 0; c++) {
+            if (buckets[c].remainingMins <= 0) continue;
+            var drop = Math.min(buckets[c].remainingMins, trim);
+            buckets[c].remainingMins -= drop;
+            trim -= drop;
+          }
+        }
+      }
+      totCap += cappedMins;
+
+      var endFifo = 0;
+      for (var a = 0; a < buckets.length; a++) endFifo += buckets[a].remainingMins;
+      var naiveBal = Math.max(0, cumInc - cumLog);
+      monthsOut.push({
+        month: pr.month, includedMins: pr.includedMins, loggedMins: pr.loggedMins,
+        drawBreakdown: draws.length ? draws.join(' + ') : 'None',
+        expiredMins: expMins, cappedMins: cappedMins, overageMins: ovMins, overageCents: ovCents,
+        endingFifoMins: endFifo, naiveBalanceMins: naiveBal, naiveDiffMins: naiveBal - endFifo, note: pr.note
+      });
+    }
+    var last = monthsOut[monthsOut.length - 1];
+    return {
+      status: 'READY', rolloverMonths: rolloverMonths, rolloverCapHours: hasCap && capMins !== null ? capMins / 60 : null,
+      overageRateCents: overageRateCents, holds: [], months: monthsOut,
+      summary: {
+        totalIncludedMins: cumInc, totalLoggedMins: cumLog, totalExpiredMins: totExp, totalCappedMins: totCap,
+        totalOverageMins: totOvM, totalOverageCents: totOvC, endingFifoMins: last.endingFifoMins,
+        endingNaiveMins: last.naiveBalanceMins, naiveOverstatementMins: last.naiveDiffMins
+      }
+    };
+  }
+
+  function serializeRetainerStatementCsv(res) {
+    function esc(v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; }
+    var out = [['Month', 'IncludedHours', 'LoggedHours', 'FIFO_DrawBreakdown', 'ExpiredAtCloseHours', 'CappedAtCloseHours', 'OverageHours', 'OverageFeeUSD', 'EndingFIFOBalanceHours', 'NaiveCumulativeBalanceHours', 'NaiveDiffHours'].map(esc).join(',')];
+    (res.months || []).forEach(function (m) {
+      out.push([m.month, retFmtHours(m.includedMins), retFmtHours(m.loggedMins), m.drawBreakdown, retFmtHours(m.expiredMins), retFmtHours(m.cappedMins), retFmtHours(m.overageMins), retFmtMoney(m.overageCents), retFmtHours(m.endingFifoMins), retFmtHours(m.naiveBalanceMins), (m.naiveDiffMins > 0 ? '+' : '') + retFmtHours(m.naiveDiffMins)].map(esc).join(','));
+    });
+    return out.join('\r\n');
+  }
+
   function generateQRSvg(rawText, fgColor) {
     var bytes = utf8Bytes(String(rawText || '').slice(0, 130));
     if (!bytes.length) return '';
@@ -2638,6 +2811,12 @@
     SAMPLE_PROGRESS_DRAFT_OVER: SAMPLE_PROGRESS_DRAFT_OVER,
     SAMPLE_PROGRESS_DRAFT_CLEAN: SAMPLE_PROGRESS_DRAFT_CLEAN,
     SAMPLE_PROGRESS_HOLD_HISTORY: SAMPLE_PROGRESS_HOLD_HISTORY,
+    computeRetainerFifoRollover: computeRetainerFifoRollover,
+    serializeRetainerStatementCsv: serializeRetainerStatementCsv,
+    SAMPLE_RETAINER_WORKED: SAMPLE_RETAINER_WORKED,
+    SAMPLE_RETAINER_CAP: SAMPLE_RETAINER_CAP,
+    SAMPLE_RETAINER_OVERAGE: SAMPLE_RETAINER_OVERAGE,
+    SAMPLE_RETAINER_HOLD: SAMPLE_RETAINER_HOLD,
     generateQRSvg: generateQRSvg
   };
 
@@ -2771,6 +2950,13 @@
       quoteRows: SAMPLE_PROGRESS_QUOTE.slice(),
       historyRows: SAMPLE_PROGRESS_HISTORY.slice(),
       draftRows: SAMPLE_PROGRESS_DRAFT_OVER.slice()
+    },
+    retainer: {
+      useDemo: true,
+      rolloverMonths: 2,
+      rolloverCapHours: '',
+      overageRateUsd: 120,
+      rows: SAMPLE_RETAINER_WORKED.slice()
     },
     doc: {
       docType: 'invoice',
@@ -3672,6 +3858,10 @@
       renderProgressPaperDom($('invoicePaper'));
       return;
     }
+    if (state.previewMode === 'retainer') {
+      renderRetainerPaperDom($('invoicePaper'));
+      return;
+    }
     var unlocked = isPro();
     var d = state.doc;
     var labels = DOC_LABELS[d.docLang] || DOC_LABELS.en;
@@ -4005,6 +4195,136 @@
     }
   }
 
+  function syncRetainerControls() {
+    if ($('retRolloverMonths')) $('retRolloverMonths').value = String(state.retainer.rolloverMonths);
+    if ($('retRolloverCap')) $('retRolloverCap').value = String(state.retainer.rolloverCapHours === null || state.retainer.rolloverCapHours === undefined ? '' : state.retainer.rolloverCapHours);
+    if ($('retOverageRate')) $('retOverageRate').value = String(state.retainer.overageRateUsd);
+    var res = computeRetainerFifoRollover(state.retainer.rows, state.retainer);
+    if ($('retSummaryBanner')) {
+      if (res.status !== 'READY') {
+        $('retSummaryBanner').textContent = '🛑 Held for review (' + res.holds.length + ' input issue(s) — resolve before invoicing overages)';
+      } else if (res.summary.naiveOverstatementMins > 0) {
+        $('retSummaryBanner').textContent =
+          '⚠️ FIFO Balance: ' + retFmtHours(res.summary.endingFifoMins) + 'h remaining · ' +
+          retFmtHours(res.summary.totalExpiredMins) + 'h expired · ' +
+          retFmtHours(res.summary.totalOverageMins) + 'h overage ($' + retFmtMoney(res.summary.totalOverageCents) +
+          ') — Naive cumulative overstates by +' + retFmtHours(res.summary.naiveOverstatementMins) + 'h';
+      } else {
+        $('retSummaryBanner').textContent =
+          '✓ FIFO Balance: ' + retFmtHours(res.summary.endingFifoMins) + 'h remaining · ' +
+          retFmtHours(res.summary.totalOverageMins) + 'h overage ($' + retFmtMoney(res.summary.totalOverageCents) + ')';
+      }
+    }
+    var rBox = $('retIssueBox');
+    if (rBox) {
+      while (rBox.firstChild) rBox.removeChild(rBox.firstChild);
+      if (res.holds.length > 0) {
+        rBox.style.display = 'block';
+        res.holds.forEach(function (h) {
+          var d = document.createElement('div');
+          d.textContent = '⚠️ [' + h.code + '] ' + h.ref + ': ' + h.detail;
+          rBox.appendChild(d);
+        });
+      } else {
+        rBox.style.display = 'none';
+      }
+    }
+  }
+
+  function renderRetainerPaperDom(paperEl) {
+    if (!paperEl) return;
+    while (paperEl.firstChild) paperEl.removeChild(paperEl.firstChild);
+    var res = computeRetainerFifoRollover(state.retainer.rows, state.retainer);
+    var wrap = document.createElement('div');
+    wrap.style.padding = '28px';
+    wrap.style.color = '#0f172a';
+
+    var h2 = document.createElement('h2');
+    h2.style.margin = '0 0 6px';
+    h2.style.fontSize = '20px';
+    h2.textContent = 'MONTHLY RETAINER FIFO ROLLOVER & EXPIRY STATEMENT';
+    wrap.appendChild(h2);
+
+    var meta = document.createElement('p');
+    meta.style.margin = '0 0 14px';
+    meta.style.fontSize = '12.5px';
+    meta.style.color = '#475569';
+    meta.textContent =
+      'Policy: ' + res.rolloverMonths + '-month FIFO rollover window' +
+      (res.rolloverCapHours !== null ? ' · Max carryover cap ' + res.rolloverCapHours + 'h' : ' · No carryover cap') +
+      ' · Overage rate $' + retFmtMoney(res.overageRateCents) + '/hr · Prepared ' + todayIso;
+    wrap.appendChild(meta);
+
+    if (res.status !== 'READY') {
+      var holdP = document.createElement('p');
+      holdP.style.padding = '10px 12px';
+      holdP.style.background = '#fef2f2';
+      holdP.style.color = '#991b1b';
+      holdP.style.borderRadius = '8px';
+      holdP.style.fontWeight = '700';
+      holdP.textContent = 'HOLD FOR REVIEW — ' + res.holds.map(function (h) { return h.code + ': ' + h.detail; }).join(' | ');
+      wrap.appendChild(holdP);
+      paperEl.appendChild(wrap);
+      return;
+    }
+
+    var tbl = document.createElement('table');
+    tbl.style.width = '100%';
+    tbl.style.borderCollapse = 'collapse';
+    tbl.style.fontSize = '12px';
+    var thead = document.createElement('thead');
+    var htr = document.createElement('tr');
+    ['Month', 'Included', 'Logged', 'FIFO Draw', 'Expired', 'Capped', 'Overage', 'FIFO End', 'Naive End'].forEach(function (lbl) {
+      var th = document.createElement('th');
+      th.style.textAlign = 'left';
+      th.style.padding = '7px 6px';
+      th.style.borderBottom = '2px solid #cbd5e1';
+      th.style.background = '#f1f5f9';
+      th.textContent = lbl;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+
+    var tb = document.createElement('tbody');
+    res.months.forEach(function (m) {
+      var tr = document.createElement('tr');
+      [
+        m.month,
+        retFmtHours(m.includedMins) + 'h',
+        retFmtHours(m.loggedMins) + 'h',
+        m.drawBreakdown,
+        retFmtHours(m.expiredMins) + 'h',
+        retFmtHours(m.cappedMins) + 'h',
+        retFmtHours(m.overageMins) + 'h ($' + retFmtMoney(m.overageCents) + ')',
+        retFmtHours(m.endingFifoMins) + 'h',
+        retFmtHours(m.naiveBalanceMins) + 'h'
+      ].forEach(function (val, idx) {
+        var td = document.createElement('td');
+        td.style.padding = '7px 6px';
+        td.style.borderBottom = '1px solid #e2e8f0';
+        if (idx === 0 || idx === 7) td.style.fontWeight = '700';
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    wrap.appendChild(tbl);
+
+    var foot = document.createElement('p');
+    foot.style.margin = '14px 0 0';
+    foot.style.fontSize = '11.5px';
+    foot.style.color = '#64748b';
+    foot.textContent =
+      'Summary: FIFO Ending Balance = ' + retFmtHours(res.summary.endingFifoMins) + 'h | Expired = ' +
+      retFmtHours(res.summary.totalExpiredMins) + 'h | Capped = ' + retFmtHours(res.summary.totalCappedMins) +
+      'h | Billable Overage = ' + retFmtHours(res.summary.totalOverageMins) + 'h ($' + retFmtMoney(res.summary.totalOverageCents) +
+      '). Operational balance statement only — not legal contract drafting or payment collection.';
+    wrap.appendChild(foot);
+    paperEl.appendChild(wrap);
+  }
+
   function renderCrmPanel() {
     var listEl = $('crmSavedList');
     listEl.innerHTML = '';
@@ -4017,6 +4337,7 @@
     if ($('crmTabUnbilled')) $('crmTabUnbilled').classList.toggle('active', state.crmTab === 'unbilled');
     if ($('crmTabOverlap')) $('crmTabOverlap').classList.toggle('active', state.crmTab === 'overlap');
     if ($('crmTabProgress')) $('crmTabProgress').classList.toggle('active', state.crmTab === 'progress');
+    if ($('crmTabRetainer')) $('crmTabRetainer').classList.toggle('active', state.crmTab === 'retainer');
 
     $('crmActionsClients').style.display = state.crmTab === 'clients' ? 'flex' : 'none';
     $('crmActionsCatalog').style.display = state.crmTab === 'catalog' ? 'flex' : 'none';
@@ -4025,7 +4346,8 @@
     if ($('crmUnbilledPane')) $('crmUnbilledPane').style.display = state.crmTab === 'unbilled' ? 'block' : 'none';
     if ($('crmOverlapPane')) $('crmOverlapPane').style.display = state.crmTab === 'overlap' ? 'block' : 'none';
     if ($('crmProgressPane')) $('crmProgressPane').style.display = state.crmTab === 'progress' ? 'block' : 'none';
-    listEl.style.display = (state.crmTab === 'statement' || state.crmTab === 'unbilled' || state.crmTab === 'overlap' || state.crmTab === 'progress') ? 'none' : 'flex';
+    if ($('crmRetainerPane')) $('crmRetainerPane').style.display = state.crmTab === 'retainer' ? 'block' : 'none';
+    listEl.style.display = (state.crmTab === 'statement' || state.crmTab === 'unbilled' || state.crmTab === 'overlap' || state.crmTab === 'progress' || state.crmTab === 'retainer') ? 'none' : 'flex';
 
     if (state.crmTab === 'statement') {
       if (!state.stmt.useDemo && !crmData.ledger.length) {
@@ -4049,6 +4371,11 @@
 
     if (state.crmTab === 'progress') {
       syncProgressControls();
+      return;
+    }
+
+    if (state.crmTab === 'retainer') {
+      syncRetainerControls();
       return;
     }
 
@@ -4421,6 +4748,7 @@
     var startInUnbilledMode = false;
     var startInOverlapMode = false;
     var startInProgressMode = false;
+    var startInRetainerMode = false;
     try {
       var params = new URLSearchParams(window.location.search || '');
       if (params.get('template')) {
@@ -4435,6 +4763,8 @@
         startInOverlapMode = true;
       } else if (params.get('mode') === 'progress') {
         startInProgressMode = true;
+      } else if (params.get('mode') === 'retainer') {
+        startInRetainerMode = true;
       }
       var savedLang = localStorage.getItem('craftleaf_lang');
       if (params.get('lang') === 'zh' || params.get('lang') === 'en') {
@@ -5021,6 +5351,86 @@
       });
     }
 
+    if ($('crmTabRetainer')) {
+      $('crmTabRetainer').addEventListener('click', function () {
+        state.crmTab = 'retainer';
+        state.previewMode = 'retainer';
+        renderCrmPanel();
+        updateInvoicePreview();
+      });
+    }
+    if ($('loadRetWorkedBtn')) {
+      $('loadRetWorkedBtn').addEventListener('click', function () {
+        state.retainer.rolloverMonths = 2; state.retainer.rolloverCapHours = ''; state.retainer.overageRateUsd = 120;
+        state.retainer.rows = SAMPLE_RETAINER_WORKED.slice();
+        state.previewMode = 'retainer';
+        syncRetainerControls(); updateInvoicePreview();
+      });
+    }
+    if ($('loadRetCapBtn')) {
+      $('loadRetCapBtn').addEventListener('click', function () {
+        state.retainer.rolloverMonths = 2; state.retainer.rolloverCapHours = '10'; state.retainer.overageRateUsd = 120;
+        state.retainer.rows = SAMPLE_RETAINER_CAP.slice();
+        state.previewMode = 'retainer';
+        syncRetainerControls(); updateInvoicePreview();
+      });
+    }
+    if ($('loadRetOverageBtn')) {
+      $('loadRetOverageBtn').addEventListener('click', function () {
+        state.retainer.rolloverMonths = 2; state.retainer.rolloverCapHours = ''; state.retainer.overageRateUsd = 120;
+        state.retainer.rows = SAMPLE_RETAINER_OVERAGE.slice();
+        state.previewMode = 'retainer';
+        syncRetainerControls(); updateInvoicePreview();
+      });
+    }
+    if ($('loadRetHoldBtn')) {
+      $('loadRetHoldBtn').addEventListener('click', function () {
+        state.retainer.rolloverMonths = 2; state.retainer.rolloverCapHours = ''; state.retainer.overageRateUsd = 120;
+        state.retainer.rows = SAMPLE_RETAINER_HOLD.slice();
+        state.previewMode = 'retainer';
+        syncRetainerControls(); updateInvoicePreview();
+      });
+    }
+    ['retRolloverMonths', 'retRolloverCap', 'retOverageRate'].forEach(function (id) {
+      if ($(id)) {
+        $(id).addEventListener('input', function () {
+          state.retainer.rolloverMonths = $('retRolloverMonths').value;
+          state.retainer.rolloverCapHours = $('retRolloverCap').value;
+          state.retainer.overageRateUsd = $('retOverageRate').value;
+          syncRetainerControls();
+          updateInvoicePreview();
+        });
+      }
+    });
+    if ($('exportRetCsvBtn')) {
+      $('exportRetCsvBtn').addEventListener('click', function () {
+        var res = computeRetainerFifoRollover(state.retainer.rows, state.retainer);
+        var blob = new Blob(['\uFEFF' + serializeRetainerStatementCsv(res)], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'retainer-fifo-balance-statement-' + todayIso + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }
+    if ($('printRetBtn')) {
+      $('printRetBtn').addEventListener('click', function () {
+        prepareVectorPrint();
+        window.print();
+      });
+    }
+    if ($('backFromRetainerBtn')) {
+      $('backFromRetainerBtn').addEventListener('click', function () {
+        state.previewMode = 'invoice';
+        state.crmTab = 'clients';
+        renderCrmPanel();
+        updateInvoicePreview();
+      });
+    }
+
     if ($('importLedgerCsvBtn') && $('ledgerCsvFileInput')) {
       $('importLedgerCsvBtn').addEventListener('click', function () {
         if (!isPro()) { openUnlockModal(); return; }
@@ -5163,6 +5573,9 @@
       } else if (startInProgressMode) {
         state.crmTab = 'progress';
         state.previewMode = 'progress';
+      } else if (startInRetainerMode) {
+        state.crmTab = 'retainer';
+        state.previewMode = 'retainer';
       }
       renderCrmPanel();
       updateInvoicePreview();

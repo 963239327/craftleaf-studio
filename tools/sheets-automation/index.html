@@ -909,6 +909,81 @@ LOG-02 | GC-058 | R25 | 18.00</textarea>
       </div>
     </section>
 
+    <section id="inboundFreightAllocatorSection" class="panel" style="margin-top:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span class="pill" style="margin-bottom:6px;">
+            <span data-lang="en">📦 NEW IN PACK · MACRO-FREE .XLSX + LOCAL SLIP · INBOUND FREIGHT BILL ALLOCATOR</span>
+            <span data-lang="zh">📦 新增免宏工作簿 (.XLSX + 本地分摊单) · 入库运费按实收商品逐分精准分摊</span>
+          </span>
+          <h2 style="margin:4px 0 4px;font-size:19px;">
+            <span data-lang="en">Split an Inbound Carrier Freight Bill Across Only the Stock That Rode on That Shipment</span>
+            <span data-lang="zh">将单独开具的物流运费账单，仅按本次同车实收商品精准分摊（本地自提/未到货自动计 0）</span>
+          </h2>
+          <p style="margin:0;font-size:13px;color:var(--muted);max-width:860px;">
+            <span data-lang="en">Worked Receiving Example: One <strong>$10.01</strong> carrier bill covers <strong>6 mugs @ 0.5 kg</strong> (3.0 kg) and <strong>2 stands @ 3.0 kg</strong> (6.0 kg). By received weight, mugs receive <strong>$3.34</strong>, stands receive <strong>$6.67</strong>, and local-pickup or still-on-order lines receive <strong>$0.00</strong> — tying to <strong>$10.01 ($0.00 variance)</strong>. Toggle Weight vs. Quantity, and test how missing weights or duplicate carrier bills immediately <strong>HOLD for review</strong> instead of silently distributing the balance. Included as <code>16_Inbound_Freight_Bill_Allocator.xlsx</code> (Worked + Blank) + offline HTML slip in the Small-Biz Sheets Pack above.</span>
+            <span data-lang="zh">实战收货算例：一张 <strong>$10.01</strong> 物流账单承运 <strong>6 个马克杯（单重 0.5 kg）</strong> 与 <strong>2 个陈列架（单重 3.0 kg）</strong>。按实收重量分摊，马克杯分摊 <strong>$3.34</strong>、陈列架分摊 <strong>$6.67</strong>，本地自提与未到货补发行严格计 <strong>$0.00</strong>，合计精准对齐 <strong>$10.01（0 误差）</strong>。缺重量或重复物流账单自动拦截待复核，绝不静默平摊。已包含在 <code>16_Inbound_Freight_Bill_Allocator.xlsx</code>（含算例版 + 空白版）与离线分摊单中。</span>
+          </p>
+        </div>
+        <a class="btn btn-sec" href="../../previews/inbound_freight_allocator_sample_preview.pdf" target="_blank" rel="noopener" style="font-size:12.5px;padding:8px 13px;">
+          <span data-lang="en">📄 1-Page Freight Allocator Guide PDF</span>
+          <span data-lang="zh">📄 查看 1 页运费分摊指南 PDF</span>
+        </a>
+      </div>
+
+      <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
+        <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
+          <label class="fld" style="margin-top:0;">
+            <span data-lang="en">1. Carrier Bill (`Carrier_Bill_No | Shipment_ID | Freight_Bill_USD`)</span>
+            <span data-lang="zh">1. 物流账单 (`账单号 | 发货批次 | 运费金额`)</span>
+            <textarea id="ifBillsInput" rows="2" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;">CARR-2026-8801 | SHP-2026-41 | 10.01</textarea>
+          </label>
+          <label class="fld" style="margin-top:8px;">
+            <span data-lang="en">2. Receipt Lines (`SKU | Item | Status | Recv_Qty | Unit_Wt_kg | Goods_Unit_Cost`)</span>
+            <span data-lang="zh">2. 到货明细 (`SKU | 品名 | 状态 | 实收数 | 单重kg | 商品进价`)</span>
+            <textarea id="ifLinesInput" rows="5" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;">SKU-MUG-01 | Ceramic Mug 12oz | SHIPPED_ON_BILL | 6 | 0.5 | 4.00
+SKU-STD-02 | Oak Display Stand | SHIPPED_ON_BILL | 2 | 3.0 | 18.00
+SKU-TRAY-03 | Local Pickup Tray | LOCAL_PICKUP | 4 | 0.8 | 6.50
+SKU-VASE-04 | Backordered Vase | ON_ORDER | 0 | 1.2 | 9.00</textarea>
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+            <select id="ifBasisSelect" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-size:12px;">
+              <option value="WEIGHT">Basis: Received Weight (kg)</option>
+              <option value="QTY">Basis: Received Qty (units)</option>
+            </select>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;" id="ifWorkedBtn">Reset $10.01 Worked</button>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;" id="ifHoldWtBtn">Test Missing Weight</button>
+            <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;" id="ifHoldDupBtn">Test Duplicate Bill</button>
+          </div>
+        </div>
+        <div style="background:#090e1a;border:1px solid var(--border);border-radius:12px;padding:13px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:13px;">
+              <span data-lang="en">Shipment Freight Allocation Slip (Exact Penny Tie-Out)</span>
+              <span data-lang="zh">本批到货精准分摊核对单（逐分对齐）</span>
+            </strong>
+            <span id="ifSummaryBadge" class="pill" style="font-size:11px;padding:3px 9px;"></span>
+          </div>
+          <div id="ifHoldBanner" style="display:none;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.45);color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <tbody id="ifResultsBody"></tbody>
+          </table>
+          <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
+            <span data-lang="en"><em>Scope note:</em> Operational receiving allocation slip only — no journal entries, tax treatment, customs advice, or carrier-rate estimates. All invoice inputs stay in local browser RAM.</span>
+            <span data-lang="zh"><em>边界说明：</em>仅供收货运费分摊核对，不做会计分录、税务/关税建议或运费报价估算；所有数据仅在本地浏览器内存中运算。</span>
+          </p>
+          <div data-lang="en" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:#cbd5e1;">Split separate carrier bills onto received stock? Anonymous 1-click check (no checkout or email):</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;" id="val101BuyBtn">👍 I'd consider the $9.99 edition for this workbook</button>
+              <button type="button" class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;" id="val101KeepBtn">↔️ My current receiving sheet is enough</button>
+            </div>
+            <span id="val101Msg" style="font-size:11.5px;color:#6ee7b7;width:100%;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="craftFairBoothSection" class="panel" style="margin-top:20px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
@@ -2826,6 +2901,497 @@ var GiftCertTillReconciler = (function () {
     });
     document.getElementById("val99BuyBtn").addEventListener("click", function(){ submitValidationVote99("buy"); });
     document.getElementById("val99KeepBtn").addEventListener("click", function(){ submitValidationVote99("keep"); });
+
+    
+var InboundFreightAllocator = (function () {
+  'use strict';
+
+  var VALID_STATUSES = {
+    SHIPPED_ON_BILL: 'SHIPPED_ON_BILL',
+    SHIPPED: 'SHIPPED_ON_BILL',
+    ON_SHIPMENT: 'SHIPPED_ON_BILL',
+    LOCAL_PICKUP: 'LOCAL_PICKUP',
+    PICKUP: 'LOCAL_PICKUP',
+    ON_ORDER: 'ON_ORDER',
+    BACKORDER: 'ON_ORDER',
+    NOT_RECEIVED: 'ON_ORDER'
+  };
+
+  function normKey(v) {
+    return String(v === null || v === undefined ? '' : v).trim().replace(/\s+/g, ' ').toUpperCase();
+  }
+
+  function normStatus(v) {
+    var k = normKey(v).replace(/[\s-]+/g, '_');
+    return VALID_STATUSES[k] || '';
+  }
+
+  function parseCentsPos(raw) {
+    var s = String(raw === null || raw === undefined ? '' : raw).trim();
+    if (!s) return { ok: false, reason: 'Amount is blank.' };
+    var clean = s.replace(/[$,\s]/g, '');
+    if (!/^[+]?\d+(?:\.\d{1,2})?$/.test(clean)) {
+      return { ok: false, reason: 'Invalid dollar amount "' + s + '".' };
+    }
+    var parts = clean.replace(/^\+/, '').split('.');
+    var whole = parseInt(parts[0], 10);
+    var frac = (parts[1] || '') + '00';
+    var cents = whole * 100 + parseInt(frac.slice(0, 2), 10);
+    if (!isFinite(cents) || cents <= 0) {
+      return { ok: false, reason: 'Carrier bill must be greater than $0.00.' };
+    }
+    return { ok: true, cents: cents };
+  }
+
+  function parseNonNegNumber(raw, allowBlank) {
+    var s = String(raw === null || raw === undefined ? '' : raw).trim();
+    if (!s) return allowBlank ? { ok: true, blank: true, value: null } : { ok: false, blank: true, value: null };
+    var clean = s.replace(/[$,\s]/g, '');
+    if (!/^[+]?\d+(?:\.\d+)?$/.test(clean)) {
+      return { ok: false, blank: false, value: null };
+    }
+    var n = Number(clean);
+    if (!isFinite(n) || n < 0) return { ok: false, blank: false, value: null };
+    return { ok: true, blank: false, value: n };
+  }
+
+  function fmtMoney(cents) {
+    var sign = cents < 0 ? '-' : '';
+    var abs = Math.abs(Math.round(cents));
+    var d = Math.floor(abs / 100);
+    var c = abs % 100;
+    return sign + d + '.' + (c < 10 ? '0' + c : String(c));
+  }
+
+  function fmtCurrency(cents) {
+    var sign = cents < 0 ? '-' : '';
+    return sign + '$' + fmtMoney(Math.abs(cents));
+  }
+
+  function parseCsv(text) {
+    var rows = [];
+    var row = [];
+    var cell = '';
+    var inQuotes = false;
+    var src = String(text || '').replace(/^\uFEFF/, '');
+    for (var i = 0; i < src.length; i++) {
+      var ch = src.charAt(i);
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < src.length && src.charAt(i + 1) === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cell);
+          cell = '';
+        } else if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && i + 1 < src.length && src.charAt(i + 1) === '\n') i++;
+          row.push(cell);
+          if (row.some(function (c) { return String(c).trim() !== ''; })) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    row.push(cell);
+    if (row.some(function (c) { return String(c).trim() !== ''; })) rows.push(row);
+    if (rows.length < 2) return [];
+    var headers = rows[0].map(function (h) { return String(h || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'); });
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        obj[headers[c]] = rows[r][c] !== undefined ? String(rows[r][c]).trim() : '';
+      }
+      out.push(obj);
+    }
+    return out;
+  }
+
+  function pickField(obj, names) {
+    for (var i = 0; i < names.length; i++) {
+      if (obj[names[i]] !== undefined && obj[names[i]] !== '') return obj[names[i]];
+    }
+    return '';
+  }
+
+  function allocateInboundFreight(carrierBills, receiptLines, options) {
+    var opts = options || {};
+    var basisOverride = opts.basis ? String(opts.basis).trim().toUpperCase() : '';
+    var bills = Array.isArray(carrierBills) ? carrierBills : [];
+    var lines = Array.isArray(receiptLines) ? receiptLines : [];
+    var holds = [];
+
+    if (!bills.length) {
+      holds.push({ code: 'NO_CARRIER_BILL', ref: '-', detail: 'Enter at least one carrier freight bill.' });
+    }
+
+    var seenBills = {};
+    var totalFreightCents = 0;
+    var billBasis = '';
+    var shipmentIds = {};
+
+    for (var b = 0; b < bills.length; b++) {
+      var br = bills[b] || {};
+      var billNo = normKey(pickField(br, ['carrier_bill_no', 'bill_no', 'bill_id', 'invoice_no', 'carrierBillNo']));
+      var shipId = normKey(pickField(br, ['shipment_id', 'shipment', 'shipmentId']));
+      var amtRaw = pickField(br, ['freight_bill_usd', 'freight_usd', 'amount_usd', 'amount', 'freightBillUsd']);
+      var rowBasis = normKey(pickField(br, ['allocation_basis', 'basis', 'allocationBasis']));
+
+      if (!billNo) {
+        holds.push({ code: 'MISSING_BILL_NO', ref: 'Bill #' + (b + 1), detail: 'Carrier_Bill_No is blank; hold for review.' });
+      } else if (seenBills[billNo]) {
+        holds.push({
+          code: 'DUPLICATE_CARRIER_BILL',
+          ref: billNo,
+          detail: 'Duplicate carrier bill number "' + billNo + '" detected — allocation held to prevent double-charging freight.'
+        });
+      } else {
+        seenBills[billNo] = true;
+      }
+
+      if (shipId) shipmentIds[shipId] = true;
+
+      var parsedAmt = parseCentsPos(amtRaw);
+      if (!parsedAmt.ok) {
+        holds.push({ code: 'INVALID_CARRIER_AMOUNT', ref: billNo || ('Bill #' + (b + 1)), detail: parsedAmt.reason });
+      } else {
+        totalFreightCents += parsedAmt.cents;
+      }
+
+      if (rowBasis) {
+        if (rowBasis !== 'WEIGHT' && rowBasis !== 'QTY') {
+          holds.push({ code: 'INVALID_BASIS', ref: billNo || ('Bill #' + (b + 1)), detail: 'Basis must be WEIGHT or QTY.' });
+        } else if (!billBasis) {
+          billBasis = rowBasis;
+        }
+      }
+    }
+
+    if (Object.keys(shipmentIds).length > 1) {
+      holds.push({
+        code: 'MULTIPLE_SHIPMENTS',
+        ref: Object.keys(shipmentIds).join(', '),
+        detail: 'Carrier bills reference multiple Shipment_IDs; split one shipment per allocation slip.'
+      });
+    }
+
+    var activeBasis = basisOverride || billBasis || 'WEIGHT';
+    if (activeBasis !== 'WEIGHT' && activeBasis !== 'QTY') {
+      holds.push({ code: 'INVALID_BASIS', ref: activeBasis, detail: 'Allocation basis must be WEIGHT or QTY.' });
+      activeBasis = 'WEIGHT';
+    }
+
+    var parsedLines = [];
+    var eligibleCount = 0;
+    var excludedCount = 0;
+    var totalDriver = 0;
+
+    for (var i = 0; i < lines.length; i++) {
+      var lr = lines[i] || {};
+      var sku = String(pickField(lr, ['sku', 'item_code', 'code']) || '').trim();
+      var name = String(pickField(lr, ['item_name', 'item', 'description', 'name', 'itemName']) || '').trim();
+      var statusRaw = pickField(lr, ['receipt_status', 'status', 'delivery_status', 'receiptStatus']);
+      var status = normStatus(statusRaw);
+      var qtyParsed = parseNonNegNumber(pickField(lr, ['received_qty', 'qty', 'quantity', 'receivedQty']), false);
+      var wtParsed = parseNonNegNumber(pickField(lr, ['unit_weight_kg', 'weight_kg', 'unit_weight', 'unitWeightKg']), true);
+      var costParsed = parseNonNegNumber(pickField(lr, ['goods_unit_cost_usd', 'unit_cost_usd', 'unit_cost', 'goodsUnitCostUsd']), true);
+
+      if (!sku && !name) continue;
+      var refLabel = sku || name || ('Row #' + (i + 1));
+
+      if (!status) {
+        holds.push({
+          code: 'INVALID_RECEIPT_STATUS',
+          ref: refLabel,
+          detail: 'Unrecognized Receipt_Status "' + statusRaw + '" (use SHIPPED_ON_BILL, LOCAL_PICKUP, or ON_ORDER).'
+        });
+      }
+      if (!qtyParsed.ok) {
+        holds.push({ code: 'INVALID_QTY', ref: refLabel, detail: 'Received_Qty must be a non-negative number.' });
+      }
+      if (!wtParsed.ok) {
+        holds.push({ code: 'INVALID_WEIGHT', ref: refLabel, detail: 'Unit_Weight_kg must be a non-negative number or blank.' });
+      }
+
+      var qty = qtyParsed.ok ? qtyParsed.value : 0;
+      var unitWeight = (wtParsed.ok && !wtParsed.blank) ? wtParsed.value : null;
+      var goodsUnitCost = (costParsed.ok && !costParsed.blank) ? costParsed.value : null;
+      var receivedWeight = unitWeight !== null ? Math.round(qty * unitWeight * 10000) / 10000 : 0;
+
+      var isEligible = (status === 'SHIPPED_ON_BILL' && qty > 0);
+      if (status === 'SHIPPED_ON_BILL' && qty === 0) {
+        isEligible = false;
+      }
+
+      if (isEligible && activeBasis === 'WEIGHT' && (unitWeight === null || unitWeight <= 0)) {
+        holds.push({
+          code: 'MISSING_WEIGHT',
+          ref: refLabel,
+          detail: 'Eligible shipped line "' + refLabel + '" is missing a positive Unit_Weight_kg for WEIGHT allocation — held for review.'
+        });
+      }
+
+      var driver = 0;
+      if (isEligible) {
+        eligibleCount++;
+        driver = activeBasis === 'QTY' ? qty : receivedWeight;
+        totalDriver += driver;
+      } else {
+        excludedCount++;
+      }
+
+      parsedLines.push({
+        index: i,
+        sku: sku || refLabel,
+        itemName: name || refLabel,
+        receiptStatus: status || String(statusRaw || 'UNKNOWN'),
+        receivedQty: qty,
+        unitWeightKg: unitWeight,
+        receivedWeightKg: receivedWeight,
+        goodsUnitCostUsd: goodsUnitCost,
+        isEligible: isEligible,
+        driver: driver,
+        sharePct: 0,
+        allocatedCents: 0,
+        freightPerUnitUsd: 0,
+        landedUnitCostUsd: goodsUnitCost,
+        outcome: isEligible ? 'ALLOCATED' : (status === 'LOCAL_PICKUP' ? 'EXCLUDED_LOCAL_PICKUP' : (status === 'ON_ORDER' ? 'EXCLUDED_ON_ORDER' : 'EXCLUDED_ZERO_QTY'))
+      });
+    }
+
+    if (eligibleCount === 0) {
+      holds.push({
+        code: 'NO_ELIGIBLE_LINES',
+        ref: '-',
+        detail: 'No lines have Receipt_Status = SHIPPED_ON_BILL with Received_Qty > 0.'
+      });
+    } else if (totalDriver <= 0) {
+      holds.push({
+        code: 'ZERO_ALLOCATION_DRIVER',
+        ref: activeBasis,
+        detail: 'Total eligible ' + activeBasis + ' driver is 0; cannot allocate freight.'
+      });
+    }
+
+    var allocatedTotalCents = 0;
+    var statusCode = 'HOLD_FOR_REVIEW';
+
+    if (holds.length === 0) {
+      // Exact integer-cent Largest Remainder (Hamilton) allocation
+      var floorSum = 0;
+      var remainders = [];
+      for (var k = 0; k < parsedLines.length; k++) {
+        var pl = parsedLines[k];
+        if (!pl.isEligible) continue;
+        var exactCents = (totalFreightCents * pl.driver) / totalDriver;
+        var fl = Math.floor(exactCents + 1e-12);
+        var rem = exactCents - fl;
+        pl.sharePct = (pl.driver / totalDriver) * 100;
+        pl.allocatedCents = fl;
+        floorSum += fl;
+        remainders.push({ lineIdx: k, rem: rem });
+      }
+      var leftover = totalFreightCents - floorSum;
+      remainders.sort(function (a, b) {
+        if (Math.abs(b.rem - a.rem) > 1e-12) return b.rem - a.rem;
+        return a.lineIdx - b.lineIdx;
+      });
+      for (var rIdx = 0; rIdx < leftover && rIdx < remainders.length; rIdx++) {
+        parsedLines[remainders[rIdx].lineIdx].allocatedCents += 1;
+      }
+      for (var m = 0; m < parsedLines.length; m++) {
+        var rowItem = parsedLines[m];
+        allocatedTotalCents += rowItem.allocatedCents;
+        if (rowItem.isEligible && rowItem.receivedQty > 0) {
+          rowItem.freightPerUnitUsd = Math.round((rowItem.allocatedCents / 100 / rowItem.receivedQty) * 10000) / 10000;
+          if (rowItem.goodsUnitCostUsd !== null) {
+            rowItem.landedUnitCostUsd = Math.round((rowItem.goodsUnitCostUsd + rowItem.freightPerUnitUsd) * 10000) / 10000;
+          }
+        }
+      }
+      statusCode = (allocatedTotalCents === totalFreightCents) ? 'READY_TIED_TO_PENNY' : 'HOLD_FOR_REVIEW';
+    } else {
+      for (var h = 0; h < parsedLines.length; h++) {
+        if (parsedLines[h].isEligible) {
+          parsedLines[h].outcome = 'HELD_FOR_REVIEW';
+        }
+      }
+    }
+
+    return {
+      status: statusCode,
+      basis: activeBasis,
+      totalFreightCents: totalFreightCents,
+      allocatedTotalCents: allocatedTotalCents,
+      varianceCents: holds.length === 0 ? (allocatedTotalCents - totalFreightCents) : 0,
+      eligibleCount: eligibleCount,
+      excludedCount: excludedCount,
+      holds: holds,
+      lines: parsedLines
+    };
+  }
+
+  function toSlipCsv(result) {
+    function esc(v) {
+      return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+    }
+    var out = [
+      ['SKU', 'Item_Name', 'Receipt_Status', 'Received_Qty', 'Received_Weight_kg', 'Basis_Share_Pct', 'Allocated_Freight_USD', 'Freight_Per_Unit_USD', 'Landed_Unit_Cost_USD', 'Line_Outcome'].map(esc).join(',')
+    ];
+    (result.lines || []).forEach(function (ln) {
+      out.push([
+        ln.sku,
+        ln.itemName,
+        ln.receiptStatus,
+        String(ln.receivedQty),
+        ln.receivedWeightKg.toFixed(3),
+        ln.sharePct.toFixed(2) + '%',
+        fmtMoney(ln.allocatedCents),
+        ln.freightPerUnitUsd.toFixed(4),
+        ln.landedUnitCostUsd !== null ? ln.landedUnitCostUsd.toFixed(4) : '',
+        ln.outcome
+      ].map(esc).join(','));
+    });
+    return out.join('\r\n');
+  }
+
+  return {
+    parseCsv: parseCsv,
+    allocateInboundFreight: allocateInboundFreight,
+    toSlipCsv: toSlipCsv,
+    fmtMoney: fmtMoney,
+    fmtCurrency: fmtCurrency
+  };
+})();
+
+
+    function renderInboundFreightSandbox() {
+      var bRaw = String(document.getElementById("ifBillsInput").value || "").split(/\r?\n/);
+      var bills = [];
+      for (var b = 0; b < bRaw.length; b++) {
+        var bl = bRaw[b].trim();
+        if (!bl || bl.charAt(0) === "#") continue;
+        var bp = bRaw[b].split("|").map(function(s){ return s.trim(); });
+        bills.push({ carrier_bill_no: bp[0] || "", shipment_id: bp[1] || "", freight_bill_usd: bp[2] || "" });
+      }
+      var lRaw = String(document.getElementById("ifLinesInput").value || "").split(/\r?\n/);
+      var lines = [];
+      for (var l = 0; l < lRaw.length; l++) {
+        var ll = lRaw[l].trim();
+        if (!ll || ll.charAt(0) === "#") continue;
+        var lp = lRaw[l].split("|").map(function(s){ return s.trim(); });
+        lines.push({
+          sku: lp[0] || "",
+          item_name: lp[1] || "",
+          receipt_status: lp[2] || "",
+          received_qty: lp[3] || "",
+          unit_weight_kg: lp[4] || "",
+          goods_unit_cost_usd: lp[5] || ""
+        });
+      }
+      var basis = document.getElementById("ifBasisSelect").value || "WEIGHT";
+      var res = InboundFreightAllocator.allocateInboundFreight(bills, lines, { basis: basis });
+
+      var holdBanner = document.getElementById("ifHoldBanner");
+      if (res.status !== "READY_TIED_TO_PENNY") {
+        holdBanner.style.display = "block";
+        holdBanner.textContent = "HOLD FOR REVIEW (" + res.holds.map(function(h){ return h.code + ": " + h.detail; }).join(" | ") + ")";
+      } else {
+        holdBanner.style.display = "none";
+        holdBanner.textContent = "";
+      }
+
+      var tbody = document.getElementById("ifResultsBody");
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      for (var i = 0; i < res.lines.length; i++) {
+        var ln = res.lines[i];
+        var tr = document.createElement("tr");
+        var cols = [
+          ln.sku + " · " + ln.itemName,
+          ln.receiptStatus + " (" + ln.receivedQty + " ea / " + ln.receivedWeightKg.toFixed(1) + " kg)",
+          InboundFreightAllocator.fmtCurrency(ln.allocatedCents) + " (" + ln.outcome + ")"
+        ];
+        for (var c = 0; c < cols.length; c++) {
+          var td = document.createElement("td");
+          td.style.padding = "5px 6px";
+          td.style.borderBottom = "1px solid #1e293b";
+          if (c === 0 || c === 2) td.style.fontWeight = "700";
+          if (c === 2) {
+            td.style.color = ln.outcome === "ALLOCATED" ? "#6ee7b7" : (ln.outcome === "HELD_FOR_REVIEW" ? "#fca5a5" : "#94a3b8");
+          }
+          td.textContent = cols[c];
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("ifSummaryBadge").textContent =
+        "BILL " + InboundFreightAllocator.fmtCurrency(res.totalFreightCents) +
+        " · ALLOC " + InboundFreightAllocator.fmtCurrency(res.allocatedTotalCents) +
+        " · " + res.status;
+    }
+    function trackVal101SampleViewOnce() {
+      if (isZh()) return;
+      try {
+        if (typeof sessionStorage !== "undefined" && sessionStorage && !sessionStorage.getItem("craftleaf_val101_viewed")) {
+          sessionStorage.setItem("craftleaf_val101_viewed", "1");
+          if (window.CraftLeafSDK && typeof window.CraftLeafSDK.trackEvent === "function") {
+            window.CraftLeafSDK.trackEvent("idea101-view", "Idea 101 Inbound Freight Allocator Example View");
+          }
+        }
+      } catch (_e) {}
+    }
+    function submitValidationVote101(choice) {
+      var msgEl = document.getElementById("val101Msg");
+      try {
+        if (typeof sessionStorage !== "undefined" && sessionStorage && sessionStorage.getItem("craftleaf_val101_voted")) {
+          msgEl.textContent = "Recorded once for this session — thank you!";
+          return;
+        }
+        if (typeof sessionStorage !== "undefined" && sessionStorage) {
+          sessionStorage.setItem("craftleaf_val101_voted", choice);
+        }
+      } catch (_e) {}
+      if (window.CraftLeafSDK && typeof window.CraftLeafSDK.trackEvent === "function") {
+        window.CraftLeafSDK.trackEvent("idea101-" + choice, "Idea 101 Inbound Freight Vote: " + choice);
+      }
+      msgEl.textContent = "Thank you — anonymous response recorded for this session.";
+    }
+    document.getElementById("ifBillsInput").addEventListener("input", renderInboundFreightSandbox);
+    document.getElementById("ifLinesInput").addEventListener("input", renderInboundFreightSandbox);
+    document.getElementById("ifBasisSelect").addEventListener("change", renderInboundFreightSandbox);
+    document.getElementById("ifWorkedBtn").addEventListener("click", function(){
+      document.getElementById("ifBillsInput").value = "CARR-2026-8801 | SHP-2026-41 | 10.01";
+      document.getElementById("ifLinesInput").value = "SKU-MUG-01 | Ceramic Mug 12oz | SHIPPED_ON_BILL | 6 | 0.5 | 4.00\nSKU-STD-02 | Oak Display Stand | SHIPPED_ON_BILL | 2 | 3.0 | 18.00\nSKU-TRAY-03 | Local Pickup Tray | LOCAL_PICKUP | 4 | 0.8 | 6.50\nSKU-VASE-04 | Backordered Vase | ON_ORDER | 0 | 1.2 | 9.00";
+      document.getElementById("ifBasisSelect").value = "WEIGHT";
+      renderInboundFreightSandbox();
+    });
+    document.getElementById("ifHoldWtBtn").addEventListener("click", function(){
+      document.getElementById("ifBillsInput").value = "CARR-2026-8801 | SHP-2026-41 | 10.01";
+      document.getElementById("ifLinesInput").value = "SKU-MUG-01 | Ceramic Mug 12oz | SHIPPED_ON_BILL | 6 | 0.5 | 4.00\nSKU-STD-02 | Oak Display Stand | SHIPPED_ON_BILL | 2 |  | 18.00\nSKU-TRAY-03 | Local Pickup Tray | LOCAL_PICKUP | 4 | 0.8 | 6.50";
+      document.getElementById("ifBasisSelect").value = "WEIGHT";
+      renderInboundFreightSandbox();
+    });
+    document.getElementById("ifHoldDupBtn").addEventListener("click", function(){
+      document.getElementById("ifBillsInput").value = "CARR-2026-8801 | SHP-2026-41 | 10.01\nCARR-2026-8801 | SHP-2026-41 | 10.01";
+      document.getElementById("ifLinesInput").value = "SKU-MUG-01 | Ceramic Mug 12oz | SHIPPED_ON_BILL | 6 | 0.5 | 4.00\nSKU-STD-02 | Oak Display Stand | SHIPPED_ON_BILL | 2 | 3.0 | 18.00";
+      document.getElementById("ifBasisSelect").value = "WEIGHT";
+      renderInboundFreightSandbox();
+    });
+    document.getElementById("val101BuyBtn").addEventListener("click", function(){ submitValidationVote101("buy"); });
+    document.getElementById("val101KeepBtn").addEventListener("click", function(){ submitValidationVote101("keep"); });
 
     
 var ConsignmentPayoutEngine = (function () {
@@ -6373,10 +6939,12 @@ var ShopifyCsvOverwriteGuard = (function () {
     renderKitPackListSandbox();
     renderCashDrawerSandbox();
     renderGiftCertReconcilerSandbox();
+    renderInboundFreightSandbox();
     renderConsignmentPayoutSandbox();
     renderCraftFairBoothSandbox();
     trackVal83SampleViewOnce();
     trackVal99SampleViewOnce();
+    trackVal101SampleViewOnce();
     trackVal84SampleViewOnce();
     trackVal86SampleViewOnce();
     trackVal88SampleViewOnce();

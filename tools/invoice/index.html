@@ -236,6 +236,7 @@
             <button type="button" id="crmTabUnbilled" class="crm-tab" data-i18n="tabUnbilled">Unbilled Hours</button>
             <button type="button" id="crmTabOverlap" class="crm-tab" data-i18n="tabOverlap">Time Overlap</button>
             <button type="button" id="crmTabProgress" class="crm-tab" data-i18n="tabProgress">Quote Progress</button>
+            <button type="button" id="crmTabRetainer" class="crm-tab" data-i18n="tabRetainer">Retainer FIFO</button>
           </div>
 
           <div id="crmActionsClients" style="display:flex;gap:8px;">
@@ -377,6 +378,30 @@
               <button type="button" id="exportPqCheckCsvBtn" class="btn btn-xs btn-emerald" data-i18n="btnExportPqCsv">⬇ Check Sheet CSV</button>
               <button type="button" id="printPqCheckBtn" class="btn btn-xs btn-pro" data-i18n="btnPrintPq">🖨️ Print Check Sheet</button>
               <button type="button" id="backFromProgressBtn" class="btn btn-xs" data-i18n="btnBackToInvoice">↩ Single Invoice View</button>
+            </div>
+          </div>
+
+          <div id="crmRetainerPane" class="stmt-pane" style="display:none;">
+            <div class="stmt-demo-bar">
+              <span class="stmt-demo-note" data-i18n="retIntro">Track monthly retainer hours with oldest-first (FIFO) draw-down, rollover expiry windows, and carryover caps before invoicing overages.</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="loadRetWorkedBtn" class="btn btn-xs">🧪 4-Month Worked Expiry (1h Lapses)</button>
+                <button type="button" id="loadRetCapBtn" class="btn btn-xs">📏 10h Carryover Cap</button>
+                <button type="button" id="loadRetOverageBtn" class="btn btn-xs">⚡ Overage ($120/hr)</button>
+                <button type="button" id="loadRetHoldBtn" class="btn btn-xs">⚠️ Duplicate/Invalid Hold</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">
+              <label style="font-size:12px;">Rollover Window (Months)<input type="number" id="retRolloverMonths" min="0" step="1" value="2" style="width:100%;" /></label>
+              <label style="font-size:12px;">Max Carryover Cap (Hrs, blank=none)<input type="text" id="retRolloverCap" value="" placeholder="Unlimited" style="width:100%;" /></label>
+              <label style="font-size:12px;">Overage Rate ($/hr)<input type="number" id="retOverageRate" min="0" step="0.01" value="120" style="width:100%;" /></label>
+            </div>
+            <div id="retSummaryBanner" class="stmt-excluded-banner" style="margin-top:8px;"></div>
+            <div id="retIssueBox" class="stmt-conflict-box" style="display:none;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" id="exportRetCsvBtn" class="btn btn-xs btn-emerald">⬇ Retainer Statement CSV</button>
+              <button type="button" id="printRetBtn" class="btn btn-xs btn-pro">🖨️ Print Client Statement</button>
+              <button type="button" id="backFromRetainerBtn" class="btn btn-xs" data-i18n="btnBackToInvoice">↩ Single Invoice View</button>
             </div>
           </div>
 

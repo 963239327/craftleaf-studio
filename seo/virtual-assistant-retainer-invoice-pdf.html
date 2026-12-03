@@ -124,6 +124,32 @@
       </div>
     </section>
     <section class="section-card">
+      <h2>Worked Pro Example: 4-Month FIFO Retainer Rollover &amp; Expiry Check (20h/mo · 2-Month Window · $120/hr Overage)</h2>
+      <div style="overflow-x:auto;">
+        <table class="spec-table">
+          <thead><tr><th>Month</th><th>Included / Logged</th><th>FIFO Draw (Oldest First)</th><th>Expired / Overage</th><th>FIFO End vs. Naive End</th></tr></thead>
+          <tbody><tr><td><code>2026-08</code> (Month 1)</td><td>20.00h / 12.00h</td><td>M1: 12.00h</td><td>0.00h exp · 0.00h over</td><td><strong>8.00h</strong> vs. 8.00h</td></tr><tr><td><code>2026-09</code> (Month 2)</td><td>20.00h / 5.00h</td><td>M1: 5.00h</td><td>0.00h exp · 0.00h over</td><td><strong>23.00h</strong> vs. 23.00h</td></tr><tr><td><code>2026-10</code> (Month 3)</td><td>20.00h / 2.00h</td><td>M1: 2.00h</td><td><strong>1.00h of M1 EXPIRES</strong> · 0.00h over</td><td><strong>40.00h</strong> vs. 41.00h (+1.00h naive drift)</td></tr><tr><td><code>2026-11</code> (Month 4)</td><td>20.00h / 25.00h</td><td>M2: 20.00h + M3: 5.00h</td><td>0.00h exp · <strong>0.00h overage ($0.00)</strong></td><td><strong>35.00h</strong> vs. 36.00h (+1.00h naive drift)</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="retainerFifoRolloverSection" class="section-card" style="border-color:#6ee7b7;background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%);">
+      <span class="kicker" style="background:#d1fae5;color:#065f46;">INCLUDED IN INVOICE STUDIO PRO ($9 ONCE) · FIFO ROLLOVER &amp; EXPIRY LEDGER</span>
+      <h2>Offer Monthly Retainers With Rollover Expiry? Catch Lapsed Hours Before Invoicing Overages</h2>
+      <p style="margin:0 0 14px;color:#334155;font-size:14.5px;">A naive cumulative balance (`80h - 44h = 36h`) quietly keeps expired hours alive. Run oldest-hours-first (FIFO) consumption, automatic 2-month expiry, optional carryover caps, and exact overage math locally in browser RAM — and print a crisp 1-page client balance statement. No legal contract drafting, automated time tracking, or payment collection.</p>
+      <div class="cta-row">
+        <a class="cta-btn" href="../tools/invoice/index.html?template=consulting&amp;mode=retainer">Try Live 4-Month FIFO Retainer Demo →</a>
+        <a class="cta-btn-secondary" href="../previews/retainer_fifo_rollover_sample_preview.pdf">1-Page FIFO Guide PDF →</a>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:12.5px;color:#334155;">Track monthly retainer rollover &amp; expiry before invoicing overages? Quick anonymous check (no checkout or email):</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="cta-btn-secondary" style="padding:7px 12px;font-size:12.5px;cursor:pointer;" id="idea104BuyBtn">👍 I&#x27;d consider Invoice Studio Pro ($9) for this ledger</button>
+          <button type="button" class="cta-btn-secondary" style="padding:7px 12px;font-size:12.5px;cursor:pointer;" id="idea104KeepBtn">↔️ My current tracker is enough</button>
+        </div>
+        <span id="idea104VoteMsg" style="font-size:12px;font-weight:700;color:#059669;width:100%;"></span>
+      </div>
+    </section>
+    <section class="section-card">
       <h2>VA Retainer Rollover Rules &amp; Payment Timing Best Practices</h2>
       <div class="checklist-box">
         <ul class="checklist-list"><li>Prepaid Retainer Timing: Invoice on the 25th of each month, Due on the 1st, to reserve your dedicated hours for the upcoming month!</li><li>No-Infinite-Rollover Clause: &#x27;Retainer hours are reserved monthly capacity and do not roll over past month-end (or max 3 hrs rollover for 30 days).&#x27;</li><li>Pass-Through Purchases: Never buy client flights or SaaS tools on your personal card without pre-approval; always use a virtual client card or itemize exact receipts.</li><li>VA Tax Write-Offs: High-speed internet (business %), Toggl/Harvest time trackers, 1Password, webcam/headset, dual monitor, and Wise/Payoneer fees.</li></ul>
@@ -181,6 +207,29 @@
       var lang = (localStorage.getItem('craftleaf_lang') === 'zh') ? 'zh' : 'en';
       window.CraftLeafSDK.renderAffiliateBar(document.getElementById('seoAffiliateMount'), 'print-craft', lang);
     }
+    (function() {
+      function recordVote_idea104(choice) {
+        var msg = document.getElementById('idea104VoteMsg');
+        var eligTag = '';
+        try {
+          if (typeof sessionStorage !== 'undefined' && sessionStorage && sessionStorage.getItem('craftleaf_idea104_voted')) {
+            if (msg) msg.textContent = 'Recorded once for this session — thank you!';
+            return;
+          }
+          if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+            sessionStorage.setItem('craftleaf_idea104_voted', choice + eligTag);
+          }
+        } catch (_e) {}
+        if (window.CraftLeafSDK && typeof window.CraftLeafSDK.trackEvent === 'function') {
+          window.CraftLeafSDK.trackEvent('idea104-' + choice + eligTag, 'idea104 validation vote: ' + choice + eligTag);
+        }
+        if (msg) msg.textContent = 'Thank you — anonymous response recorded for this session.';
+      }
+      var b1 = document.getElementById('idea104BuyBtn');
+      var b2 = document.getElementById('idea104KeepBtn');
+      if (b1) b1.addEventListener('click', function() { recordVote_idea104('buy'); });
+      if (b2) b2.addEventListener('click', function() { recordVote_idea104('keep'); });
+    })();
   </script>
 </body>
 </html>
