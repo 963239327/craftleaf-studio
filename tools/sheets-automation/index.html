@@ -984,6 +984,68 @@ SKU-VASE-04 | Backordered Vase | ON_ORDER | 0 | 1.2 | 9.00</textarea>
       </div>
     </section>
 
+    <section id="bundlePartialRefundSection" class="panel" style="margin-top:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span class="pill" style="margin-bottom:6px;">
+            <span data-lang="en">🏷️ NEW IN PACK · MACRO-FREE .XLSX + SLIP STUDIO · BUNDLE / TIERED / BOGO PARTIAL REFUND</span>
+            <span data-lang="zh">🏷️ 新增免宏工作簿 (.XLSX + 退单明细单) · 捆绑套餐 / 满减 / 买一送一部分退货精准退款</span>
+          </span>
+          <h2 style="margin:4px 0 4px;font-size:19px;">
+            <span data-lang="en">Calculate the Exact Partial Refund When a Customer Returns One Item From a Bundle, Tier, or BOGO</span>
+            <span data-lang="zh">顾客只退套餐/满减/买一送一中的一件？精准对比「按比例净付分摊」与「破套恢复原价」退款额</span>
+          </h2>
+          <p style="margin:0;font-size:13px;color:var(--muted);max-width:860px;">
+            <span data-lang="en">Worked Retail Examples: A customer buys a 3-piece bundle for <strong>$85.00</strong> (Cleanser $30, Toner $30, Serum $35; $95 retail) and returns only the Serum. Under <strong>Proportional Net-Paid</strong>, refund is <strong>$31.32</strong> (kept ties to $53.68 = $85.00 exact); under <strong>Broken-Bundle Repricing</strong>, kept items reprice to $60.00 retail, so custom refund is <strong>$25.00</strong>. On a <strong>$50 BOGO</strong>, blocks the $50 single-unit over-refund trap and flags <strong>$25.00</strong> proportional vs. <strong>$0.00</strong> broken-promo. Included as <code>17_Bundle_Partial_Refund_Calculator.xlsx</code> (Worked + Blank) + offline slip studio in the Small-Biz Sheets Pack above.</span>
+            <span data-lang="zh">实战退货算例：3 件套原价 $95 折后实付 <strong>$85.00</strong>，顾客只退 $35 精华：按比例净付分摊退 <strong>$31.32</strong>（留存 $53.68，合计精准 $85.00）；按破套恢复原价（留存 2 件 $60）退 <strong>$25.00</strong>。买一送一（$50 BOGO）自动拦截 POS 误退全额 $50 的漏洞。已包含在 <code>17_Bundle_Partial_Refund_Calculator.xlsx</code>（算例版 + 空白版）与离线退款明细单工具中。</span>
+          </p>
+        </div>
+        <a class="btn btn-sec" href="../../previews/bundle_partial_refund_sample_preview.pdf" target="_blank" rel="noopener" style="font-size:12.5px;padding:8px 13px;">
+          <span data-lang="en">📄 1-Page Partial Refund Guide PDF</span>
+          <span data-lang="zh">📄 查看 1 页套餐退单核查 PDF</span>
+        </a>
+      </div>
+
+      <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
+        <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-pri" id="brPresetBundleBtn" style="padding:6px 10px;font-size:12px;">$85 3-Piece Bundle</button>
+            <button type="button" class="btn btn-sec" id="brPresetBogoBtn" style="padding:6px 10px;font-size:12px;">$50 BOGO Trap</button>
+            <button type="button" class="btn btn-sec" id="brPresetTierBtn" style="padding:6px 10px;font-size:12px;">$120→$96 Tiered</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-pri" id="brPolicyPropBtn" style="padding:6px 10px;font-size:12px;">Proportional Net-Paid</button>
+            <button type="button" class="btn btn-sec" id="brPolicyBrokenBtn" style="padding:6px 10px;font-size:12px;">Broken-Bundle / Tier Repricing</button>
+          </div>
+          <div id="brBogoBanner" style="display:none;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.45);color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:10px;">
+              <div style="font-size:11px;color:var(--muted);">Proportional Refund</div>
+              <div id="brPropVal" style="font-size:22px;font-weight:800;color:#6ee7b7;">$31.32</div>
+              <div id="brPropSub" style="font-size:11.5px;color:#cbd5e1;"></div>
+            </div>
+            <div style="background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:10px;">
+              <div style="font-size:11px;color:var(--muted);">Broken-Bundle Repricing</div>
+              <div id="brBrokenVal" style="font-size:22px;font-weight:800;color:#fcd34d;">$25.00</div>
+              <div id="brBrokenSub" style="font-size:11.5px;color:#cbd5e1;"></div>
+            </div>
+          </div>
+          <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
+            <span data-lang="en"><em>Scope note:</em> Operational worksheet only — not tax or consumer-law advice; follow your disclosed store return policy.</span>
+            <span data-lang="zh"><em>边界说明：</em>仅供退单金额核对辅助，不构成税务或消费者法规建议；请遵循门店公示退换货政策。</span>
+          </p>
+        </div>
+
+        <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
+          <strong style="font-size:13px;display:block;margin-bottom:6px;">
+            <span data-lang="en">Plain-Language Customer Refund Breakdown Slip</span>
+            <span data-lang="zh">可直接向顾客出示的退款明细核对单</span>
+          </strong>
+          <pre id="brSlipOut" style="margin:0;background:#090e1a;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:Menlo,Consolas,monospace;font-size:11.3px;white-space:pre-wrap;color:#e2e8f0;max-height:245px;overflow:auto;"></pre>
+        </div>
+      </div>
+    </section>
+
     <section id="craftFairBoothSection" class="panel" style="margin-top:20px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
@@ -3392,6 +3454,385 @@ var InboundFreightAllocator = (function () {
     });
     document.getElementById("val101BuyBtn").addEventListener("click", function(){ submitValidationVote101("buy"); });
     document.getElementById("val101KeepBtn").addEventListener("click", function(){ submitValidationVote101("keep"); });
+
+    
+var BundlePartialRefundCalculator = (function () {
+  'use strict';
+
+  function toCents(val) {
+    var n = Number(val);
+    if (!isFinite(n)) return 0;
+    return Math.round(n * 100);
+  }
+
+  function fmtUsd(cents) {
+    var sign = cents < 0 ? '-' : '';
+    var abs = Math.abs(Math.round(cents));
+    var d = Math.floor(abs / 100);
+    var c = abs % 100;
+    return sign + '$' + d + '.' + (c < 10 ? '0' + c : String(c));
+  }
+
+  function parseCsv(text) {
+    var src = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+    var rows = [];
+    var row = [];
+    var cell = '';
+    var inQ = false;
+    for (var i = 0; i < src.length; i++) {
+      var ch = src[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (src[i + 1] === '"') { cell += '"'; i += 1; }
+          else inQ = false;
+        } else cell += ch;
+      } else if (ch === '"') {
+        inQ = true;
+      } else if (ch === ',') {
+        row.push(cell); cell = '';
+      } else if (ch === '\r' || ch === '\n') {
+        row.push(cell); cell = '';
+        rows.push(row); row = [];
+        if (ch === '\r' && src[i + 1] === '\n') i += 1;
+      } else {
+        cell += ch;
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    rows = rows.filter(function (r) { return !(r.length === 1 && r[0].trim() === ''); });
+    if (!rows.length) return [];
+    var hdr = rows[0].map(function (h) { return h.trim(); });
+    return rows.slice(1).map(function (r) {
+      var obj = {};
+      for (var c = 0; c < hdr.length; c++) obj[hdr[c]] = (r[c] || '').trim();
+      return obj;
+    });
+  }
+
+  /**
+   * Largest-remainder exact-cent allocation of totalCents across weights[].
+   */
+  function allocateLargestRemainder(totalCents, weights) {
+    var sumW = 0;
+    for (var i = 0; i < weights.length; i++) sumW += Math.max(0, weights[i]);
+    if (sumW <= 0) return weights.map(function () { return 0; });
+    var floors = [];
+    var remainders = [];
+    var used = 0;
+    for (var j = 0; j < weights.length; j++) {
+      var w = Math.max(0, weights[j]);
+      var exact = (totalCents * w) / sumW;
+      var fl = Math.floor(exact);
+      floors.push(fl);
+      remainders.push({ idx: j, rem: exact - fl, w: w });
+      used += fl;
+    }
+    var leftover = totalCents - used;
+    remainders.sort(function (a, b) {
+      if (Math.abs(b.rem - a.rem) > 1e-12) return b.rem - a.rem;
+      if (b.w !== a.w) return b.w - a.w;
+      return a.idx - b.idx;
+    });
+    for (var k = 0; k < leftover && k < remainders.length; k++) {
+      floors[remainders[k].idx] += 1;
+    }
+    return floors;
+  }
+
+  /**
+   * Compute partial return refund under both policies:
+   *  1. Proportional Net-Paid Allocation (exact-cent tie-out)
+   *  2. Broken-Bundle / Broken-Tier / Broken-BOGO Repricing
+   *
+   * input = {
+   *   orderNo: 'ORD-1042',
+   *   promoType: 'bundle' | 'bogo' | 'tiered',
+   *   netPaidUsd: 85.00,
+   *   taxRatePct: 0,
+   *   minBundleUnits: 3, // for bundle/bogo
+   *   tiers: [{ minRetailUsd: 100, discountPct: 20 }, { minRetailUsd: 60, discountPct: 10 }],
+   *   items: [{ sku, name, retailUsd, qtyBought, qtyReturned, posBilledUsd }]
+   * }
+   */
+  function calculateRefund(input) {
+    var orderNo = String(input.orderNo || 'ORD-SAMPLE');
+    var promoType = String(input.promoType || 'bundle');
+    var netPaidCents = toCents(input.netPaidUsd);
+    var taxRatePct = Number(input.taxRatePct || 0);
+    if (!isFinite(taxRatePct) || taxRatePct < 0) taxRatePct = 0;
+    var items = (input.items || []).map(function (it) {
+      var qb = Math.max(0, Math.round(Number(it.qtyBought || 0)));
+      var qr = Math.max(0, Math.min(qb, Math.round(Number(it.qtyReturned || 0))));
+      var qk = qb - qr;
+      var retailUnitCents = toCents(it.retailUsd);
+      var posBilledCents = it.posBilledUsd != null && it.posBilledUsd !== '' ? toCents(it.posBilledUsd) : null;
+      return {
+        sku: String(it.sku || ''),
+        name: String(it.name || ''),
+        retailUnitCents: retailUnitCents,
+        qtyBought: qb,
+        qtyReturned: qr,
+        qtyKept: qk,
+        retailTotalCents: retailUnitCents * qb,
+        retailReturnedCents: retailUnitCents * qr,
+        retailKeptCents: retailUnitCents * qk,
+        posBilledCents: posBilledCents,
+      };
+    });
+
+    var errors = [];
+    var totalRetailCents = 0;
+    var totalBoughtUnits = 0;
+    var totalReturnedUnits = 0;
+    var totalKeptUnits = 0;
+    var keptRetailCents = 0;
+    var returnedRetailCents = 0;
+    var naivePosRefundCents = 0;
+
+    for (var i = 0; i < items.length; i++) {
+      var x = items[i];
+      totalRetailCents += x.retailTotalCents;
+      totalBoughtUnits += x.qtyBought;
+      totalReturnedUnits += x.qtyReturned;
+      totalKeptUnits += x.qtyKept;
+      keptRetailCents += x.retailKeptCents;
+      returnedRetailCents += x.retailReturnedCents;
+      if (x.qtyReturned > 0) {
+        if (x.posBilledCents != null && x.qtyBought > 0) {
+          naivePosRefundCents += Math.round((x.posBilledCents * x.qtyReturned) / x.qtyBought);
+        } else {
+          naivePosRefundCents += x.retailReturnedCents;
+        }
+      }
+    }
+
+    if (totalRetailCents <= 0) errors.push('Total retail value must be greater than $0.00.');
+    if (netPaidCents < 0) errors.push('Net paid amount cannot be negative.');
+    if (netPaidCents > totalRetailCents) errors.push('Net paid exceeds total retail price — verify order totals.');
+    if (totalReturnedUnits <= 0) errors.push('Select at least 1 returned unit to calculate a partial refund.');
+
+    var discountCents = Math.max(0, totalRetailCents - netPaidCents);
+
+    // Build unit-level weights (or item-level weights split by kept/returned) for exact-cent proportional allocation
+    var lineWeights = items.map(function (x) { return x.retailTotalCents; });
+    var lineAllocCents = allocateLargestRemainder(netPaidCents, lineWeights);
+
+    var propRefundCents = 0;
+    var propKeptCents = 0;
+    var breakdown = [];
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      var netLineCents = lineAllocCents[j];
+      var refLineCents = 0;
+      var keptLineCents = netLineCents;
+      if (it.qtyBought > 0 && it.qtyReturned > 0) {
+        if (it.qtyReturned === it.qtyBought) {
+          refLineCents = netLineCents;
+          keptLineCents = 0;
+        } else {
+          var split = allocateLargestRemainder(netLineCents, [it.qtyReturned, it.qtyKept]);
+          refLineCents = split[0];
+          keptLineCents = split[1];
+        }
+      }
+      propRefundCents += refLineCents;
+      propKeptCents += keptLineCents;
+      breakdown.push({
+        sku: it.sku,
+        name: it.name,
+        retailUnitCents: it.retailUnitCents,
+        qtyBought: it.qtyBought,
+        qtyReturned: it.qtyReturned,
+        qtyKept: it.qtyKept,
+        proportionalNetLineCents: netLineCents,
+        proportionalRefundCents: refLineCents,
+        proportionalKeptCents: keptLineCents,
+        keptRetailCents: it.retailKeptCents,
+      });
+    }
+
+    // Broken-Bundle / Broken-Tier / Broken-BOGO Repricing
+    var keptRepricedCents = keptRetailCents;
+    var repricingReason = '';
+    if (totalKeptUnits === 0) {
+      keptRepricedCents = 0;
+      repricingReason = 'All items returned — full net-paid refund.';
+    } else if (promoType === 'tiered') {
+      var tiers = (input.tiers || []).slice().sort(function (a, b) { return Number(b.minRetailUsd) - Number(a.minRetailUsd); });
+      var appliedPct = 0;
+      for (var t = 0; t < tiers.length; t++) {
+        if (keptRetailCents >= toCents(tiers[t].minRetailUsd)) {
+          appliedPct = Number(tiers[t].discountPct || 0);
+          break;
+        }
+      }
+      var keptDisc = Math.round((keptRetailCents * appliedPct) / 100);
+      keptRepricedCents = keptRetailCents - keptDisc;
+      repricingReason = appliedPct > 0
+        ? 'Kept retail (' + fmtUsd(keptRetailCents) + ') qualifies for ' + appliedPct + '% tier -> kept total ' + fmtUsd(keptRepricedCents) + '.'
+        : 'Kept retail (' + fmtUsd(keptRetailCents) + ') falls below all discount tiers -> kept items reprice to full retail (' + fmtUsd(keptRepricedCents) + ').';
+    } else if (promoType === 'bogo') {
+      if (totalKeptUnits < 2) {
+        keptRepricedCents = keptRetailCents;
+        repricingReason = 'Keeping only ' + totalKeptUnits + ' unit breaks BOGO — kept unit reprices to full retail (' + fmtUsd(keptRetailCents) + ').';
+      } else {
+        keptRepricedCents = Math.min(netPaidCents, keptRetailCents);
+        repricingReason = 'Kept units still meet BOGO minimum.';
+      }
+    } else {
+      var minUnits = Math.max(2, Math.round(Number(input.minBundleUnits || totalBoughtUnits)));
+      if (totalKeptUnits < minUnits) {
+        keptRepricedCents = keptRetailCents;
+        repricingReason = 'Keeping ' + totalKeptUnits + ' of ' + minUnits + ' items breaks the bundle — kept items reprice to full retail (' + fmtUsd(keptRetailCents) + ').';
+      } else {
+        keptRepricedCents = propKeptCents;
+        repricingReason = 'Kept items still satisfy the ' + minUnits + '-piece bundle minimum.';
+      }
+    }
+
+    var brokenRefundRaw = netPaidCents - keptRepricedCents;
+    var brokenRefundCents = Math.max(0, Math.min(netPaidCents, brokenRefundRaw));
+    var brokenKeptEffectiveCents = netPaidCents - brokenRefundCents;
+    var bogoOverRefundBlocked = (promoType === 'bogo' && naivePosRefundCents > propRefundCents);
+
+    var propTaxCents = Math.round((propRefundCents * taxRatePct) / 100);
+    var brokenTaxCents = Math.round((brokenRefundCents * taxRatePct) / 100);
+
+    var propTieOutVariance = (propRefundCents + propKeptCents) - netPaidCents;
+    var brokenTieOutVariance = (brokenRefundCents + brokenKeptEffectiveCents) - netPaidCents;
+
+    function buildCustomerSlip(policyMode) {
+      var isBroken = policyMode === 'broken';
+      var refPre = isBroken ? brokenRefundCents : propRefundCents;
+      var keptEff = isBroken ? brokenKeptEffectiveCents : propKeptCents;
+      var refTax = isBroken ? brokenTaxCents : propTaxCents;
+      var refTot = refPre + refTax;
+      var retNames = breakdown.filter(function (b) { return b.qtyReturned > 0; })
+        .map(function (b) { return b.name + ' (x' + b.qtyReturned + ', retail ' + fmtUsd(b.retailUnitCents * b.qtyReturned) + ')'; });
+      var keptNames = breakdown.filter(function (b) { return b.qtyKept > 0; })
+        .map(function (b) { return b.name + ' (x' + b.qtyKept + ', retail ' + fmtUsd(b.keptRetailCents) + ')'; });
+      var lines = [
+        'PARTIAL RETURN REFUND BREAKDOWN SLIP — ' + orderNo,
+        '--------------------------------------------------------',
+        'Original Retail Total:    ' + fmtUsd(totalRetailCents),
+        'Bundle / Promo Discount: -' + fmtUsd(discountCents),
+        'Original Net Paid (Pre-Tax): ' + fmtUsd(netPaidCents),
+        '',
+        'Returned Item(s): ' + (retNames.join('; ') || 'None'),
+        'Kept Item(s):     ' + (keptNames.join('; ') || 'None'),
+        '',
+        'Policy Applied: ' + (isBroken ? 'Broken-Bundle / Tier Repricing' : 'Proportional Net-Paid Allocation'),
+        isBroken ? ('Note: ' + repricingReason) : 'Note: Original promo discount allocated proportionally by retail share.',
+        'Kept Items Net Value:     ' + fmtUsd(keptEff),
+        'Custom Refund (Pre-Tax):  ' + fmtUsd(refPre),
+      ];
+      if (taxRatePct > 0) {
+        lines.push('Estimated Tax (' + taxRatePct.toFixed(2) + '%):   ' + fmtUsd(refTax));
+        lines.push('TOTAL CUSTOM REFUND:      ' + fmtUsd(refTot));
+      } else {
+        lines.push('TOTAL CUSTOM REFUND:      ' + fmtUsd(refPre));
+      }
+      lines.push('Exact-Cent Tie-Out Check: ' + fmtUsd(keptEff) + ' kept + ' + fmtUsd(refPre) + ' refund = ' + fmtUsd(keptEff + refPre) + ' (Variance: $0.00)');
+      if (bogoOverRefundBlocked) {
+        lines.push('BOGO GUARDRAIL: Default POS single-unit refund (' + fmtUsd(naivePosRefundCents) + ') BLOCKED to prevent over-refunding a free unit.');
+      }
+      lines.push('--------------------------------------------------------');
+      lines.push('Operational worksheet only — not tax or consumer-law advice.');
+      return lines.join('\n');
+    }
+
+    return {
+      orderNo: orderNo,
+      promoType: promoType,
+      errors: errors,
+      totalRetailCents: totalRetailCents,
+      discountCents: discountCents,
+      netPaidCents: netPaidCents,
+      keptRetailCents: keptRetailCents,
+      returnedRetailCents: returnedRetailCents,
+      naivePosRefundCents: naivePosRefundCents,
+      bogoOverRefundBlocked: bogoOverRefundBlocked,
+      proportional: {
+        refundPreTaxCents: propRefundCents,
+        keptNetCents: propKeptCents,
+        taxRefundCents: propTaxCents,
+        totalRefundCents: propRefundCents + propTaxCents,
+        tieOutVarianceCents: propTieOutVariance,
+      },
+      brokenRepricing: {
+        refundPreTaxCents: brokenRefundCents,
+        keptRepricedCents: keptRepricedCents,
+        keptEffectiveCents: brokenKeptEffectiveCents,
+        taxRefundCents: brokenTaxCents,
+        totalRefundCents: brokenRefundCents + brokenTaxCents,
+        tieOutVarianceCents: brokenTieOutVariance,
+        reason: repricingReason,
+      },
+      breakdown: breakdown,
+      slipProportional: buildCustomerSlip('proportional'),
+      slipBroken: buildCustomerSlip('broken'),
+    };
+  }
+
+  return {
+    toCents: toCents,
+    fmtUsd: fmtUsd,
+    parseCsv: parseCsv,
+    allocateLargestRemainder: allocateLargestRemainder,
+    calculateRefund: calculateRefund,
+  };
+})();
+
+
+    var brPresetKey = "bundle";
+    var brPolicyKey = "proportional";
+    var BR_PRESETS = {
+      bundle: {
+        orderNo: "ORD-1042-BUNDLE", promoType: "bundle", netPaidUsd: 85.00, minBundleUnits: 3, taxRatePct: 0,
+        items: [
+          { sku: "CLN-01", name: "Gentle Gel Cleanser", retailUsd: 30, qtyBought: 1, qtyReturned: 0 },
+          { sku: "TNR-02", name: "Hydrating Mist Toner", retailUsd: 30, qtyBought: 1, qtyReturned: 0 },
+          { sku: "SRM-03", name: "Vitamin C Glow Serum", retailUsd: 35, qtyBought: 1, qtyReturned: 1 }
+        ]
+      },
+      bogo: {
+        orderNo: "ORD-2088-BOGO", promoType: "bogo", netPaidUsd: 50.00, minBundleUnits: 2, taxRatePct: 0,
+        items: [
+          { sku: "TEE-A", name: "Cotton Tee (Paid Unit)", retailUsd: 50, qtyBought: 1, qtyReturned: 1, posBilledUsd: 50 },
+          { sku: "TEE-B", name: "Cotton Tee (Free BOGO Unit)", retailUsd: 50, qtyBought: 1, qtyReturned: 0, posBilledUsd: 0 }
+        ]
+      },
+      tiered: {
+        orderNo: "ORD-3015-TIER", promoType: "tiered", netPaidUsd: 96.00, minBundleUnits: 3, taxRatePct: 0,
+        tiers: [{ minRetailUsd: 100, discountPct: 20 }, { minRetailUsd: 60, discountPct: 10 }],
+        items: [
+          { sku: "CND-01", name: "Cedarwood Candle", retailUsd: 40, qtyBought: 1, qtyReturned: 0 },
+          { sku: "CND-02", name: "Bergamot Candle", retailUsd: 40, qtyBought: 1, qtyReturned: 0 },
+          { sku: "CND-03", name: "Fig Leaf Candle", retailUsd: 40, qtyBought: 1, qtyReturned: 1 }
+        ]
+      }
+    };
+    function renderBundleRefundSandbox() {
+      var res = BundlePartialRefundCalculator.calculateRefund(BR_PRESETS[brPresetKey]);
+      var fmt = BundlePartialRefundCalculator.fmtUsd;
+      document.getElementById("brPropVal").textContent = fmt(res.proportional.refundPreTaxCents);
+      document.getElementById("brPropSub").textContent = "Kept " + fmt(res.proportional.keptNetCents) + " · Var $0.00";
+      document.getElementById("brBrokenVal").textContent = fmt(res.brokenRepricing.refundPreTaxCents);
+      document.getElementById("brBrokenSub").textContent = "Kept " + fmt(res.brokenRepricing.keptEffectiveCents) + " · Var $0.00";
+      var bogo = document.getElementById("brBogoBanner");
+      if (res.bogoOverRefundBlocked) {
+        bogo.style.display = "block";
+        bogo.textContent = "⚠️ BOGO OVER-REFUND BLOCKED: Default POS single-unit refund (" + fmt(res.naivePosRefundCents) + ") blocked while free unit is kept.";
+      } else {
+        bogo.style.display = "none";
+      }
+      document.getElementById("brSlipOut").textContent = brPolicyKey === "broken" ? res.slipBroken : res.slipProportional;
+    }
+    document.getElementById("brPresetBundleBtn").addEventListener("click", function(){ brPresetKey = "bundle"; renderBundleRefundSandbox(); });
+    document.getElementById("brPresetBogoBtn").addEventListener("click", function(){ brPresetKey = "bogo"; renderBundleRefundSandbox(); });
+    document.getElementById("brPresetTierBtn").addEventListener("click", function(){ brPresetKey = "tiered"; renderBundleRefundSandbox(); });
+    document.getElementById("brPolicyPropBtn").addEventListener("click", function(){ brPolicyKey = "proportional"; renderBundleRefundSandbox(); });
+    document.getElementById("brPolicyBrokenBtn").addEventListener("click", function(){ brPolicyKey = "broken"; renderBundleRefundSandbox(); });
 
     
 var ConsignmentPayoutEngine = (function () {
@@ -6940,6 +7381,7 @@ var ShopifyCsvOverwriteGuard = (function () {
     renderCashDrawerSandbox();
     renderGiftCertReconcilerSandbox();
     renderInboundFreightSandbox();
+    renderBundleRefundSandbox();
     renderConsignmentPayoutSandbox();
     renderCraftFairBoothSandbox();
     trackVal83SampleViewOnce();

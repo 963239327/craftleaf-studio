@@ -124,6 +124,24 @@
       </div>
     </section>
     <section class="section-card">
+      <h2>Worked Pro Example: Multi-Table CSV Pseudonymizer (Cross-File Join Keys &amp; Leading-Zero Guard)</h2>
+      <div style="overflow-x:auto;">
+        <table class="spec-table">
+          <thead><tr><th>Source Table &amp; Cell</th><th>Excel Auto-Open Risk</th><th>Unlinked Regex Redactor</th><th>PasteShield Multi-CSV Studio (Local)</th></tr></thead>
+          <tbody><tr><td><code>customers.csv</code> · <code>customer_id=&quot;000412&quot;</code></td><td><code>412</code> (leading zeros stripped!)</td><td>Random or unlinked per-file ID</td><td><code>P-27e0903b</code> (string-preserved, reversible)</td></tr><tr><td><code>orders.csv</code> · <code>customer_id=&quot;000412&quot;</code></td><td><code>412</code> (foreign-key join breaks!)</td><td>Different token -&gt; 0 rows joined</td><td><code>P-27e0903b</code> (identical cross-file join key!)</td></tr><tr><td><code>customers.csv</code> · <code>name=&quot;Aurelio Penhaligon&quot;</code></td><td>Exposed to AI</td><td>Free-text names missed</td><td><code>NAME_001</code> (restored locally via <code>key_keep_apart.json</code>)</td></tr><tr><td><code>customers.csv</code> · <code>zip=&quot;07030&quot;</code> / <code>&quot;98109&quot;</code></td><td><code>7030</code> (corrupted NJ ZIP!)</td><td>Full ZIP exposed</td><td><code>070<strong></code> / <code>981</strong></code> (3-char prefix generalized)</td></tr><tr><td><code>customers.csv</code> · <code>dob=&quot;1991-04-17&quot;</code></td><td>Full DOB exposed</td><td>Full DOB exposed</td><td><code>1991</code> (year-only cohort generalization)</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="multiCsvPseudonymizerSection" class="section-card" style="border-color:#6ee7b7;background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%);">
+      <span class="kicker" style="background:#d1fae5;color:#065f46;">PasteShield Pro Companion · Cross-File Join Keys &amp; Leading-Zero Guard</span>
+      <h2>Need to Mask Multi-Table CSV Exports (customers.csv + orders.csv) for AI Analysis?</h2>
+      <p style="margin:0 0 14px;color:#334155;font-size:14.5px;">Plain-text redactors miss free-text customer names or break cross-file joins, and opening CSVs in Excel silently strips leading zeros (000412 -&gt; 412). PasteShield Pro ($9 Solo / $29 5-Seat Team) now bundles an offline Multi-Table CSV Pseudonymizer Studio that assigns identical cross-file tokens (000412 -&gt; P-27e0903b across every table), generalizes postcodes/dates, keeps key_keep_apart.json strictly local, and unmasks AI cohort tables in 1 click. Workflow hygiene aid only — not a formal GDPR/HIPAA compliance certification.</p>
+      <div class="cta-row">
+        <a class="cta-btn" href="../extensions/pasteshield/index.html#multiCsvSection">Try Live 2-Table CSV Preview →</a>
+        <a class="cta-btn-secondary" href="../previews/multi_csv_pseudonymizer_sample_preview.pdf">View 1-Page Sample Guide PDF</a>
+      </div>
+    </section>
+    <section class="section-card">
       <h2>SOC2 &amp; GDPR Engineering Hygiene Rules for AI Coding Assistants</h2>
       <div class="checklist-box">
         <ul class="checklist-list"><li>Zero Third-Party Subprocessor Risk: Under GDPR &amp; SOC2, client-side in-memory tools that transmit 0 bytes over the network introduce zero new data subprocessor exposure.</li><li>Preserve Foreign-Key Debugging: Randomizing every email to <code>xxx@xxx.com</code> hides bugs caused by user A colliding with user B — deterministic numbering (<code>&lt;EMAIL_1&gt;</code> vs <code>&lt;EMAIL_2&gt;</code>) keeps relational logic crystal clear!</li><li>Custom Enterprise Codewords (Pro): Mask internal client code names, patient/case ID prefixes (<code>CASE-[0-9]{7}</code>), or proprietary domain names using custom local regex packs.</li></ul>

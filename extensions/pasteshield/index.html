@@ -791,6 +791,67 @@
     </div>
   </section>
 
+  <!-- MULTI-TABLE CSV PSEUDONYMIZER PREVIEW (#105) -->
+  <section class="section container" id="multiCsvSection">
+    <div class="section-hdr">
+      <h2>
+        <span data-lang="en">Multi-Table CSV Pseudonymizer — Cross-File Join Keys &amp; Leading-Zero Guard</span>
+        <span data-lang="zh">多表 CSV 联表脱敏与前导零保护预览（100% 浏览器本地）</span>
+      </h2>
+      <p data-lang="en">Feed related <code>customers.csv</code> + <code>orders.csv</code> exports into ChatGPT or Claude for SQL/Python cohort analysis without uploading real PII or letting Excel strip leading zeros (<code>000412</code> → <code>412</code>).</p>
+      <p data-lang="zh">将多张关联 CSV 表（如 <code>customers.csv</code> 与 <code>orders.csv</code>）发给 AI 做 SQL/Python 留存分析前，在本地为跨表外键生成完全一致的随机映射 Token，避免 Excel 打开吞掉 <code>000412</code> 前导零，并用本地 <code>key_keep_apart.json</code> 一键还原 AI 返回的统计表。</p>
+    </div>
+
+    <div class="playground-shell">
+      <div class="preset-bar">
+        <div class="preset-btns">
+          <button class="chip-btn active" type="button" id="mcRunMaskBtn">
+            <span data-lang="en">🛡️ Preview Masked Pair (customers + orders)</span>
+            <span data-lang="zh">🛡️ 预览跨表一致脱敏结果</span>
+          </button>
+          <button class="chip-btn" type="button" id="mcRunRestoreBtn">
+            <span data-lang="en">🔓 Simulate Local AI Cohort Restore</span>
+            <span data-lang="zh">🔓 模拟本地一键还原 AI 汇总表</span>
+          </button>
+          <a class="chip-btn" href="../../previews/multi_csv_pseudonymizer_sample_preview.pdf" target="_blank" rel="noopener">
+            <span data-lang="en">📄 1-Page Sample Guide PDF</span>
+            <span data-lang="zh">📄 1 页原理示例 PDF</span>
+          </a>
+        </div>
+        <div class="vault-counter" id="mcStatusBadge">🔗 3/3 Join Keys Matched · 8 Leading-Zero Cells Preserved</div>
+      </div>
+
+      <div class="pg-grid">
+        <div class="pg-col">
+          <div class="pg-col-hdr">
+            <h3><span data-lang="en">1. customers_masked.csv</span><span data-lang="zh">1. customers_masked.csv（客户脱敏表）</span></h3>
+            <span class="step-badge sb-2">0 PII</span>
+          </div>
+          <textarea class="code-area" id="mcCustOut" readonly spellcheck="false" style="min-height:145px;"></textarea>
+        </div>
+        <div class="pg-col">
+          <div class="pg-col-hdr">
+            <h3><span data-lang="en">2. orders_masked.csv (Same Join Token)</span><span data-lang="zh">2. orders_masked.csv（外键 Token 完全一致）</span></h3>
+            <span class="step-badge sb-2">JOIN SAFE</span>
+          </div>
+          <textarea class="code-area" id="mcOrdOut" readonly spellcheck="false" style="min-height:145px;"></textarea>
+        </div>
+        <div class="pg-col">
+          <div class="pg-col-hdr">
+            <h3><span data-lang="en">3. Local AI Cohort Output → Restored CSV</span><span data-lang="zh">3. AI 返回汇总表 → 本地还原真实 ID 与姓名</span></h3>
+            <span class="step-badge sb-3">LOCAL KEY</span>
+          </div>
+          <textarea class="code-area" id="mcRestoreOut" readonly spellcheck="false" style="min-height:145px;"></textarea>
+        </div>
+      </div>
+
+      <p style="margin-top:12px;font-size:12.5px;color:var(--muted);">
+        <span data-lang="en"><strong>Excel Trap Avoided:</strong> Opening <code>customers.csv</code> in Excel turns <code>customer_id="000412"</code> into <code>412</code> and NJ ZIP <code>"07030"</code> into <code>7030</code>. PasteShield's RFC-4180 studio keeps every ID string-exact and exports <code>key_keep_apart.json</code> separately. Included offline inside <strong>PasteShield Pro ($9 Solo / $29 Team)</strong>. <em>Workflow hygiene aid only — not a formal GDPR/HIPAA compliance certification.</em></span>
+        <span data-lang="zh"><strong>避开 Excel 吞零陷阱：</strong>Excel 直接打开 CSV 会将 <code>000412</code> 截断为 <code>412</code>、邮编 <code>07030</code> 变为 <code>7030</code>。本组件采用纯本地 RFC-4180 字符串解析，完整保留前导零与引号内逗号，<code>key_keep_apart.json</code> 严格留存本地（仅作数据脱敏工作流辅助，非正式 GDPR/HIPAA 合规认证）。</span>
+      </p>
+    </div>
+  </section>
+
   <!-- INSTALL INSTRUCTIONS -->
   <section class="section container" id="install">
     <div class="section-hdr">
@@ -886,6 +947,7 @@
             <li>✓ <strong>Custom Regex &amp; Company Domain Rules</strong> (<code>*.corp.internal</code> → <code>&lt;COMPANY_DOMAIN_1&gt;</code>)</li>
             <li>✓ <strong>Team <code>.pasteshield.json</code> Policy &amp; Git <code>pre-commit</code> Secret Gate</strong></li>
             <li>✓ <strong>Export Multi-File Sanitized AI Markdown Context Pack</strong> across tabs/folders</li>
+            <li>✓ <strong>Offline Multi-Table CSV Pseudonymizer Studio</strong> (consistent cross-file join keys, leading-zero guard &amp; local AI table unmasker)</li>
             <li>✓ Instant Gumroad License Key Unlock (100% of code &amp; secrets remain in local RAM)</li>
           </ul>
         </div>
@@ -1226,6 +1288,93 @@
       document.getElementById('rawInputArea').value = PRESETS.dotenv;
       syncMonetizationLinks();
       runSanitize(false);
+    })();
+  </script>
+  <script src="./multi-csv-core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      if (!window.PasteShieldMultiCsv) return;
+      var api = window.PasteShieldMultiCsv;
+      var sampleCust = [
+        'customer_id,name,email,zip,dob,segment',
+        '000412,"Aurelio Penhaligon",a@example.com,98109,1991-04-17,VIP',
+        '000089,"Lin, Mei-Ling",mei.lin@example.org,07030,1988-11-03,Repeat',
+        '004120,"Devon Carter",devon.c@example.net,02138,1995-07-22,Standard'
+      ].join('\n') + '\n';
+      var sampleOrd = [
+        'order_id,customer_id,order_date,amount,currency,status',
+        'ORD-9001,000412,2026-11-10,84.50,USD,Paid',
+        'ORD-9002,000412,2026-11-18,120.00,USD,Paid',
+        'ORD-9003,000089,2026-11-12,42.75,USD,Paid',
+        'ORD-9004,004120,2026-11-19,19.99,USD,Refunded'
+      ].join('\n') + '\n';
+
+      var lastMc = null;
+      function renderMaskedPreview() {
+        var c = api.parseCsv(sampleCust);
+        var o = api.parseCsv(sampleOrd);
+        lastMc = api.pseudonymizeTables(
+          [
+            { name: 'customers.csv', headers: c.headers, rows: c.rows },
+            { name: 'orders.csv', headers: o.headers, rows: o.rows }
+          ],
+          {
+            'customers.csv::customer_id': { action: 'join_key', group: 'customer_id' },
+            'orders.csv::customer_id': { action: 'join_key', group: 'customer_id' },
+            'customers.csv::name': { action: 'pseudonymize_name', group: 'name' },
+            'customers.csv::email': { action: 'pseudonymize_email', group: 'email' },
+            'customers.csv::zip': { action: 'generalize_zip', group: 'zip' },
+            'customers.csv::dob': { action: 'generalize_date_year', group: 'dob' },
+            'customers.csv::segment': { action: 'keep', group: 'segment' },
+            'orders.csv::order_id': { action: 'keep', group: 'order_id' },
+            'orders.csv::order_date': { action: 'generalize_date_ym', group: 'order_date' },
+            'orders.csv::amount': { action: 'keep', group: 'amount' },
+            'orders.csv::currency': { action: 'keep', group: 'currency' },
+            'orders.csv::status': { action: 'keep', group: 'status' }
+          },
+          { seed: 20261204, createdAt: '2026-12-04T00:00:00Z' }
+        );
+        document.getElementById('mcCustOut').value = lastMc.maskedTables[0].csv;
+        document.getElementById('mcOrdOut').value = lastMc.maskedTables[1].csv;
+        var tok1 = lastMc.maskedTables[0].rows[0][0];
+        var tok2 = lastMc.maskedTables[0].rows[1][0];
+        document.getElementById('mcRestoreOut').value =
+          '# Masked AI Cohort Output (before local restore):\n' +
+          'customer_id,name,total_paid_usd,orders_count\n' +
+          tok1 + ',NAME_001,204.50,2\n' +
+          tok2 + ',NAME_002,42.75,1\n';
+        document.getElementById('mcStatusBadge').textContent =
+          '🔗 ' + lastMc.joinIntegrity.groups[0].sharedKeysAcrossTables + '/3 Join Keys Matched · ' +
+          lastMc.joinIntegrity.leadingZeroCellsPreserved + ' Leading-Zero Cells Preserved';
+      }
+
+      function renderRestoredPreview() {
+        if (!lastMc) renderMaskedPreview();
+        var tok1 = lastMc.maskedTables[0].rows[0][0];
+        var tok2 = lastMc.maskedTables[0].rows[1][0];
+        var aiCsv = 'customer_id,name,total_paid_usd,orders_count\n' +
+          tok1 + ',NAME_001,204.50,2\n' +
+          tok2 + ',NAME_002,42.75,1\n';
+        var restored = api.unmaskCsv(aiCsv, lastMc.keyMap);
+        document.getElementById('mcRestoreOut').value =
+          '# Locally Restored via key_keep_apart.json (' + restored.restoredCells + ' cells):\n' +
+          restored.csv;
+      }
+
+      var bMask = document.getElementById('mcRunMaskBtn');
+      var bRest = document.getElementById('mcRunRestoreBtn');
+      if (bMask) bMask.addEventListener('click', function () {
+        bMask.classList.add('active');
+        if (bRest) bRest.classList.remove('active');
+        renderMaskedPreview();
+      });
+      if (bRest) bRest.addEventListener('click', function () {
+        bRest.classList.add('active');
+        if (bMask) bMask.classList.remove('active');
+        renderRestoredPreview();
+      });
+      renderMaskedPreview();
     })();
   </script>
 </body>
