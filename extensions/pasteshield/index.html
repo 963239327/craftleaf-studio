@@ -852,6 +852,63 @@
     </div>
   </section>
 
+  <!-- LOCAL HAR SANITIZER & STATIC-ASSET SLIMMER PREVIEW (#109) -->
+  <section class="section container" id="harSanitizerSection">
+    <div class="section-hdr">
+      <h2>
+        <span data-lang="en">Local HAR Sanitizer &amp; Static-Asset Slimmer — Beyond Chrome's Default Export</span>
+        <span data-lang="zh">本地 HAR 抓包脱敏与静态资源瘦身器（100% 浏览器本地）</span>
+      </h2>
+      <p data-lang="en">Chrome's built-in <em>"Export HAR (sanitized)"</em> only strips <code>Cookie</code>, <code>Set-Cookie</code>, and <code>Authorization</code> — leaving <code>X-API-Key</code>, <code>?access_token=</code>, JSON <code>refresh_token</code> bodies, and 10–40 MB of base64 assets exposed. Scrub custom auth headers, query secrets &amp; JSON tokens into consistent <code>HAR_TOK_XX</code> placeholders and export a compact LLM trace locally.</p>
+      <p data-lang="zh">Chrome 自带的「导出已脱敏 HAR」仅移除 Cookie 与 Authorization，却会原样泄露 <code>X-API-Key</code>、URL <code>?access_token=</code>、JSON 响应体 <code>refresh_token</code> 及数 MB 图片/字体/JS 噪音。纯本地一键深度脱敏并瘦身 85%+，输出干净 <code>.har</code> 与精简 AI 排障摘要。</p>
+    </div>
+
+    <div class="playground-shell">
+      <div class="preset-bar">
+        <div class="preset-btns">
+          <button class="chip-btn active" type="button" id="harRunScrubBtn">
+            <span data-lang="en">🛡️ Run 8-Entry Auth HAR Scrubber + Slimmer</span>
+            <span data-lang="zh">🛡️ 运行 8 请求抓包脱敏 + 瘦身对比</span>
+          </button>
+          <a class="chip-btn" href="../../previews/har_sanitizer_slimmer_sample_preview.pdf" target="_blank" rel="noopener">
+            <span data-lang="en">📄 1-Page HAR Sample Guide PDF</span>
+            <span data-lang="zh">📄 1 页 HAR 脱敏原理示例 PDF</span>
+          </a>
+        </div>
+        <div class="vault-counter" id="harStatusBadge">🛡️ 16 Secrets Scrubbed · 5 Static Assets Pruned (-85.6%)</div>
+      </div>
+
+      <div class="pg-grid">
+        <div class="pg-col">
+          <div class="pg-col-hdr">
+            <h3><span data-lang="en">1. Chrome "Export HAR (sanitized)" Leaks</span><span data-lang="zh">1. Chrome 默认脱敏导出仍残留风险</span></h3>
+            <span class="step-badge sb-1">3 LEAKS</span>
+          </div>
+          <textarea class="code-area" id="harChromeLeakOut" readonly spellcheck="false" style="min-height:160px;"></textarea>
+        </div>
+        <div class="pg-col">
+          <div class="pg-col-hdr">
+            <h3><span data-lang="en">2. PasteShield Clean LLM API Digest (.md)</span><span data-lang="zh">2. PasteShield 精简 AI 排障摘要 (.md)</span></h3>
+            <span class="step-badge sb-2">0 SECRETS</span>
+          </div>
+          <textarea class="code-area" id="harDigestOut" readonly spellcheck="false" style="min-height:160px;"></textarea>
+        </div>
+        <div class="pg-col">
+          <div class="pg-col-hdr">
+            <h3><span data-lang="en">3. Redaction Manifest (Consistent Tokens)</span><span data-lang="zh">3. 脱敏清单（跨请求 Token 一致）</span></h3>
+            <span class="step-badge sb-3">LOCAL RAM</span>
+          </div>
+          <textarea class="code-area" id="harManifestOut" readonly spellcheck="false" style="min-height:160px;"></textarea>
+        </div>
+      </div>
+
+      <p style="margin-top:12px;font-size:12.5px;color:var(--muted);">
+        <span data-lang="en"><strong>Offline Studio Included in PasteShield Pro ($9 Solo / $29 Team):</strong> Drop any real <code>.har</code> file locally into <code>HAR_Sanitizer/PasteShield_HAR_Sanitizer_Studio.html</code> with custom header deny/allow lists, MIME/size pruning, valid <code>sanitized_slimmed.har</code> + Markdown LLM digest export, and separate local <code>har_key_keep_apart.json</code>. <em>Security Disclaimer: Automated HAR scrubbing is a hygiene helper and does not replace rotating exposed credentials or formal security review.</em></span>
+        <span data-lang="zh"><strong>已随 PasteShield Pro（$9 个人版 / $29 团队版）免费附赠离线工坊：</strong>打开 <code>HAR_Sanitizer/PasteShield_HAR_Sanitizer_Studio.html</code> 即可在本地拖入任意真实 <code>.har</code>，自定义黑白名单请求头并导出合法 <code>.har</code> 与精简 Markdown 摘要（安全声明：自动脱敏仅作工作流辅助，不能替代泄露凭据轮换或正式安全审计）。</span>
+      </p>
+    </div>
+  </section>
+
   <!-- INSTALL INSTRUCTIONS -->
   <section class="section container" id="install">
     <div class="section-hdr">
@@ -948,6 +1005,7 @@
             <li>✓ <strong>Team <code>.pasteshield.json</code> Policy &amp; Git <code>pre-commit</code> Secret Gate</strong></li>
             <li>✓ <strong>Export Multi-File Sanitized AI Markdown Context Pack</strong> across tabs/folders</li>
             <li>✓ <strong>Offline Multi-Table CSV Pseudonymizer Studio</strong> (consistent cross-file join keys, leading-zero guard &amp; local AI table unmasker)</li>
+            <li>✓ <strong>Offline HAR Sanitizer &amp; Static-Asset Slimmer Studio</strong> (scrubs <code>X-API-Key</code>, query &amp; JSON tokens, prunes base64 bloat, exports clean <code>.har</code> + LLM trace)</li>
             <li>✓ Instant Gumroad License Key Unlock (100% of code &amp; secrets remain in local RAM)</li>
           </ul>
         </div>
@@ -1375,6 +1433,38 @@
         renderRestoredPreview();
       });
       renderMaskedPreview();
+    })();
+  </script>
+  <script src="./har-sanitizer-core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      if (!window.PasteShieldHarSanitizer) return;
+      var api = window.PasteShieldHarSanitizer;
+      function renderHarDemo() {
+        var sample = api.buildSampleAuthHar8Entries();
+        var chromeSim = api.simulateChromeDefaultSanitizedHar(sample);
+        var res = api.sanitizeAndSlimHar(sample);
+        if (!res.ok) return;
+        document.getElementById('harChromeLeakOut').value =
+          '# Chrome "Export HAR (sanitized)" Output:\n' +
+          'Entries kept: ' + chromeSim.entries + ' / 8 (all 5 base64 images/fonts/JS kept)\n' +
+          'Payload size: ' + chromeSim.bytes.toLocaleString() + ' bytes\n\n' +
+          'STILL EXPOSED IN FILE:\n' +
+          chromeSim.leakedFindings.map(function (f, idx) { return (idx + 1) + '. [LEAK] ' + f; }).join('\n');
+        document.getElementById('harDigestOut').value = res.llmDigestMarkdown;
+        document.getElementById('harManifestOut').value =
+          '# Redaction Manifest (' + res.stats.totalRedactions + ' redactions, ' + res.stats.uniqueTokens + ' unique tokens):\n' +
+          res.manifest.map(function (m) {
+            return '[#' + m.entryIndex + ' ' + m.method + '] ' + m.location + '.' + m.field + ' -> ' + m.token;
+          }).join('\n');
+        document.getElementById('harStatusBadge').textContent =
+          '🛡️ ' + res.stats.totalRedactions + ' Secrets Scrubbed · ' +
+          res.stats.prunedStaticEntries + ' Static Assets Pruned (-' + res.stats.harReductionPct + '%)';
+      }
+      var btn = document.getElementById('harRunScrubBtn');
+      if (btn) btn.addEventListener('click', renderHarDemo);
+      renderHarDemo();
     })();
   </script>
 </body>

@@ -124,6 +124,24 @@
       </div>
     </section>
     <section class="section-card">
+      <h2>Worked Pro Example: Chrome Default &#x27;Export HAR (sanitized)&#x27; vs. PasteShield HAR Sanitizer</h2>
+      <div style="overflow-x:auto;">
+        <table class="spec-table">
+          <thead><tr><th>Capture Element (8-Entry Auth HAR)</th><th>Chrome &#x27;Export HAR (sanitized)&#x27;</th><th>PasteShield HAR Sanitizer + Slimmer (Local)</th></tr></thead>
+          <tbody><tr><td><code>X-API-Key: sk_live_demo_...</code></td><td>EXPOSED (custom auth header survives)</td><td><code>HAR_TOK_01</code> (consistent across entries)</td></tr><tr><td>URL <code>?access_token=eyJ...</code></td><td>EXPOSED in URL &amp; <code>queryString[]</code></td><td><code>?access_token=HAR_TOK_04</code> (synced)</td></tr><tr><td>JSON <code>&quot;refresh_token&quot;: &quot;rt_live_...&quot;</code></td><td>EXPOSED in response &amp; POST body</td><td><code>HAR_TOK_05</code> (preserves rotation flow)</td></tr><tr><td>5 Base64 Images / Fonts / JS Bundles</td><td>All 8 entries kept (~30 KB–40 MB)</td><td>Pruned to 3 API calls incl. 401 error (-85.6%+)</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="harSanitizerSection" class="section-card" style="border-color:#6ee7b7;background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%);">
+      <span class="kicker" style="background:#d1fae5;color:#065f46;">PasteShield Pro Companion · Local HAR 1.2 Sanitizer &amp; Static-Asset Slimmer</span>
+      <h2>Sharing a Browser .har Capture with ChatGPT, Claude, or Vendor Support?</h2>
+      <p style="margin:0 0 14px;color:#334155;font-size:14.5px;">Chrome&#x27;s built-in &#x27;Export HAR (sanitized)&#x27; only removes Cookie, Set-Cookie, and Authorization — leaving X-API-Key headers, ?access_token= query params, JSON refresh_token bodies, and 10–40 MB of base64 images/fonts/JS bundles exposed. PasteShield Pro ($9 Solo / $29 5-Seat Team) bundles a 100% browser-local HAR Sanitizer &amp; Slimmer that scrubs custom headers, cookies, query params, and JSON tokens into consistent HAR_TOK_XX placeholders, prunes static bloat by 85–99%, and exports both a valid clean .har and a compact LLM Markdown trace. Automated HAR scrubbing is a hygiene aid — always rotate exposed credentials.</p>
+      <div class="cta-row">
+        <a class="cta-btn" href="../extensions/pasteshield/index.html#harSanitizerSection">Try Live 8-Entry HAR Scrubber Preview →</a>
+        <a class="cta-btn-secondary" href="../previews/har_sanitizer_slimmer_sample_preview.pdf">View 1-Page HAR Sample Guide PDF</a>
+      </div>
+    </section>
+    <section class="section-card">
       <h2>Why JWTs in &#x27;har&#x27; Files &amp; Debug Logs Are Live Session Bombs</h2>
       <div class="checklist-box">
         <ul class="checklist-list"><li>JWT Payloads Are Base64Url — NOT Encrypted! Anyone reading an unredacted <code>eyJ...</code> token in a Jira/GitHub comment can base64-decode user emails, tenant UUIDs, and role claims in 2 seconds — and replay the bearer token until <code>exp</code>!</li><li>HAR File &amp; cURL Warning: Browser &#x27;Copy as cURL&#x27; and exported <code>.har</code> captures embed <code>Cookie:</code>, <code>x-api-key:</code>, and <code>Authorization:</code> headers verbatim. Always run <code>Copy as cURL</code> snippets through PasteShield before sending to third-party support or AI!</li><li>Consistent Request-Correlation: Distinct JWTs become <code>&lt;JWT_TOKEN_1&gt;</code> and <code>&lt;JWT_TOKEN_2&gt;</code>, so you can still trace multi-user race conditions across 500 log lines!</li></ul>
