@@ -5,7 +5,7 @@
 - Portal: https://963239327.github.io/craftleaf-studio/
 - Short Root URL: https://963239327.github.io/
 - Digital Storefront (27 Products & Lifetime Passes): https://stardustdemo.gumroad.com
-- Playable Tabletop Showcase: https://stardustdemo.itch.io
+- Playable Tabletop Showcase: https://icodewoods.itch.io
 
 ## Free Client-Side Interactive Web Tools (0 Bytes Uploaded)
 - [Passport & Visa 4x6" ID Photo Print Sheet Maker ($0.39 CVS/Walgreens + Anti-Overscan Safe Bleed)](https://963239327.github.io/craftleaf-studio/tools/id-photo/): US 2x2", China 33x48mm, Schengen/UK 35x45mm, Canada 50x70mm, Japan 45x45mm on 300 DPI 4x6" sheet.
