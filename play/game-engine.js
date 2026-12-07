@@ -47,9 +47,9 @@
     },
     products: {
       pnpTrilogyBundle: {
-        priceUsd: '$7.99',
-        singlePriceUsd: '$3.99',
-        priceCny: '¥19.9',
+        priceUsd: '$4.99',
+        singlePriceUsd: '$2.99',
+        priceCny: '¥6.9',
         itchUrl: 'https://itch.io/',
         gumroadUrl: 'https://963239327.github.io/craftleaf-studio/#games',
         mianbaoduoUrl: 'https://mbd.pub/'
@@ -2436,10 +2436,10 @@
             titleZh: '👨‍🍳 精彩对局！喜欢实体卡牌面对面博弈吗？',
             titleEn: '👨‍🍳 Great Match! Want the Physical Tabletop Trilogy?',
             bodyZh: '《口袋双人打印桌游三部曲》仅需单面打印 3–4 张纸，周末和伴侣/朋友 8 分钟开局！',
-            bodyEn: 'Get all 3 single-sided 2-player strategy PnP games (US Letter + A4 + Low-Ink) for $7.99!',
+            bodyEn: 'Get all 3 single-sided 2-player strategy PnP games (US Letter + A4 + Low-Ink) for $4.99!',
             proUrl: 'https://stardustdemo.gumroad.com/l/pocket-tabletop-trilogy?wanted=true',
-            proLabelZh: '🎲 获取三部曲 PDF ($7.99)',
-            proLabelEn: '🎲 Get 3-Game Pack ($7.99)'
+            proLabelZh: '🎲 获取三部曲 PDF ($4.99)',
+            proLabelEn: '🎲 Get 3-Game Pack ($4.99)'
           });
         }
       } else if (prevPhase !== state.phase && state.mode === '2p' && !ui.openHands2P) {
@@ -2882,7 +2882,7 @@
     function renderUpsellTrilogyBlock(compact) {
       var mon = getMonetization();
       var prod = (mon.products && mon.products.pnpTrilogyBundle) || DEFAULT_MONETIZATION.products.pnpTrilogyBundle;
-      var priceStr = state.lang === 'zh' ? (prod.priceCny + ' / ' + prod.priceUsd) : (prod.priceUsd || '$7.99');
+      var priceStr = state.lang === 'zh' ? (prod.priceCny + ' / ' + prod.priceUsd) : (prod.priceUsd || '$4.99');
       var samples = getSampleLinks();
       var checkoutUrl = getBundleCheckoutUrl();
       var tipUrl = getTipUrl();
@@ -2905,7 +2905,7 @@
         '<div class="trilogy-upsell-card">' +
           '<div class="trilogy-headline">' +
             t(
-              'Loved the duel? Print all 3 Tactile 2-Player Tabletop Games at Home (A4 + US Letter + Low-Ink Trilogy Bundle — ' + (prod.priceUsd || '$7.99') + ')',
+              'Loved the duel? Print all 3 Tactile 2-Player Tabletop Games at Home (A4 + US Letter + Low-Ink Trilogy Bundle — ' + (prod.priceUsd || '$4.99') + ')',
               '喜欢这场料理对决？把全套 3 款双人桌面策略桌游打印回家对战！（A4 + 美信双尺寸 + 省墨版三部曲合集包 — ' + priceStr + '）'
             ) +
           '</div>' +
@@ -2938,7 +2938,7 @@
           '<div class="trilogy-cta-row">' +
             (checkoutUrl
               ? ('<a class="cta-bundle-btn" href="' + checkoutUrl + '" target="_blank" rel="noopener">' +
-                  '🖨️ ' + t('Get Complete 3-Game Print & Play Bundle (' + (prod.priceUsd || '$7.99') + ')', '立即解锁 3 款桌游完整高清打印合集包（' + priceStr + '）') +
+                  '🖨️ ' + t('Get Complete 3-Game Print & Play Bundle (' + (prod.priceUsd || '$4.99') + ')', '立即解锁 3 款桌游完整高清打印合集包（' + priceStr + '）') +
                 '</a>')
               : '') +
             '<a class="cta-secondary-btn" href="' + samples.catalog + '" target="_blank" rel="noopener">' +
@@ -3074,7 +3074,7 @@
     function render() {
       var mon = getMonetization();
       var prod = (mon.products && mon.products.pnpTrilogyBundle) || DEFAULT_MONETIZATION.products.pnpTrilogyBundle;
-      var priceTag = state.lang === 'zh' ? (prod.priceCny || '¥19.9') : (prod.priceUsd || '$7.99');
+      var priceTag = state.lang === 'zh' ? (prod.priceCny || '¥6.9') : (prod.priceUsd || '$4.99');
       var actor = getActingPlayer(state);
       var turnPill = state.phase === 'GAME_OVER'
         ? '<span class="turn-pill over">🏁 ' + t('Final Score', '终局结算') + ' · <button class="inline-btn" data-act="open-victory">' + t('Scorecard', '查看战绩') + '</button></span>'

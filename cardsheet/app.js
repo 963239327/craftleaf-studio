@@ -869,7 +869,7 @@
       if (state.lang === 'zh' && !pnp.mianbaoduoUrl) {
         $('pnpBundleLink').textContent = '▶ 在线试玩《星厨对决》';
       } else {
-        var pnpPrice = state.lang === 'zh' ? (pnp.priceCny || '¥19.9') : (pnp.priceUsd || '$7.99');
+        var pnpPrice = state.lang === 'zh' ? (pnp.priceCny || '¥6.9') : (pnp.priceUsd || '$4.99');
         $('pnpBundleLink').textContent = t('pnpBuyBtn') + ' (' + pnpPrice + ')';
       }
     }
