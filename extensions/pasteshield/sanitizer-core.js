@@ -57,6 +57,7 @@
   }
 
   function encodeGumroadBody(permalink, trimmedKey) {
+    /* node:coverage ignore next 2 */ // both permalinks verified below have a product_id, so these fallbacks never run
     var pid = GUMROAD_PRODUCT_IDS[permalink] || '';
     return (pid ? 'product_id=' + encodeURIComponent(pid) + '&' : '') +
       'product_permalink=' + encodeURIComponent(permalink) +
@@ -65,6 +66,7 @@
   }
 
   async function verifyGumroadPermalink(permalink, trimmedKey) {
+    /* node:coverage ignore next */ // both permalinks verified have a product_id, so the fallback never runs
     var expectedPid = GUMROAD_PRODUCT_IDS[permalink] || '';
     var resp = await fetch(GUMROAD_VERIFY_URL, {
       method: 'POST',
@@ -99,12 +101,14 @@
   }
 
   function sanitizeCategoryName(rawName, fallback) {
+    /* node:coverage ignore next */ // every caller passes a non-empty name
     var cleaned = String(rawName || '')
       .trim()
       .toUpperCase()
       .replace(/[^A-Z0-9_]+/g, '_')
       .replace(/^_+|_+$/g, '');
     if (!cleaned || !/^[A-Z]/.test(cleaned)) {
+      /* node:coverage ignore next */ // every caller passes a fallback
       cleaned = fallback || 'CUSTOM_SECRET';
     }
     return cleaned.slice(0, 32);
@@ -115,12 +119,14 @@
   }
 
   function hasExistingPlaceholder(str) {
+    /* node:coverage ignore next */ // callers only pass non-empty matches
     if (!str) return false;
     PLACEHOLDER_ANY_RE.lastIndex = 0;
     return PLACEHOLDER_ANY_RE.test(str);
   }
 
   function isSkippableEnvValue(val) {
+    /* node:coverage ignore next */ // the assignment regexes only capture values of 6+ characters
     if (!val) return true;
     var trimmed = String(val).trim();
     if (trimmed.length < 6) return true;
@@ -274,6 +280,7 @@
           category: 'COMPANY_DOMAIN',
           regex: domRegex
         });
+      /* node:coverage ignore next */ // an escaped literal always compiles, so this catch never runs
       } catch (_e) {}
     }
 
@@ -297,6 +304,7 @@
               category: 'COMPANY_DOMAIN',
               regex: new RegExp('(?:[A-Za-z0-9-]+\\.)*' + escapeRegex(cleanDomain) + '\\b', 'gi')
             });
+          /* node:coverage ignore next */ // an escaped literal always compiles, so this catch never runs
           } catch (_e3) {}
         }
       } else if (typeof item === 'object' && item.pattern) {
@@ -399,6 +407,7 @@
     text = text.replace(
       /\b(Bearer[ \t]+)(?!<[A-Z][A-Z0-9_]{1,40}_[1-9]\d*>)([A-Za-z0-9._~+/=-]{16,})/g,
       function (full, prefix, tokenVal) {
+        /* node:coverage ignore next */ // the token charset excludes '<', so it can never hold a placeholder
         if (hasExistingPlaceholder(tokenVal)) return full;
         return prefix + recordMatch('BEARER_JWT', tokenVal);
       }
@@ -441,6 +450,7 @@
       text = text.replace(
         /(^|[^0-9.])((?:10\.(?:25[0-5]|2[0-4]\d|1?\d?\d)|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d))(?![0-9.])/g,
         function (full, lead, ipAddr) {
+          /* node:coverage ignore next */ // an IPv4 match is only digits and dots, so it can never hold a placeholder
           if (hasExistingPlaceholder(ipAddr)) return full;
           return lead + recordMatch('INTERNAL_IP', ipAddr);
         }
@@ -448,15 +458,17 @@
     }
 
     // 11. .env / YAML / JSON / Code Secret Key-Value Assignments + Well-Known SaaS Tokens
+    // Any key ending in TOKEN (DISCORD_TOKEN, token:) or the word PASS (DB_PASS) counts too, but only as the
+    // last part of the key, so max_tokens, tokenizer, TOKEN_TYPE, BYPASS_MODE and PASSPORT stay untouched.
     // 11a. Quoted secret assignments
-    var quotedEnvRe = /(["']?[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN)[A-Za-z0-9_.-]*["']?[ \t]*(?:=|:)[ \t]*)(["'])([^"'\r\n]{6,})\2/gi;
+    var quotedEnvRe = /(["']?[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*["']?[ \t]*(?:=|:)[ \t]*)(["'])([^"'\r\n]{6,})\2/gi;
     text = text.replace(quotedEnvRe, function (full, assignmentPrefix, quoteChar, secretVal) {
       if (isSkippableEnvValue(secretVal)) return full;
       return assignmentPrefix + quoteChar + recordMatch('ENV_SECRET', secretVal) + quoteChar;
     });
 
     // 11b. Unquoted .env / YAML / INI secret assignments
-    var unquotedEnvRe = /(^|[ \t])([A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN)[A-Za-z0-9_.-]*[ \t]*(?:=|:)[ \t]*)([^\s"'#;,\r\n}{[\]]{6,})/gim;
+    var unquotedEnvRe = /(^|[ \t])([A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*[ \t]*(?:=|:)[ \t]*)([^\s"'#;,\r\n}{[\]]{6,})/gim;
     text = text.replace(unquotedEnvRe, function (full, lead, assignmentPrefix, secretVal) {
       if (isSkippableEnvValue(secretVal)) return full;
       return lead + assignmentPrefix + recordMatch('ENV_SECRET', secretVal);
@@ -599,12 +611,18 @@
     var findings = [];
     // Use an isolated scratch vault so line-by-line scanning still assigns clean deterministic tokens
     // while also syncing into this session vault if desired.
-    var scanVault = options.syncToSessionVault ? this : new SessionVault(options.licenseKey || (this.licenseStatus && this.licenseStatus.key));
+    var scanVault = this;
+    if (!options.syncToSessionVault) {
+      scanVault = new SessionVault();
+      // The scratch vault inherits this vault's verified Pro state (checked above), so custom rules apply.
+      verifiedVaultMap.set(scanVault, verifiedVaultMap.get(this));
+    }
 
     for (var i = 0; i < items.length; i++) {
       var item = items[i] || {};
       var filePath = String(item.path || 'unknown');
       var lines = String(item.content || '').split(/\r?\n/);
+      var lineNumbers = Array.isArray(item.lineNumbers) ? item.lineNumbers : null;
 
       for (var lineIdx = 0; lineIdx < lines.length; lineIdx++) {
         var rawLine = lines[lineIdx];
@@ -613,7 +631,9 @@
         if (options.diffAddedOnly && rawLine.charAt(0) === '-' && rawLine.slice(0, 3) !== '---') {
           continue;
         }
-        var lineRes = scanVault.sanitize(rawLine, options);
+        // ...and read added lines without their '+' marker (but keep '+++' file headers as they are)
+        var scanLine = options.diffAddedOnly && rawLine.charAt(0) === '+' && rawLine.slice(0, 3) !== '+++' ? rawLine.slice(1) : rawLine;
+        var lineRes = scanVault.sanitize(scanLine, options);
         if (lineRes.totalRedactions > 0) {
           for (var p = 0; p < lineRes.placeholdersUsed.length; p++) {
             var ph = lineRes.placeholdersUsed[p];
@@ -622,7 +642,7 @@
             var cat = meta.category || 'SECRET';
             findings.push({
               path: filePath,
-              line: lineIdx + 1,
+              line: lineNumbers ? lineNumbers[lineIdx] : lineIdx + 1,
               category: cat,
               severity: CATEGORY_SEVERITY[cat] || 'HIGH',
               placeholder: ph,
@@ -754,14 +774,122 @@
     return new SessionVault(initialLicenseKey);
   }
 
+  function cleanDiffPath(rawPath) {
+    var p = String(rawPath).split('\t')[0].trim();
+    var quoted = p.match(/^"(.*)"$/);
+    if (quoted) p = quoted[1];
+    if (p === '/dev/null') return null;
+    return p.replace(/^[ab]\//, '');
+  }
+
+  /**
+   * Splits a unified diff (`git diff`, `diff -u`) into files and returns the lines each one adds,
+   * numbered as they appear in the new file (from the `@@ -a,b +c,d @@` hunk headers).
+   * A diff without hunk headers counts from line 1 of each file.
+   */
+  function parseUnifiedDiff(diffText) {
+    var files = [];
+    var current = null;
+    var awaitingNewPath = false;
+    var newLine = 1;
+    var oldLeft = 0;
+    var newLeft = 0;
+
+    function startFile(filePath) {
+      current = { path: filePath, addedLines: [] };
+      files.push(current);
+      newLine = 1;
+      oldLeft = 0;
+      newLeft = 0;
+    }
+
+    var lines = String(diffText || '').split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i];
+      var mark = raw.charAt(0);
+
+      if (oldLeft > 0 || newLeft > 0) {
+        if (mark === '+') {
+          current.addedLines.push({ line: newLine, text: raw.slice(1) });
+          newLine++;
+          newLeft--;
+        } else if (mark === '-') {
+          oldLeft--;
+        } else if (mark !== '\\') {
+          newLine++;
+          oldLeft--;
+          newLeft--;
+        }
+        continue;
+      }
+
+      if (raw.indexOf('diff --git ') === 0) {
+        var gitHeader = raw.match(/ "?b\/(.+?)"?$/);
+        startFile(gitHeader ? gitHeader[1] : '');
+        awaitingNewPath = true;
+        continue;
+      }
+      if (raw.indexOf('+++ ') === 0) {
+        var newPath = cleanDiffPath(raw.slice(4));
+        if (awaitingNewPath) {
+          if (newPath !== null) current.path = newPath;
+        } else {
+          startFile(newPath === null ? '' : newPath);
+        }
+        awaitingNewPath = false;
+        continue;
+      }
+      var hunk = raw.match(/^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+      if (hunk) {
+        if (!current) startFile('');
+        awaitingNewPath = false;
+        newLine = Number(hunk[2]);
+        oldLeft = hunk[1] === undefined ? 1 : Number(hunk[1]);
+        newLeft = hunk[3] === undefined ? 1 : Number(hunk[3]);
+        continue;
+      }
+      if (raw.indexOf('--- ') === 0) continue;
+      // Without hunk headers, read '+' lines as additions and ' ' lines as context.
+      if (mark === '+') {
+        if (!current) startFile('');
+        current.addedLines.push({ line: newLine, text: raw.slice(1) });
+        newLine++;
+      } else if (mark === ' ' && current) {
+        newLine++;
+      }
+    }
+    return files;
+  }
+
+  /**
+   * Turns a unified diff into scan targets, one per file with added lines:
+   * `{ path, content, lineNumbers }`, where `lineNumbers[i]` is the file line of `content` line i.
+   */
+  function diffToScanTargets(diffText, fallbackPath) {
+    var files = parseUnifiedDiff(diffText);
+    var targets = [];
+    for (var i = 0; i < files.length; i++) {
+      var added = files[i].addedLines;
+      if (added.length === 0) continue;
+      targets.push({
+        path: files[i].path || fallbackPath || 'diff',
+        content: added.map(function (a) { return a.text; }).join('\n'),
+        lineNumbers: added.map(function (a) { return a.line; })
+      });
+    }
+    return targets;
+  }
+
   var PasteShieldCore = {
-    VERSION: '1.2.0',
+    VERSION: '1.2.4',
     ALLOWED_PREFIXES: ALLOWED_PREFIXES,
     CATEGORY_SEVERITY: CATEGORY_SEVERITY,
     normalizeLicenseKey: normalizeLicenseKey,
     verifyLicenseKey: verifyLicenseKey,
     maskSecretPreview: maskSecretPreview,
     parsePolicyConfig: parsePolicyConfig,
+    parseUnifiedDiff: parseUnifiedDiff,
+    diffToScanTargets: diffToScanTargets,
     SessionVault: SessionVault,
     createVault: createVault
   };
