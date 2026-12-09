@@ -64,16 +64,16 @@
     var proMeta = (cfg.products && cfg.products.cleanPrintPro) || {};
     var bundleMeta = (cfg.products && cfg.products.allAccessPass) || {};
 
+    // Show the price of the checkout the button opens: CNY only when a Chinese checkout exists (cleanprint#13).
+    var proZhUrl = pageState.lang === 'zh' ? String(proMeta.checkoutUrlZh || '').trim() : '';
     var proPriceEl = document.getElementById('lblProPrice');
     if (proPriceEl) {
-      proPriceEl.textContent = pageState.lang === 'zh'
-        ? (proMeta.priceCny || '¥19.9') + ' (约 ' + (proMeta.priceUsd || '$5.99') + ')'
-        : (proMeta.priceUsd || '$5.99');
+      proPriceEl.textContent = proZhUrl && proMeta.priceCny ? proMeta.priceCny : (proMeta.priceUsd || '$5.99');
     }
 
     var buyProBtn = document.getElementById('btnCheckoutPro');
     if (buyProBtn) {
-      var proUrl = pageState.lang === 'zh' ? String(proMeta.checkoutUrlZh || '').trim() : String(proMeta.checkoutUrlEn || '').trim();
+      var proUrl = proZhUrl || String(proMeta.checkoutUrlEn || '').trim();
       if (proUrl) {
         buyProBtn.href = proUrl;
         buyProBtn.style.display = '';
@@ -84,7 +84,7 @@
 
     var buyAllBtn = document.getElementById('btnCheckoutAllAccess');
     if (buyAllBtn) {
-      var allUrl = pageState.lang === 'zh' ? String(bundleMeta.checkoutUrlZh || '').trim() : String(bundleMeta.checkoutUrlEn || '').trim();
+      var allUrl = (pageState.lang === 'zh' && String(bundleMeta.checkoutUrlZh || '').trim()) || String(bundleMeta.checkoutUrlEn || '').trim();
       if (allUrl) {
         buyAllBtn.href = allUrl;
         buyAllBtn.style.display = '';
