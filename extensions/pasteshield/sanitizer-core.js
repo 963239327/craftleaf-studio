@@ -38,6 +38,33 @@
     'todo': true
   };
 
+  // Provider tokens with a fixed, documented prefix (#18). Bounded so they never match inside a longer word;
+  // Telegram bot tokens may follow "bot" in an API URL, so they only need a non-digit before them.
+  var PROVIDER_TOKEN_RE = new RegExp([
+    'https?://[0-9a-f]{32}(?::[0-9a-f]{32})?@[A-Za-z0-9.-]+/\\d+', // Sentry DSN (its key@host looks like an email)
+    'gl(?:pat|dt|rt|ptt)-[A-Za-z0-9_-]{20,}', // GitLab personal, deploy, runner, pipeline trigger
+    'hf_[A-Za-z0-9]{30,}', // Hugging Face
+    'gsk_[A-Za-z0-9]{40,}', // Groq
+    'xai-[A-Za-z0-9]{40,}', // xAI
+    'r8_[A-Za-z0-9]{30,}', // Replicate
+    'pplx-[A-Za-z0-9]{40,}', // Perplexity
+    'shp(?:at|ss|ca|pa)_[a-fA-F0-9]{32}', // Shopify
+    'do[opr]_v1_[a-f0-9]{64}', // DigitalOcean
+    'lin_api_[A-Za-z0-9]{32,}', // Linear
+    'ntn_[A-Za-z0-9]{40,}', // Notion
+    'sb_secret_[A-Za-z0-9_-]{20,}|sbp_[a-f0-9]{40}', // Supabase secret key, personal access token
+    'dp\\.(?:pt|st|sa|ct|scim|audit)\\.[A-Za-z0-9]{40,}', // Doppler
+    'sntry[su]_[A-Za-z0-9+/=_]{40,}', // Sentry auth tokens
+    'SK[0-9a-f]{32}', // Twilio API key
+    '[MNO][A-Za-z0-9_-]{23,25}\\.[A-Za-z0-9_-]{6}\\.[A-Za-z0-9_-]{27,38}', // Discord bot token
+    'key-[0-9a-f]{32}', // Mailgun
+    'ATATT[A-Za-z0-9_=-]{100,}', // Atlassian API token
+    'dapi[a-f0-9]{32}(?:-\\d)?', // Databricks
+    'PMAK-[a-f0-9]{24}-[a-f0-9]{34}' // Postman
+  ].map(function (src) {
+    return '(?<![A-Za-z0-9_-])(?:' + src + ')(?![A-Za-z0-9_-])';
+  }).concat('(?<!\\d)\\d{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])').join('|'), 'g'); // + Telegram bot token
+
   var CATEGORY_SEVERITY = {
     PRIVATE_KEY_BLOCK: 'CRITICAL',
     AZURE_CONN_STR: 'CRITICAL',
@@ -243,6 +270,33 @@
     });
   };
 
+  /** The placeholder mappings with their real values, for a store the user opted into (#16). */
+  SessionVault.prototype.exportMappings = function () {
+    var self = this;
+    return Object.keys(this.tokenToSecret).map(function (token) {
+      return { placeholder: token, category: self.tokenMeta[token].category, secret: self.tokenToSecret[token] };
+    });
+  };
+
+  /** Adds mappings saved by exportMappings, keeping their placeholders; returns how many were added. */
+  SessionVault.prototype.importMappings = function (mappings) {
+    var added = 0;
+    var list = Array.isArray(mappings) ? mappings : [];
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i] || {};
+      var parts = typeof m.placeholder === 'string' ? /^<([A-Z][A-Z0-9_]{1,40})_([1-9]\d*)>$/.exec(m.placeholder) : null;
+      if (!parts || parts[1] !== m.category || typeof m.secret !== 'string' || !m.secret) continue;
+      var compositeKey = m.category + '\u0000' + m.secret;
+      if (this.tokenToSecret[m.placeholder] || this.secretToToken[compositeKey]) continue;
+      this.tokenToSecret[m.placeholder] = m.secret;
+      this.secretToToken[compositeKey] = m.placeholder;
+      this.tokenMeta[m.placeholder] = { category: m.category, severity: CATEGORY_SEVERITY[m.category] || 'HIGH' };
+      this.categoryCounters[m.category] = Math.max(this.categoryCounters[m.category] || 0, Number(parts[2]));
+      added += 1;
+    }
+    return added;
+  };
+
   SessionVault.prototype.intern = function (category, rawSecret) {
     var cat = sanitizeCategoryName(category, 'SECRET');
     var compositeKey = cat + '\u0000' + rawSecret;
@@ -412,6 +466,10 @@
         return prefix + recordMatch('BEARER_JWT', tokenVal);
       }
     );
+
+    // 7b. Provider tokens with a fixed prefix (GitLab, Hugging Face, Groq, xAI, Shopify…) and Sentry DSNs,
+    // before emails so a DSN is redacted whole
+    applyWholeMatch('ENV_SECRET', PROVIDER_TOKEN_RE);
 
     // 8. Email Addresses (runs before Company Domain rules so user@corp.internal -> <EMAIL_N>)
     if (options.redactEmails !== false) {
@@ -889,7 +947,7 @@
   }
 
   var PasteShieldCore = {
-    VERSION: '1.2.5',
+    VERSION: '1.2.8',
     ALLOWED_PREFIXES: ALLOWED_PREFIXES,
     CATEGORY_SEVERITY: CATEGORY_SEVERITY,
     normalizeLicenseKey: normalizeLicenseKey,
