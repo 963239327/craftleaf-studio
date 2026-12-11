@@ -226,8 +226,9 @@
     },
     "newcomerMasterBundle": {
       "priceUsd": "$24.00",
+      "priceCny": "¥19.9",
       "gumroadPermalink": "us-newcomer-first-year-7in1-bundle",
-      "checkoutUrlZh": ""
+      "checkoutUrlZh": "https://ifdian.net/item/04af47c8f4f911f183f152540083324c"
     }
   },
   "affiliates": {
