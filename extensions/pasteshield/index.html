@@ -448,6 +448,12 @@
       font-size: 14.5px;
     }
     .info-card li { margin-bottom: 8px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    /* Long paths in inline code wrap inside their card on phones (pasteshield#30). */
+    code { overflow-wrap: anywhere; }
     .info-card code {
       font-family: "SF Mono", Menlo, monospace;
       background: var(--bg-code);
@@ -656,13 +662,13 @@
         <!-- Pane 1: Raw Input -->
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3>
+            <h3 id="rawInputLabel">
               <span data-lang="en">1. Raw Snippet / .env / Log</span>
               <span data-lang="zh">1. 原始代码 / .env / 日志</span>
             </h3>
             <span class="step-badge sb-1">LOCAL ONLY</span>
           </div>
-          <textarea class="code-area" id="rawInputArea" spellcheck="false"></textarea>
+          <textarea class="code-area" id="rawInputArea" aria-labelledby="rawInputLabel" spellcheck="false"></textarea>
           <div class="pg-actions">
             <button class="sm-btn primary" id="runSanitizeBtn" type="button">
               <span data-lang="en">🛡️ Sanitize for AI →</span>
@@ -678,13 +684,13 @@
         <!-- Pane 2: Sanitized Output -->
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3>
+            <h3 id="sanitizedOutputLabel">
               <span data-lang="en">2. Safe Prompt for ChatGPT / Claude</span>
               <span data-lang="zh">2. 可安全发给 AI 的脱敏提示词</span>
             </h3>
             <span class="step-badge sb-2">0 SECRETS</span>
           </div>
-          <textarea class="code-area" id="sanitizedOutputArea" spellcheck="false" readonly></textarea>
+          <textarea class="code-area" id="sanitizedOutputArea" aria-labelledby="sanitizedOutputLabel" spellcheck="false" readonly></textarea>
           <div class="pg-actions">
             <button class="sm-btn primary" id="copySanitizedBtn" type="button">
               <span data-lang="en">📋 Copy Sanitized Prompt</span>
@@ -700,13 +706,13 @@
         <!-- Pane 3: AI Reply & Restore -->
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3>
+            <h3 id="restoreTestLabel">
               <span data-lang="en">3. AI Reply → 1-Click Local Restore</span>
               <span data-lang="zh">3. AI 代码回复 → 一键本地还原</span>
             </h3>
             <span class="step-badge sb-3">REVERSIBLE</span>
           </div>
-          <textarea class="code-area" id="restoreTestArea" spellcheck="false"></textarea>
+          <textarea class="code-area" id="restoreTestArea" aria-labelledby="restoreTestLabel" spellcheck="false"></textarea>
           <div class="pg-actions">
             <button class="sm-btn cyan" id="runRestoreBtn" type="button">
               <span data-lang="en">⚡ Restore Original Secrets</span>
@@ -723,14 +729,14 @@
       <!-- Pro Custom Rules Controls -->
       <div class="custom-rule-bar">
         <div class="field">
-          <label>
+          <label for="companyDomainsInput">
             <span data-lang="en">[Pro] Internal Company Domains (comma-separated)</span>
             <span data-lang="zh">[Pro] 企业内网域名后缀（逗号分隔）</span>
           </label>
           <input type="text" id="companyDomainsInput" value="corp.acme.internal, k8s.finops.local">
         </div>
         <div class="field">
-          <label>
+          <label for="customPatternInput">
             <span data-lang="en">[Pro] Custom Regex Rule (NAME::pattern)</span>
             <span data-lang="zh">[Pro] 自定义脱敏正则（占位符名::正则）</span>
           </label>
@@ -831,24 +837,24 @@
       <div class="pg-grid">
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3><span data-lang="en">1. customers_masked.csv</span><span data-lang="zh">1. customers_masked.csv（客户脱敏表）</span></h3>
+            <h3 id="mcCustOutLabel"><span data-lang="en">1. customers_masked.csv</span><span data-lang="zh">1. customers_masked.csv（客户脱敏表）</span></h3>
             <span class="step-badge sb-2">0 PII</span>
           </div>
-          <textarea class="code-area" id="mcCustOut" readonly spellcheck="false" style="min-height:145px;"></textarea>
+          <textarea class="code-area" id="mcCustOut" aria-labelledby="mcCustOutLabel" readonly spellcheck="false" style="min-height:145px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3><span data-lang="en">2. orders_masked.csv (Same Join Token)</span><span data-lang="zh">2. orders_masked.csv（外键 Token 完全一致）</span></h3>
+            <h3 id="mcOrdOutLabel"><span data-lang="en">2. orders_masked.csv (Same Join Token)</span><span data-lang="zh">2. orders_masked.csv（外键 Token 完全一致）</span></h3>
             <span class="step-badge sb-2">JOIN SAFE</span>
           </div>
-          <textarea class="code-area" id="mcOrdOut" readonly spellcheck="false" style="min-height:145px;"></textarea>
+          <textarea class="code-area" id="mcOrdOut" aria-labelledby="mcOrdOutLabel" readonly spellcheck="false" style="min-height:145px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3><span data-lang="en">3. Local AI Cohort Output → Restored CSV</span><span data-lang="zh">3. AI 返回汇总表 → 本地还原真实 ID 与姓名</span></h3>
+            <h3 id="mcRestoreOutLabel"><span data-lang="en">3. Local AI Cohort Output → Restored CSV</span><span data-lang="zh">3. AI 返回汇总表 → 本地还原真实 ID 与姓名</span></h3>
             <span class="step-badge sb-3">LOCAL KEY</span>
           </div>
-          <textarea class="code-area" id="mcRestoreOut" readonly spellcheck="false" style="min-height:145px;"></textarea>
+          <textarea class="code-area" id="mcRestoreOut" aria-labelledby="mcRestoreOutLabel" readonly spellcheck="false" style="min-height:145px;"></textarea>
         </div>
       </div>
 
@@ -888,24 +894,24 @@
       <div class="pg-grid">
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3><span data-lang="en">1. Chrome "Export HAR (sanitized)" Leaks</span><span data-lang="zh">1. Chrome 默认脱敏导出仍残留风险</span></h3>
+            <h3 id="harChromeLeakOutLabel"><span data-lang="en">1. Chrome "Export HAR (sanitized)" Leaks</span><span data-lang="zh">1. Chrome 默认脱敏导出仍残留风险</span></h3>
             <span class="step-badge sb-1">3 LEAKS</span>
           </div>
-          <textarea class="code-area" id="harChromeLeakOut" readonly spellcheck="false" style="min-height:160px;"></textarea>
+          <textarea class="code-area" id="harChromeLeakOut" aria-labelledby="harChromeLeakOutLabel" readonly spellcheck="false" style="min-height:160px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3><span data-lang="en">2. PasteShield Clean LLM API Digest (.md)</span><span data-lang="zh">2. PasteShield 精简 AI 排障摘要 (.md)</span></h3>
+            <h3 id="harDigestOutLabel"><span data-lang="en">2. PasteShield Clean LLM API Digest (.md)</span><span data-lang="zh">2. PasteShield 精简 AI 排障摘要 (.md)</span></h3>
             <span class="step-badge sb-2">0 SECRETS</span>
           </div>
-          <textarea class="code-area" id="harDigestOut" readonly spellcheck="false" style="min-height:160px;"></textarea>
+          <textarea class="code-area" id="harDigestOut" aria-labelledby="harDigestOutLabel" readonly spellcheck="false" style="min-height:160px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
-            <h3><span data-lang="en">3. Redaction Manifest (Consistent Tokens)</span><span data-lang="zh">3. 脱敏清单（跨请求 Token 一致）</span></h3>
+            <h3 id="harManifestOutLabel"><span data-lang="en">3. Redaction Manifest (Consistent Tokens)</span><span data-lang="zh">3. 脱敏清单（跨请求 Token 一致）</span></h3>
             <span class="step-badge sb-3">LOCAL RAM</span>
           </div>
-          <textarea class="code-area" id="harManifestOut" readonly spellcheck="false" style="min-height:160px;"></textarea>
+          <textarea class="code-area" id="harManifestOut" aria-labelledby="harManifestOutLabel" readonly spellcheck="false" style="min-height:160px;"></textarea>
         </div>
       </div>
 
@@ -1045,6 +1051,7 @@
         已购买 <strong>PasteShield Pro</strong> 或 <strong>全站通票 All-Access Pass</strong>？在下方粘贴 Gumroad 订单回执上的专属 License Key 即可解锁本页自定义企业域名与正则规则测试（在编辑器内请执行命令 <code>PasteShield: Activate Pro License Key</code>）。
       </p>
       <div class="unlock-row">
+        <label for="licenseKeyInput" class="sr-only"><span data-lang="en">Gumroad license key</span><span data-lang="zh">Gumroad 授权码</span></label>
         <input type="text" id="licenseKeyInput" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
         <button class="btn btn-primary" id="activateKeyBtn" type="button" style="padding:10px 18px;">
           <span data-lang="en">Verify &amp; Unlock Pro</span>
@@ -1349,6 +1356,7 @@
       document.getElementById('langToggleBtn').addEventListener('click', function () {
         currentLang = currentLang === 'en' ? 'zh' : 'en';
         document.body.classList.toggle('lang-zh', currentLang === 'zh');
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
         syncMonetizationLinks();
         renderVaultInspector();
       });
