@@ -35,8 +35,21 @@
     'your_api_key_here': true,
     'your_secret_here': true,
     'replace_me': true,
-    'todo': true
+    'todo': true,
+    // Type names after `secret:` in TypeScript, Rust or pydantic code (#33)
+    'string': true,
+    'number': true,
+    'boolean': true,
+    'object': true,
+    'unknown': true,
+    'bigint': true,
+    'symbol': true,
+    'buffer': true,
+    'secretstr': true,
+    'optional': true
   };
+  // Code that reads a secret instead of holding one (#33): generic types and environment-variable lookups.
+  var CODE_REFERENCE_RE = /^(?:[A-Z]\w*<[\w.<>]+>\??|(?:process\.env|import\.meta\.env|Deno\.env|os\.environ)\b.*|(?:os\.getenv|System\.getenv|getenv|ENV\.fetch)\(.*)$/;
 
   // Provider tokens with a fixed, documented prefix (#18). Bounded so they never match inside a longer word;
   // Telegram bot tokens may follow "bot" in an API URL, so they only need a non-digit before them.
@@ -70,7 +83,9 @@
     AZURE_CONN_STR: 'CRITICAL',
     DB_URI: 'CRITICAL',
     URL_PASSWORD: 'CRITICAL',
+    WEBHOOK_URL: 'CRITICAL',
     HTTP_AUTH: 'CRITICAL',
+    CLI_PASSWORD: 'CRITICAL',
     OPENAI_KEY: 'CRITICAL',
     AWS_ACCESS_KEY: 'CRITICAL',
     GITHUB_TOKEN: 'CRITICAL',
@@ -167,12 +182,36 @@
     }
     var lower = trimmed.toLowerCase();
     if (IGNORED_ENV_VALUES[lower]) return true;
-    return false;
+    return CODE_REFERENCE_RE.test(trimmed);
   }
 
   function isVariableReference(val) {
     return /^(?:\$|\{\{|%[A-Za-z_][A-Za-z0-9_]*%$)/.test(val);
   }
+
+  // A command-line password flag's value (#28): not a $VAR, an existing placeholder, the next flag or a port mapping.
+  function isCliPassword(val) {
+    return !isVariableReference(val) && !hasExistingPlaceholder(val) && val.charAt(0) !== '-' &&
+      !/^[\d.]+(?::[\d.]+)+(?:\/(?:tcp|udp))?$/.test(val);
+  }
+
+  // Each rule captures the text before the password and the password. One command line ends at a newline that is not
+  // escaped with '\', or at '|', ';' or '&'.
+  var CLI_PASSWORD_RES = [
+    // mysql family: only the attached -pVALUE; a separate word after -p is the database name
+    /(\b(?:mysql|mysqldump|mysqladmin|mysqlimport|mysqlshow|mysqlcheck|mysqlsh|mariadb(?:-dump|-admin|-import|-check)?)[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t]-p['"]?)([^\s'"]+)/g,
+    // registry logins (--password-stdin never matches: '-' follows --password)
+    /(\b(?:docker|podman|nerdctl|buildah|skopeo|oras|helm[ \t]+registry)[ \t]+login\b(?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-p|--password)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    // MongoDB shells and tools, redis-cli -a / --pass
+    /(\b(?:mongosh|mongo|mongodump|mongorestore|mongoexport|mongoimport|mongostat|mongotop)[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-p|--password)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    /(\bredis-cli[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-a|--pass)[ \t]+['"]?)([^\s'"]+)/g,
+    // sshpass -p must come before the command it runs, so `ssh -p 2222` is a port
+    /(\bsshpass(?:[ \t]+-[vVeh])*[ \t]+-p[ \t]*['"]?)([^\s'"]+)/g,
+    // smbclient -U user%password
+    /(\bsmbclient[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-U|--user)(?:[ \t]+|=)['"]?[^\s%'"]+%)([^\s'"]+)/g,
+    // .netrc: machine <host> [login <user>] [account <a>] password <value>, on one line or several
+    /(\bmachine[ \t]+\S+(?:\s+(?:login|account|port)[ \t]+\S+)*\s+password[ \t]+['"]?)([^\s'"]+)/g
+  ];
 
   function isBasicCredential(b64) {
     var decoded;
@@ -563,10 +602,18 @@
     text = text.replace(
       /(\bcurl\b(?:[^\r\n]|\\\r?\n)*?[ \t](?:-u|--user)(?:[ \t]+|=)['"]?[^\s:'"]+:)([^\s'"]+)/g,
       function (full, prefix, password) {
-        if (isVariableReference(password)) return full;
+        if (isVariableReference(password) || hasExistingPlaceholder(password)) return full;
         return prefix + recordMatch('HTTP_AUTH', password);
       }
     );
+
+    // 7a'. Passwords given to a command-line flag or in .netrc (mysql -pX, docker login -p X, sshpass -p X…) (#28)
+    CLI_PASSWORD_RES.forEach(function (re) {
+      text = text.replace(re, function (full, prefix, password) {
+        if (!isCliPassword(password)) return full;
+        return prefix + recordMatch('CLI_PASSWORD', password);
+      });
+    });
 
     // 7b. Provider tokens with a fixed prefix (GitLab, Hugging Face, Groq, xAI, Shopify…) and Sentry DSNs,
     // before emails so a DSN is redacted whole
@@ -579,6 +626,15 @@
       function (full, prefix, password) {
         if (isVariableReference(password)) return full;
         return prefix + recordMatch('URL_PASSWORD', password);
+      }
+    );
+
+    // 7d. Webhook URLs whose path or query is the credential (Slack, Discord, Teams, Google Chat): the host and the
+    // fixed path prefix stay readable (#27)
+    text = text.replace(
+      /(\bhttps?:\/\/(?:hooks\.slack\.com\/(?:services|workflows|triggers)\/|(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d{15,22}\/|[A-Za-z0-9-]+\.webhook\.office\.com\/webhookb2\/|chat\.googleapis\.com\/v1\/spaces\/[A-Za-z0-9_-]+\/messages\?))([A-Za-z0-9_@\/=&%.~+-]{19,}[A-Za-z0-9_=-])/gi,
+      function (full, prefix, secretPath) {
+        return prefix + recordMatch('WEBHOOK_URL', secretPath);
       }
     );
 
@@ -1078,7 +1134,7 @@
   }
 
   var PasteShieldCore = {
-    VERSION: '1.2.11',
+    VERSION: '1.2.12',
     ALLOWED_PREFIXES: ALLOWED_PREFIXES,
     CATEGORY_SEVERITY: CATEGORY_SEVERITY,
     normalizeLicenseKey: normalizeLicenseKey,
