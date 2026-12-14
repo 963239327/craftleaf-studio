@@ -185,6 +185,44 @@
     return CODE_REFERENCE_RE.test(trimmed);
   }
 
+  // An unquoted value that is code reading a secret (#45): a call, a member of a common code object,
+  // or a variable named like the key (`api_key = api_key`). Quoted strings never get here.
+  var CODE_CALL_RE = /^(?:[A-Za-z_$][\w$]*(?:(?:\.|::|->)[A-Za-z_$][\w$]*)+\(.*|[A-Za-z_$][\w$]*\(\)?)$/;
+  var CODE_MEMBER_RE = /^(?:self|this|cls|req|request|res|ctx|context|config|cfg|conf|settings|options|opts|props|params|args|kwargs|env|app|data|body|form|input|state|store|secrets|credentials|creds|window|global|globalThis|module)(?:\.|::|->|\?\.)[A-Za-z_$][\w$.?]*$/;
+  function isUnquotedCodeValue(assignmentPrefix, val) {
+    // a keyword argument's value ends where its call closes: `f(a,password=password)`, `f(pwd=get_pwd())` (#59)
+    var unclosed = val.split(')').length - val.split('(').length;
+    var end = val.length;
+    while (unclosed > 0 && val.charAt(end - 1) === ')') { end--; unclosed--; }
+    val = val.slice(0, end);
+    if (CODE_CALL_RE.test(val) || CODE_MEMBER_RE.test(val)) return true;
+    var key = assignmentPrefix.replace(/[ \t]*[=:][ \t]*$/, '').split(/[.:>-]/).pop();
+    // a CLI subcommand such as `eas secret:create` (#53)
+    if (/^secrets?:$/.test(assignmentPrefix) && /^[a-z]+$/.test(val)) return true;
+    return key.toLowerCase() === val.toLowerCase();
+  }
+
+  // Prose that names a password and then gives it (#62). Each rule starts at its password word or verb, and the
+  // value is bounded, so a long line costs one short attempt per word.
+  var PROSE_SECRET_WORD = '(?:password|passphrase|passwd|passcode|pwd|pw)';
+  var PROSE_VALUE = '(?:(["\'`])([^"\'`\\r\\n]{6,100})\\2|([^\\s"\'`]{6,200})(?![^\\s"\'`]))';
+  var PROSE_PASSWORD_RES = [
+    new RegExp('(\\b' + PROSE_SECRET_WORD + '(?:[ \\t]+(?:for|of|on|to|at)(?:[ \\t]+[^\\s:]{1,40}){1,3}?)?' +
+      '(?:[ \\t]+(?:is|was|has[ \\t]+been|will[ \\t]+be|should[ \\t]+be)' +
+      '(?:[ \\t]+(?:now|still|(?:reset|changed|set|updated)[ \\t]+to))?[ \\t]*:?|[ \\t]+[-\u2013\u2014])[ \\t]+)' + PROSE_VALUE, 'gi'),
+    new RegExp('(\\b(?:use|using|with|enter|type)[ \\t]+(?:the[ \\t]+|a[ \\t]+)?(?:new[ \\t]+)?' + PROSE_SECRET_WORD + '[ \\t]+)' +
+      PROSE_VALUE, 'gi')
+  ];
+  var ALGORITHM_NAME_RE = /^(?:sha|md|bcrypt|argon|pbkdf|scrypt|hmac|aes|rsa|ed|utf|base|des|crc|x)[-_]?\d/i;
+  function isProsePassword(val) {
+    if (isSkippableEnvValue(val) || isVariableReference(val) || /^%/.test(val)) return false;
+    if (!/[A-Za-z]/.test(val) || !/[\d!@#$%^&*+=?~_|\\]/.test(val)) return false;
+    // env var names, algorithm names, file names and code (`config.db_pass`, `get_password()`)
+    if (/^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/.test(val) || /^[A-Za-z]+(?:_[A-Za-z]+)+$/.test(val) ||
+      ALGORITHM_NAME_RE.test(val) || ASSET_NAME_RE.test(val)) return false;
+    return !CODE_CALL_RE.test(val) && !CODE_MEMBER_RE.test(val);
+  }
+
   function isVariableReference(val) {
     return /^(?:\$|\{\{|%[A-Za-z_][A-Za-z0-9_]*%$)/.test(val);
   }
@@ -197,20 +235,101 @@
 
   // Each rule captures the text before the password and the password. One command line ends at a newline that is not
   // escaped with '\', or at '|', ';' or '&'.
+  var SECRET_STDIN_STORE = '(?:vercel[ \\t]+env[ \\t]+add|gh[ \\t]+secret[ \\t]+set|wrangler[ \\t]+(?:pages[ \\t]+)?secret[ \\t]+put|' +
+    'firebase[ \\t]+functions:secrets:set|(?:docker|podman)[ \\t]+secret[ \\t]+create|gcloud[ \\t]+secrets[ \\t]+(?:create|versions[ \\t]+add)|' +
+    'doppler[ \\t]+secrets[ \\t]+set)';
+  // commands that read a password on stdin: `sudo -S`, registry `login --password-stdin` (#55)
+  var STDIN_PASSWORD_READER = '(?:sudo(?:[ \\t]+-[A-Za-z]+)*?[ \\t]+-[A-Za-z]*S\\b|' +
+    '(?:docker|podman|nerdctl|buildah|skopeo|oras|helm[ \\t]+registry)[ \\t]+login\\b[^\\r\\n|;&]*?[ \\t]--password-stdin\\b)';
+  // A rule that scans to the end of the command runs only when the text holds its marker, so a long line of
+  // repeated command words costs nothing extra (#53)
+  function whenPresent(marker, re) {
+    re.marker = marker;
+    return re;
+  }
   var CLI_PASSWORD_RES = [
     // mysql family: only the attached -pVALUE; a separate word after -p is the database name
-    /(\b(?:mysql|mysqldump|mysqladmin|mysqlimport|mysqlshow|mysqlcheck|mysqlsh|mariadb(?:-dump|-admin|-import|-check)?)[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t]-p['"]?)([^\s'"]+)/g,
+    /(\b(?:mysql|mysqldump|mysqladmin|mysqlimport|mysqlshow|mysqlcheck|mysqlsh|mariadb(?:-dump|-admin|-import|-check)?)[ \t](?:(?:(?!\b(?:mysql|mysqldump|mysqladmin|mysqlimport|mysqlshow|mysqlcheck|mysqlsh|mariadb(?:-dump|-admin|-import|-check)?)[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?-p['"]?)([^\s'"]+)/g,
     // registry logins (--password-stdin never matches: '-' follows --password)
-    /(\b(?:docker|podman|nerdctl|buildah|skopeo|oras|helm[ \t]+registry)[ \t]+login\b(?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-p|--password)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    /(\b(?:docker|podman|nerdctl|buildah|skopeo|oras|helm[ \t]+registry|az)[ \t]+login\b(?:(?!\b(?:docker|podman|nerdctl|buildah|skopeo|oras|helm[ \t]+registry|az)[ \t]+login\b)[^\r\n|;&]|\\\r?\n)*?[ \t](?:-p|--password)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
     // MongoDB shells and tools, redis-cli -a / --pass
-    /(\b(?:mongosh|mongo|mongodump|mongorestore|mongoexport|mongoimport|mongostat|mongotop)[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-p|--password)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
-    /(\bredis-cli[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-a|--pass)[ \t]+['"]?)([^\s'"]+)/g,
+    /(\b(?:mongosh|mongo|mongodump|mongorestore|mongoexport|mongoimport|mongostat|mongotop)[ \t](?:(?:(?!\bmongo(?:sh|dump|restore|export|import|stat|top)?[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?(?:-p|--password)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    /(\bredis-cli[ \t](?:(?:(?!\bredis-cli[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?(?:-a|--pass)[ \t]+['"]?)([^\s'"]+)/g,
     // sshpass -p must come before the command it runs, so `ssh -p 2222` is a port
     /(\bsshpass(?:[ \t]+-[vVeh])*[ \t]+-p[ \t]*['"]?)([^\s'"]+)/g,
     // smbclient -U user%password
-    /(\bsmbclient[ \t](?:[^\r\n|;&]|\\\r?\n)*?[ \t](?:-U|--user)(?:[ \t]+|=)['"]?[^\s%'"]+%)([^\s'"]+)/g,
+    /(\bsmbclient[ \t](?:(?:(?!\bsmbclient[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?(?:-U|--user)(?:[ \t]+|=)['"]?[^\s%'"]+%)([^\s'"]+)/g,
+    // archive, LDAP, SQL Server, MQTT and Java keystore tools take their password as a tool-specific option (#55):
+    // zip/unzip -P, 7z -p<pw>, rar -p<pw>/-hp<pw>, ldap* -w, sqlcmd/bcp/osql -P, mosquitto_* -P, -storepass/-keypass;
+    // the scan stops at the next same command word, so a run of them stays linear
+    whenPresent(' -P', /(\b(?:zip|unzip|sqlcmd|bcp|osql|mosquitto_(?:pub|sub|rr))[ \t](?:(?:(?!\b(?:zip|unzip|sqlcmd|bcp|osql|mosquitto_(?:pub|sub|rr))[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?-P[ \t]*['"]?)([^\s'"<{,][^\s'"]*)/g),
+    /(\b(?:7z[arz]?|rar|unrar)[ \t](?:(?:(?!\b(?:7z[arz]?|rar|unrar)[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?-h?p['"]?)([^\s'"<{,][^\s'"]*)/g,
+    whenPresent(' -w', /(\bldap(?:search|add|modify|delete|whoami|passwd|compare|modrdn|exop|url)[ \t](?:(?:(?!\bldap(?:search|add|modify|delete|whoami|passwd|compare|modrdn|exop|url)[ \t])[^\r\n|;&]|\\\r?\n)*?[ \t])?-w[ \t]+['"]?)([^\s'"<{,][^\s'"]*)/g),
+    /((?:^|[ \t])-(?:src|dest|new)?(?:store|key)pass[ \t]+['"]?)([^\s'"<{,][^\s'"]*)/gm,
+    // htpasswd -b takes the password last, after the user (and after the file unless -n prints to stdout)
+    /(\bhtpasswd(?=(?:[ \t]+-[A-Za-z]+)*?[ \t]+-[A-Za-z]*b)(?=(?:[ \t]+-[A-Za-z]+)*?[ \t]+-[A-Za-z]*n)(?:[ \t]+-[A-Za-z]+)+[ \t]+['"]?[^\s'"]+['"]?[ \t]+['"]?)([^\s'"]+)(?=['"]?[ \t]*(?:[\r\n|;&)`]|$))/g,
+    /(\bhtpasswd(?=(?:[ \t]+-[A-Za-z]+)*?[ \t]+-[A-Za-z]*b)(?!(?:[ \t]+-[A-Za-z]+)*?[ \t]+-[A-Za-z]*n)(?:[ \t]+-[A-Za-z]+)+[ \t]+['"]?[^\s'"]+['"]?[ \t]+['"]?[^\s'"]+['"]?[ \t]+['"]?)([^\s'"]+)(?=['"]?[ \t]*(?:[\r\n|;&)`]|$))/g,
+    // Windows `net use [drive] \\host\share <pw> [/user:…]` and `net user <name> <pw> [/add]`: the password is the
+    // positional word followed only by /options (#56)
+    /(\bnet[ \t]+use(?:[ \t]+(?:[A-Za-z]:|\*))?[ \t]+(?:"\\\\[^"\r\n]+"|\\\\[^\s"]+)(?:[ \t]+\/[^\s"]+)*[ \t]+['"]?)([^\s'"\/*][^\s'"]*)(?=['"]?(?:[ \t]+\/[^\s"]+)*[ \t]*(?:[\r\n|;&]|$))/gi,
+    /(\bnet[ \t]+user[ \t]+(?:"[^"\r\n]+"|[^\s"\/]+)[ \t]+['"]?)([^\s'"\/*][^\s'"]*)(?=['"]?(?:[ \t]+\/[^\s"]+)*[ \t]*(?:[\r\n|;&]|$))/gi,
+    // expect/Tcl: `send [--] "value"` answering a prompt that asks for a password or passphrase, after `;`, `{` or a
+    // newline; the value stops before an escaped \r or \n (#57)
+    whenPresent('send', /((?:"[^"\r\n]*?(?:ass(?:word|wd|phrase)|ASS(?:WORD|WD|PHRASE))[^"\r\n]*"|\{[^{}\r\n]*?(?:ass(?:word|wd|phrase)|ASS(?:WORD|WD|PHRASE))[^{}\r\n]*\})[ \t]*(?:[;{][ \t]*|\r?\n[ \t]*)+(?:exp_)?send(?:[ \t]+--)?[ \t]+["{])((?:[^"{}\\\s]|\\(?![rn]).)(?:[^"{}\\\r\n]|\\(?![rn]).)*)/g),
+    // .pgpass / PGPASSFILE: a whole line host:port:database:user:password, '\' escaping ':' and '\'; the host holds a
+    // letter, '.', '*' or an escape, so a clock time such as 12:30:45:00:01 stays (#58)
+    /^((?!#)(?=[^:\s]*[A-Za-z.*\\])(?:[^:\s\\]|\\.)+:(?:\*|\d{1,5}):(?:[^:\s\\]|\\.)+:(?:[^:\s\\]|\\.)+:)((?:[^:\s\\]|\\.)+)(?=[ \t]*$)/gm,
     // .netrc: machine <host> [login <user>] [account <a>] password <value>, on one line or several
-    /(\bmachine[ \t]+\S+(?:\s+(?:login|account|port)[ \t]+\S+)*\s+password[ \t]+['"]?)([^\s'"]+)/g
+    /(\bmachine[ \t]+\S+(?:\s+(?:login|account|port)[ \t]+\S+)*\s+password[ \t]+['"]?)([^\s'"]+)/g,
+    // any other command's long flag named only for a secret, value after a space (#48),
+    // not a doc placeholder (<your-key>, {{ … }}); `--name=value` is rule 11b
+    /((?:^|[ \t])--(?:password|passwd|passphrase|client-secret|api-key|apikey|token|auth-token|access-key|secret-key)[ \t]+['"]?)([^\s'"<{][^\s'"]*)/gm,
+    // secret stores whose value flag is secret only there (#51)
+    /(\bgh[ \t]+secret[ \t]+set\b(?:(?!\bgh[ \t]+secret[ \t]+set\b)[^\r\n|;&]|\\\r?\n)*?[ \t](?:--body|-b)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    /(\baz[ \t]+keyvault[ \t]+secret[ \t]+set\b(?:(?!\baz[ \t]+keyvault[ \t]+secret[ \t]+set\b)[^\r\n|;&]|\\\r?\n)*?[ \t]--value(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    // secret stores whose every value is a secret (#53): AWS Secrets Manager (not file:// or inline JSON, which 11a
+    // reads), SSM SecureString, the macOS keychain, .NET user secrets, EAS secrets
+    /((?:^|[ \t])--secret-string(?:[ \t]+|=)['"]?)((?!fileb?:\/\/)[^\s'"{][^\s'"]*)/gm,
+    whenPresent('SecureString', /(\baws[ \t]+ssm[ \t]+put-parameter\b(?=(?:[^\r\n|;&]|\\\r?\n)*?SecureString)(?:[^\r\n|;&]|\\\r?\n)*?[ \t]--value(?:[ \t]+|=)['"]?)([^\s'"]+)/g),
+    whenPresent(' -w', /(\bsecurity[ \t]+add-(?:generic|internet)-password\b(?:[^\r\n|;&]|\\\r?\n)*?[ \t]-w[ \t]+['"]?)([^\s'"]+)/g),
+    /(\bdotnet[ \t]+user-secrets[ \t]+set[ \t]+(?:"[^"\r\n]+"|'[^'\r\n]+'|[^\s'"]+)[ \t]+['"]?)([^\s'"]+)/g,
+    /(\beas[ \t]+secret:create\b(?:(?!\beas[ \t]+secret:create\b)[^\r\n|;&]|\\\r?\n)*?[ \t]--value(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
+    // a secret fed on stdin to a store: `store … <<< value` and `echo -n value | store …` (#53), `| sudo -S` (#55)
+    whenPresent('<<<', new RegExp('(\\b' + SECRET_STDIN_STORE + '\\b(?:[^\\r\\n|;&]|\\\\\\r?\\n)*?<<<[ \\t]*[\'"]?)([^\\s\'"]+)', 'g')),
+    new RegExp('(\\b(?:echo(?:[ \\t]+-[neE]+)*|printf(?:[ \\t]+(?:\'%s(?:\\\\n)?\'|"%s(?:\\\\n)?"|%s))?)[ \\t]+[\'"]?)([^\\s\'"|]+)' +
+      '(?=[\'"]?[ \\t]*\\|[ \\t]*(?:(?:(?:npx|bunx|pnpm[ \\t]+dlx)[ \\t]+)?' + SECRET_STDIN_STORE + '\\b|' + STDIN_PASSWORD_READER + '))', 'g')
+  ];
+
+  // A secret-named variable set with its value as a separate argument (#51): fish `set -gx`, csh `setenv`, `setx`,
+  // `aws configure set`, and setProperty / Setenv / putenv("name", "value") calls. The name is checked in the callback.
+  var SECRET_ARGUMENT_RES = [
+    /((?:^|[\s;&|(])(?:set(?:[ \t]+--?[A-Za-z]+)*|setenv|setx|aws[ \t]+configure[ \t]+set)[ \t]+([A-Za-z_][\w.-]*)[ \t]+['"]?)([^\s'"]+)/gm,
+    /(\b(?:setProperty|[Ss]etenv|putenv|SetEnvironmentVariable)\([ \t]*["']([\w.-]+)["'][ \t]*,[ \t]*["'])([^"'\r\n]+)(?=["'])/g
+  ];
+  // Secret stores that take NAME=VALUE pairs (#53): every value is a secret, whatever its name; `vault kv put k=@file`
+  // reads a file.
+  var SECRET_STORE_SET_RE = /(\b(?:(?:fly|flyctl|doppler|supabase)[ \t]+secrets[ \t]+set|vault[ \t]+kv[ \t]+(?:put|patch))\b)((?:[^\r\n|;&]|\\\r?\n)*)/g;
+  // Commands that can hold several secrets (#60): each match is the whole command, then every secret option or pair in
+  // it is replaced. openssl enc -k <password> / -K <hex key>; ssh-keygen -P <old> -N <new passphrase>;
+  // `rclone config create|update|password <remote> …` `key value` (or key=value) pairs, only secret keys, a JSON token
+  // left to rule 11a.
+  var COMMAND_SECRET_RES = [
+    [/(\bopenssl[ \t])((?:[^\r\n|;&]|\\\r?\n)*)/g, /((?:^|[ \t])-[kK][ \t]+['"]?)([^\s'"<{,][^\s'"]*)/g],
+    [/(\bssh-keygen[ \t])((?:[^\r\n|;&]|\\\r?\n)*)/g, /((?:^|[ \t])-[NP][ \t]+['"]?)([^\s'"<{,][^\s'"]*)/g],
+    [/(\brclone[ \t]+config[ \t]+(?:create|update|password)[ \t]+[^\s|;&]+)((?:[^\r\n|;&]|\\\r?\n)*)/g,
+      /((?:^|[ \t])(?:pass|password2?|passphrase|secret|secret_access_key|session_token|client_secret|token|bearer_token|access_token|key|account_key|app_key|api_key|sas_url)(?:[ \t]+|=)['"]?)([^\s'"{][^\s'"]*)/g]
+  ];
+  var SECRET_NAME_RE = /SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|SIGNING[_-]?KEY|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|(?:TOKEN|(?<![A-Z])PASS)$/i;
+
+  // `Authorization: <scheme> [name=]<credential>` as an HTTP header, curl -H, dict/JSON, PHP `=>` or
+  // Header.Set("Authorization", …). Basic keeps rule 7a; Bearer's value is already a placeholder by then (#49).
+  var AUTH_HEADER_RE = /(\b(?:Proxy-)?Authorization(?:["'`]\]?[ \t]*(?:=>|[:=,])|[ \t]*[:=])[ \t]*["'`]?[ \t]*(?!Basic[ \t])[A-Za-z][\w-]{0,30}(?:=|[ \t]+(?:[A-Za-z]\w{0,20}=)?))([A-Za-z0-9._~+\/=:-]{16,})(?![^\s"'`,;)}\]])/gi;
+
+  var REGISTRY_CREDENTIAL_RES = [
+    // starts at ':_auth…=' and only then looks back for '//', not at every '//' of a long line of URLs (#52)
+    /(:_(?:authToken|auth|password)[ \t]*=(?<=\/\/[^\s=]*?:_(?:authToken|auth|password)[ \t]*=)[ \t]*)([^\s"'#;]+)/g,
+    /(\bnpmAuthIdent["']?[ \t]*:[ \t]*["']?(?:[^\s:"']+:)?)([^\s"']+)/g,
+    /("(?:github-oauth|gitlab-oauth|gitlab-token|bearer)"\s*:\s*\{\s*"[^"\s]+"\s*:\s*")([^"\s]+)(?=")/g
   ];
 
   function isBasicCredential(b64) {
@@ -599,19 +718,56 @@
       if (!isBasicCredential(b64)) return full;
       return prefix + recordMatch('HTTP_AUTH', b64);
     });
+    // The scheme is case-insensitive in a header (git's `http.extraheader="AUTHORIZATION: basic …"`); in prose a
+    // lower-case "basic" is only a word, so other cases need the header name (#54)
     text = text.replace(
-      /(\bcurl\b(?:[^\r\n]|\\\r?\n)*?[ \t](?:-u|--user)(?:[ \t]+|=)['"]?[^\s:'"]+:)([^\s'"]+)/g,
+      /(\b(?:Proxy-)?Authorization(?:["'`]\]?[ \t]*(?:=>|[:=,])|[ \t]*[:=])[ \t]*["'`]?[ \t]*basic[ \t]+)([A-Za-z0-9+\/]{4,}={0,2})(?![A-Za-z0-9+\/=])/gi,
+      function (full, prefix, b64) {
+        if (!isBasicCredential(b64)) return full;
+        return prefix + recordMatch('HTTP_AUTH', b64);
+      }
+    );
+    text = text.replace(
+      /(\bcurl\b(?:(?!\bcurl\b)[^\r\n]|\\\r?\n)*?[ \t](?:-u|--user)(?:[ \t]+|=)['"]?[^\s:'"]+:)([^\s'"]+)/g,
       function (full, prefix, password) {
         if (isVariableReference(password) || hasExistingPlaceholder(password)) return full;
         return prefix + recordMatch('HTTP_AUTH', password);
       }
     );
+    // Any other Authorization scheme (token, bearer, SSWS, Bot, GenieKey, key=…): the scheme stays readable (#49)
+    text = text.replace(AUTH_HEADER_RE, function (full, prefix, credential) {
+      if (!/\d/.test(credential) || credential.indexOf('//') !== -1 || CODE_MEMBER_RE.test(credential)) return full;
+      return prefix + recordMatch('HTTP_AUTH', credential);
+    });
 
     // 7a'. Passwords given to a command-line flag or in .netrc (mysql -pX, docker login -p X, sshpass -p X…) (#28)
     CLI_PASSWORD_RES.forEach(function (re) {
+      if (re.marker && text.indexOf(re.marker) < 0) return;
       text = text.replace(re, function (full, prefix, password) {
         if (!isCliPassword(password)) return full;
         return prefix + recordMatch('CLI_PASSWORD', password);
+      });
+    });
+    SECRET_ARGUMENT_RES.forEach(function (re) {
+      text = text.replace(re, function (full, prefix, name, value) {
+        if (!SECRET_NAME_RE.test(name) || !isCliPassword(value) || isSkippableEnvValue(value)) return full;
+        // An unquoted lower-case word is prose ("set API_KEY before running"), not a secret
+        if (/^[a-z]+$/.test(value) && !/["']$/.test(prefix)) return full;
+        return prefix + recordMatch('ENV_SECRET', value);
+      });
+    });
+    text = text.replace(SECRET_STORE_SET_RE, function (full, command, args) {
+      return command + args.replace(/((?:^|[ \t])[A-Za-z_][\w.:-]*=['"]?)([^\s'"]+)/g, function (pair, prefix, value) {
+        if (!isCliPassword(value) || isSkippableEnvValue(value) || value.charAt(0) === '@') return pair;
+        return prefix + recordMatch('ENV_SECRET', value);
+      });
+    });
+    COMMAND_SECRET_RES.forEach(function (rule) {
+      text = text.replace(rule[0], function (full, command, args) {
+        return command + args.replace(rule[1], function (pair, prefix, value) {
+          if (!isCliPassword(value)) return pair;
+          return prefix + recordMatch('CLI_PASSWORD', value);
+        });
       });
     });
 
@@ -620,9 +776,11 @@
     applyWholeMatch('ENV_SECRET', PROVIDER_TOKEN_RE);
 
     // 7c. The password in any other URL's userinfo (https://user:pw@host, git, ftp, socks5…): it keeps the scheme,
-    // user and host readable and must not depend on the EMAIL rule, which misses hosts without a TLD (#19)
+    // user and host readable and must not depend on the EMAIL rule, which misses hosts without a TLD (#19).
+    // The match starts at '://' and the scheme is a lookbehind, so a long dotted run is not rescanned from every
+    // word start (#52).
     text = text.replace(
-      /\b([a-z][a-z0-9+.-]*:\/\/[^\s\/:@"'<>`]*:)([^\s\/@"'<>`]+)(?=@)/gi,
+      /(:\/\/(?<=\b[a-z][a-z0-9+.-]*:\/\/)[^\s\/:@"'<>`]*:)([^\s\/@"'<>`]+)(?=@)/gi,
       function (full, prefix, password) {
         if (isVariableReference(password)) return full;
         return prefix + recordMatch('URL_PASSWORD', password);
@@ -639,11 +797,16 @@
     );
 
     // 8. Email Addresses (runs before Company Domain rules so user@corp.internal -> <EMAIL_N>)
+    // An address lies inside one run of these characters, so only runs holding '@' are searched: a long run
+    // without one (a percent-encoded SVG data URI, base64url) is not rescanned from every word start (#52).
     if (options.redactEmails !== false) {
-      applyWholeMatch(
-        'EMAIL',
-        /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}\b/g
-      );
+      var emailRe = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}\b/g;
+      text = text.replace(/(?<![A-Za-z0-9._%+@-])[A-Za-z0-9._%+-]*@[A-Za-z0-9._%+@-]*/g, function (run) {
+        // an address has no '<', so it can never hold a placeholder
+        return run.replace(emailRe, function (fullMatch) {
+          return recordMatch('EMAIL', fullMatch);
+        });
+      });
     }
 
     // 9. Pro Custom Regex & Company Domain Rules (gated by verified Pro license)
@@ -683,20 +846,34 @@
     }
 
     // 11. .env / YAML / JSON / Code Secret Key-Value Assignments + Well-Known SaaS Tokens
+    // 11'. Package-registry credentials (#50): .npmrc `[//host/:]_authToken|_auth|_password=`, Yarn `npmAuthIdent`
+    // (the user stays) and Composer auth.json host maps, also pretty-printed
+    REGISTRY_CREDENTIAL_RES.forEach(function (re) {
+      text = text.replace(re, function (full, prefix, secretVal) {
+        if (isSkippableEnvValue(secretVal)) return full;
+        return prefix + recordMatch('ENV_SECRET', secretVal);
+      });
+    });
+
     // Any key ending in TOKEN (DISCORD_TOKEN, token:) or the word PASS (DB_PASS) counts too, but only as the
     // last part of the key, so max_tokens, tokenizer, TOKEN_TYPE, BYPASS_MODE and PASSPORT stay untouched.
     // 11a. Quoted secret assignments
-    var quotedEnvRe = /(["']?[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*["']?[ \t]*(?:=|:)[ \t]*)(["'])([^"'\r\n]{6,})\2/gi;
+    // In 11a and 11b a lookahead first checks that the key run reaches '=' or ':', so a long run that never does
+    // fails once instead of retrying every secret word inside it (#52).
+    var quotedEnvRe = /(?<![A-Za-z0-9_.-])(["']?(?=[A-Za-z0-9_.-]*["']?[ \t]*[=:])[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*["']?[ \t]*(?:=|:)[ \t]*)(["'])([^"'\r\n]{6,})\2/gi;
     text = text.replace(quotedEnvRe, function (full, assignmentPrefix, quoteChar, secretVal) {
       if (isSkippableEnvValue(secretVal)) return full;
+      // `"password:"; send "…"`: the quote after the colon closes the string the key opened in, so no value follows (#57)
+      if (assignmentPrefix.charAt(0) === quoteChar && assignmentPrefix.indexOf(quoteChar, 1) < 0) return full;
       return assignmentPrefix + quoteChar + recordMatch('ENV_SECRET', secretVal) + quoteChar;
     });
 
     // 11b. Unquoted .env / YAML / INI secret assignments
-    // The key may also follow ';' (Server=db;Password=...) or a quote ("X-API-Key: ..."), not just a line start or a space.
-    var unquotedEnvRe = /(^|[ \t;"'])([A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*[ \t]*(?:=|:)[ \t]*)([^\s"'#;,\r\n}{[\]]{6,})/gim;
+    // The key may also follow ';' (Server=db;Password=...), ',' (mount -o user=a,password=..., #59) or a quote
+    // ("X-API-Key: ..."), not just a line start or a space.
+    var unquotedEnvRe = /(^|[ \t;,"']|--from-literal=)((?=[A-Za-z0-9_.-]*[ \t]*[=:])[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*[ \t]*(?:=|:)[ \t]*)([^\s"'#;,\r\n}{[\]]{6,})/gim;
     text = text.replace(unquotedEnvRe, function (full, lead, assignmentPrefix, secretVal) {
-      if (isSkippableEnvValue(secretVal)) return full;
+      if (isSkippableEnvValue(secretVal) || isUnquotedCodeValue(assignmentPrefix, secretVal)) return full;
       return lead + assignmentPrefix + recordMatch('ENV_SECRET', secretVal);
     });
 
@@ -712,6 +889,43 @@
       'ENV_SECRET',
       /\b(?:(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9_]{16,}|xox[baprs]-[A-Za-z0-9-]{16,}|AIza[A-Za-z0-9_-]{35}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{30,}|pypi-[A-Za-z0-9_-]{32,})\b/g
     );
+
+    // 11e. XML config (#46): <password>v</password>, <add key="ApiKey" value="v"/>, <entry key="db.password">v</entry>.
+    // The name must end in a secret word, so <passwordPolicy> or key="TokenLifetime" stay.
+    var xmlName = '[\\w.:-]*?(?:secret|password|passphrase|passwd|pwd|api[_-]?key|(?:private|access|signing|encryption|master)[_-]?key|token)';
+    var xmlValue = function (full, head, secretVal, tail) {
+      if (isSkippableEnvValue(secretVal)) return full;
+      return head + recordMatch('ENV_SECRET', secretVal) + tail;
+    };
+    text = text.replace(new RegExp('(<(' + xmlName + ')(?:\\s[^<>]{0,300})?>)([^<\\r\\n]+)(</\\2>)', 'gi'), function (full, head, tag, val, tail) {
+      return xmlValue(full, head, val, tail);
+    });
+    text = text.replace(
+      new RegExp('(<[\\w:.-]+[^<>]{0,300}?\\s(?:key|name)=(["\'])' + xmlName + '\\2[^<>]{0,300}?\\svalue=(["\']))([^"\'<>\\r\\n]+)(\\3)', 'gi'),
+      function (full, head, q1, q2, val, tail) {
+        return xmlValue(full, head, val, tail);
+      }
+    );
+    text = text.replace(
+      new RegExp('(<([\\w:.-]+)[^<>]{0,300}?\\s(?:key|name)=(["\'])' + xmlName + '\\3[^<>]{0,300}>)([^<\\r\\n]+)(</\\2>)', 'gi'),
+      function (full, head, tag, q, val, tail) {
+        return xmlValue(full, head, val, tail);
+      }
+    );
+
+    // 11f. Passwords written in prose (#62): "the password is X", "Password for root is: X", "Password - X",
+    // "use password X". A quoted value always counts; an unquoted one only when it looks like a password.
+    PROSE_PASSWORD_RES.forEach(function (re) {
+      text = text.replace(re, function (full, prefix, quote, quoted, bare) {
+        if (quote) {
+          if (isSkippableEnvValue(quoted)) return full;
+          return prefix + quote + recordMatch('ENV_SECRET', quoted) + quote;
+        }
+        var value = bare.replace(/[.,;:)\]]+$/, '');
+        if (!isProsePassword(value)) return full;
+        return prefix + recordMatch('ENV_SECRET', value) + bare.slice(value.length);
+      });
+    });
 
     // 12. Keys with no known prefix (#24): a random-looking token of 20+ characters in a value position —
     // a whole quoted string, or the value after `name =` / `name:` / `Header: [Token]`.
@@ -1134,7 +1348,7 @@
   }
 
   var PasteShieldCore = {
-    VERSION: '1.2.12',
+    VERSION: '1.2.13',
     ALLOWED_PREFIXES: ALLOWED_PREFIXES,
     CATEGORY_SEVERITY: CATEGORY_SEVERITY,
     normalizeLicenseKey: normalizeLicenseKey,
