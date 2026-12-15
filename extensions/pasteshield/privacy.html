@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PasteShield privacy policy</title>
+  <meta name="description" content="What the PasteShield browser extension, VS Code extension, CLI and MCP server do with your data: secrets stay on your device; the only network call is the optional Gumroad licence check.">
+  <link rel="canonical" href="https://963239327.github.io/craftleaf-studio/extensions/pasteshield/privacy.html">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <style>
+    body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #070c16; color: #f8fafc; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 22px 64px; }
+    h1 { font-size: 1.8rem; margin: 0 0 4px; }
+    h2 { font-size: 1.2rem; margin: 28px 0 8px; color: #6ee7b7; }
+    p, li { color: #e2e8f0; }
+    a { color: #67e8f9; }
+    a:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+    .muted { color: #94a3b8; }
+    code { background: #111b30; padding: 0 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PasteShield privacy policy</h1>
+  <p class="muted">CraftLeaf Studio · last updated 2026-12-14</p>
+
+  <p>PasteShield masks API keys, tokens, passwords and other secrets before text reaches an AI tool. This policy covers the PasteShield browser extension (Chrome, Edge, Firefox), the VS Code extension, the command-line tool and the MCP server.</p>
+
+  <h2>Your secrets stay on your device</h2>
+  <ul>
+    <li>Masking runs entirely on your computer. The text you paste, the secrets found in it and their placeholders (such as <code>&lt;OPENAI_KEY_1&gt;</code>) are never sent to us or to anyone else by PasteShield.</li>
+    <li>In the browser extension, the list that maps placeholders to real values lives in the memory of the open tab and is gone when you close it. Real values shown in replies are drawn on your screen only; the page itself keeps the placeholder.</li>
+    <li>The chat site receives what is in its input when you send it: the masked text, or the original if you choose <strong>Paste original</strong>.</li>
+  </ul>
+
+  <h2>What the browser extension stores</h2>
+  <p>Your switches, your Pro rules (company domains and custom patterns) and, if you enter one, your licence key, in the browser's extension storage on this device. Removing the extension deletes them.</p>
+
+  <h2>The one network call: the licence check</h2>
+  <p>If you enter a PasteShield Pro or CraftLeaf All-Access licence key, PasteShield sends that key to Gumroad (<code>api.gumroad.com</code>), the store that sold it, to check that it is valid. Nothing else is sent with it. Firefox asks for your consent before the first check. Gumroad's handling of that request is covered by <a href="https://gumroad.com/privacy">Gumroad's privacy policy</a>.</p>
+
+  <h2>No tracking</h2>
+  <p>PasteShield has no analytics, no telemetry, no advertising and no remote code. We do not collect, sell or share personal data, and we have no server that receives your data.</p>
+
+  <h2>Permissions in the browser extension</h2>
+  <ul>
+    <li><strong>The supported AI chat sites</strong>: to mask secrets you paste into the chat input and to show real values in replies on your screen.</li>
+    <li><strong>Storage</strong>: to keep your settings on this device.</li>
+    <li><strong>api.gumroad.com</strong>: for the optional licence check described above.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions or reports: <a href="https://github.com/963239327/pasteshield-secret-sanitizer/issues">open an issue on GitHub</a>. Source code: <a href="https://github.com/963239327/pasteshield-secret-sanitizer">github.com/963239327/pasteshield-secret-sanitizer</a>.</p>
+
+  <p><a href="./">← PasteShield home</a></p>
+</main>
+</body>
+</html>
