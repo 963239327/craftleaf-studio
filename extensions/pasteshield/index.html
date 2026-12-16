@@ -392,6 +392,15 @@
       font-size: 11px;
       text-transform: uppercase;
     }
+    /* Phones: one card per vault entry instead of a five-column table that hides under a sideways scroll */
+    @media (max-width: 640px) {
+      .vault-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .vault-tbl, .vault-tbl tbody, .vault-tbl tr, .vault-tbl td { display: block; width: 100%; }
+      .vault-tbl tr { border-bottom: 1px solid #162238; padding: 6px 0; }
+      .vault-tbl td { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; border-bottom: 0; padding: 4px 2px; min-width: 0; }
+      .vault-tbl td > * { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+      .vault-tbl td[data-label]::before { content: attr(data-label); flex: none; color: var(--muted); font-size: 11px; font-weight: 400; text-transform: uppercase; }
+    }
     .tok-pill {
       font-family: "SF Mono", Menlo, monospace;
       background: rgba(16, 185, 129, 0.16);
@@ -764,11 +773,11 @@
           <table class="vault-tbl">
             <thead>
               <tr>
-                <th>Placeholder</th>
-                <th>Detector</th>
-                <th>Severity</th>
-                <th>Masked Value in RAM</th>
-                <th>Length</th>
+                <th scope="col"><span data-lang="en">Placeholder</span><span data-lang="zh">占位符</span></th>
+                <th scope="col"><span data-lang="en">Detector</span><span data-lang="zh">识别类型</span></th>
+                <th scope="col"><span data-lang="en">Severity</span><span data-lang="zh">风险等级</span></th>
+                <th scope="col"><span data-lang="en">Masked Value in RAM</span><span data-lang="zh">内存中的打码值</span></th>
+                <th scope="col"><span data-lang="en">Length</span><span data-lang="zh">长度</span></th>
               </tr>
             </thead>
             <tbody id="vaultTableBody">
@@ -1222,14 +1231,17 @@
             (currentLang === 'zh' ? '当前会话内存保险箱为空。' : 'Session vault is currently empty.') + '</td></tr>';
           return;
         }
+        var labels = currentLang === 'zh'
+          ? ['占位符', '识别类型', '风险等级', '内存中的打码值', '长度']
+          : ['Placeholder', 'Detector', 'Severity', 'Masked Value in RAM', 'Length'];
         tbody.innerHTML = entries.map(function (e) {
           var sevColor = e.severity === 'CRITICAL' ? '#fca5a5' : (e.severity === 'HIGH' ? '#fcd34d' : '#93c5fd');
           return '<tr>' +
-            '<td><span class="tok-pill">' + escapeHtml(e.placeholder) + '</span></td>' +
-            '<td><code>' + escapeHtml(e.category) + '</code></td>' +
-            '<td style="font-weight:700;color:' + sevColor + ';">' + escapeHtml(e.severity) + '</td>' +
-            '<td><code>' + escapeHtml(e.preview) + '</code></td>' +
-            '<td>' + e.length + ' chars</td>' +
+            '<td data-label="' + labels[0] + '"><span class="tok-pill">' + escapeHtml(e.placeholder) + '</span></td>' +
+            '<td data-label="' + labels[1] + '"><code>' + escapeHtml(e.category) + '</code></td>' +
+            '<td data-label="' + labels[2] + '" style="font-weight:700;color:' + sevColor + ';">' + escapeHtml(e.severity) + '</td>' +
+            '<td data-label="' + labels[3] + '"><code>' + escapeHtml(e.preview) + '</code></td>' +
+            '<td data-label="' + labels[4] + '">' + e.length + (currentLang === 'zh' ? ' 个字符' : ' chars') + '</td>' +
             '</tr>';
         }).join('');
       }
