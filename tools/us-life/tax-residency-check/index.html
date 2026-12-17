@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美国首年税务居民自测（183 天实质居住测试）Resident / Nonresident / Dual-Status | CraftLeaf</title>
+  <meta name="description" content="免费、纯本地：按 IRS 31/183 天实质居住测试与绿卡测试，算出新移民和留学生第一年是税务居民、非居民还是双重身份，显示算式并打印一页带给 CPA。" />
+  <meta property="og:title" content="美国首年税务居民自测（183 天实质居住测试）Resident / Nonresident / Dual-Status | CraftLeaf" />
+  <meta property="og:description" content="免费、纯本地：按 IRS 31/183 天实质居住测试与绿卡测试，算出新移民和留学生第一年是税务居民、非居民还是双重身份，显示算式并打印一页带给 CPA。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://963239327.github.io/craftleaf-studio/tools/us-life/tax-residency-check/" />
+  <meta property="og:image" content="https://963239327.github.io/craftleaf-studio/assets/og-card-1200x630.png" />
+  <link rel="canonical" href="https://963239327.github.io/craftleaf-studio/tools/us-life/tax-residency-check/" />
+  <style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --card: #1e293b;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --navy: #10365C;
+  --gold: #f59e0b;
+  --accent: #10b981;
+  --blue: #3b82f6;
+  --danger: #ef4444;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: radial-gradient(circle at 20% 0%, #172554 0%, var(--bg) 55%);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: #67e8f9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+header.top-nav {
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(12px);
+  background: rgba(11, 17, 32, 0.88);
+  border-bottom: 1px solid var(--border);
+}
+.nav-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 0; gap: 12px; flex-wrap: wrap;
+}
+.brand { font-weight: 800; font-size: 17px; color: #fff; display: flex; align-items: center; gap: 8px; }
+.nav-links { display: flex; gap: 14px; font-size: 13.5px; flex-wrap: wrap; align-items: center; }
+.nav-links a { color: #cbd5e1; }
+.pill {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.pill-gold {
+  background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4);
+}
+.hero { padding: 44px 0 26px; }
+.hero h1 { font-size: clamp(24px, 3.8vw, 38px); line-height: 1.22; margin: 12px 0; }
+.hero p { color: var(--muted); font-size: 16px; max-width: 780px; margin: 0 0 18px; }
+.panel {
+  background: rgba(30, 41, 59, 0.84);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+label.fld { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+input[type="number"], input[type="text"], select, textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: #090f1d; color: #fff;
+  font-size: 14px; margin-bottom: 12px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none !important;
+  transition: transform 0.12s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--accent); color: #042f1e; }
+.btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1e1300; }
+.btn-secondary { background: #1e293b; color: #f8fafc; border-color: var(--border); }
+.stat-box {
+  background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.stat-val { font-size: 26px; font-weight: 800; color: #34d399; }
+.stat-lbl { font-size: 12.5px; color: var(--muted); }
+.cta-banner {
+  background: linear-gradient(135deg, rgba(16, 54, 92, 0.9), rgba(16, 185, 129, 0.18));
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 16px; padding: 22px; margin: 24px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+}
+.disclaimer {
+  font-size: 12.5px; color: #94a3b8; background: rgba(15, 23, 42, 0.8);
+  border-left: 3px solid var(--gold); padding: 12px 15px; border-radius: 8px; margin: 18px 0;
+}
+table.clean-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+table.clean-tbl th, table.clean-tbl td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+table.clean-tbl th { background: rgba(16, 54, 92, 0.65); color: #fcd34d; }
+footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+@media print {
+  header.top-nav, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .panel, .print-card { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+}
+</style>
+  <style>
+.tr-year { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 4px; }
+.tr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 10px; }
+.tr-mini { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.print-only { display: none; }
+@media print {
+  @page { size: letter; margin: 12mm; }
+  footer, .disclaimer { display: none !important; }
+  .print-only { display: inline; }
+  .grid-2 { display: block; }
+  #tr_result, #tr_result * { color: #000 !important; background: #fff !important; }
+  #tr_result { font-size: 12px; padding: 10px; }
+  table.clean-tbl th, table.clean-tbl td { border-color: #000; padding: 4px 6px; }
+}
+</style>
+</head>
+<body>
+  
+<header class="top-nav">
+  <div class="container nav-row">
+    <a class="brand" href="../../../index.html">🌿 CraftLeaf 北美实用工具箱</a>
+    <nav class="nav-links">
+      <a href="../../../tools/us-life/index.html">🧰 北美生活计算器</a>
+      <a href="../../../tools/id-photo/index.html">🪪 $0.39 证件照</a>
+      <a href="../../../cn-guides/index.html">📚 华人避坑指南库</a>
+      <a href="https://github.com/963239327/us-newcomer-bilingual-handbook" target="_blank" rel="noopener">⭐ GitHub 开源手册</a>
+      <a href="../../../store/index.html" style="color:#fcd34d;font-weight:700;">🛍️ 数字总目录</a>
+    </nav>
+  </div>
+</header>
+
+  <main class="container">
+    
+    <section class="hero no-print">
+      <span class="pill">100% 浏览器本地计算 · 不上传任何日期</span>
+      <h1>🧾 美国首年税务居民自测：Resident、Nonresident 还是 Dual-Status？</h1>
+      <p>按 IRS 实质居住测试（Substantial Presence Test, 31/183 天）和绿卡测试，填入三年的在美天数和签证身份，逐步算给你看，并打印一页带去见 CPA。</p>
+    </section>
+    <div class="disclaimer"><strong>仅供参考，不是法律、税务、医疗或财务建议，与 IRS、USCIS、WA DOL 无关。</strong>规则依据 <a href="https://www.irs.gov/forms-pubs/about-publication-519" target="_blank" rel="noopener">IRS Publication 519</a> 与 <a href="https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test" target="_blank" rel="noopener">Substantial Presence Test</a>；最终身份请由持牌 CPA / EA 判断。</div>
+    <div class="grid-2">
+      <div class="panel no-print">
+        <h3 style="margin-top:0;">① 填写在美情况</h3>
+        <label class="fld">报税年度 Tax Year</label>
+        <select id="tr_year" onchange="trCalc()">
+          <option value="2024">2024</option><option value="2025">2025</option>
+          <option value="2026" selected>2026</option><option value="2027">2027</option>
+        </select>
+        <details style="margin-bottom:12px;">
+          <summary style="cursor:pointer;font-weight:700;">用出入境日期自动数天数（可选，推荐导出 I-94 记录）</summary>
+          <p class="tr-mini">每行一次在美停留：入境日 离境日，例如 <code>2026-01-05 2026-06-30</code>。只写入境日表示一直待到年底。入境、离境当天都算在美。</p>
+          <textarea id="tr_dates" rows="4" placeholder="2025-08-20 2025-12-18&#10;2026-01-06"></textarea>
+          <button type="button" class="btn btn-secondary" onclick="trFill()">按日期填入天数</button>
+          <div id="tr_fill_msg" class="tr-mini" style="margin-top:6px;"></div>
+        </details>
+        
+        <div class="tr-year">
+          <label class="fld" id="tr_lbl_0">年</label>
+          <div class="tr-cols">
+            <div><span class="tr-mini">在美天数</span><input type="number" id="tr_days_0" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
+            <div><span class="tr-mini">当时身份</span><select id="tr_status_0" onchange="trCalc()">
+              <option value="other">H-1B / L-1 / O-1 / B 访客 / TN 等（天数照算）</option>
+              <option value="student">F / J / M / Q 学生</option>
+              <option value="teacher">J / Q 非学生（访问学者、研究员、实习）</option>
+            </select></div>
+            <div><span class="tr-mini">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_0" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
+          </div>
+        </div>
+        <div class="tr-year">
+          <label class="fld" id="tr_lbl_1">年</label>
+          <div class="tr-cols">
+            <div><span class="tr-mini">在美天数</span><input type="number" id="tr_days_1" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
+            <div><span class="tr-mini">当时身份</span><select id="tr_status_1" onchange="trCalc()">
+              <option value="other">H-1B / L-1 / O-1 / B 访客 / TN 等（天数照算）</option>
+              <option value="student">F / J / M / Q 学生</option>
+              <option value="teacher">J / Q 非学生（访问学者、研究员、实习）</option>
+            </select></div>
+            <div><span class="tr-mini">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_1" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
+          </div>
+        </div>
+        <div class="tr-year">
+          <label class="fld" id="tr_lbl_2">年</label>
+          <div class="tr-cols">
+            <div><span class="tr-mini">在美天数</span><input type="number" id="tr_days_2" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
+            <div><span class="tr-mini">当时身份</span><select id="tr_status_2" onchange="trCalc()">
+              <option value="other">H-1B / L-1 / O-1 / B 访客 / TN 等（天数照算）</option>
+              <option value="student">F / J / M / Q 学生</option>
+              <option value="teacher">J / Q 非学生（访问学者、研究员、实习）</option>
+            </select></div>
+            <div><span class="tr-mini">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_2" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
+          </div>
+        </div>
+        <label class="fld">在上面三年之前，以 F/J/M/Q 身份在美的日历年数（任何一天在美都算一年）</label>
+        <input type="number" id="tr_prior" value="0" min="0" max="30" step="1" oninput="trCalc()" />
+        <label class="fld">绿卡（LPR）生效日期（没有就留空）</label>
+        <input type="date" id="tr_gc" value="" oninput="trCalc()" />
+        <label class="fld">本税年第一天以非豁免身份在美的日期（可选，决定双重身份的起点）</label>
+        <input type="date" id="tr_first" value="" oninput="trCalc()" />
+        <label style="display:block;font-size:13.5px;color:#cbd5e1;margin-bottom:6px;"><input type="checkbox" id="tr_prev" onchange="trCalc()" /> <span id="tr_prev_lbl">去年</span> 年我已经是税务居民（报的是全年 1040）</label>
+      </div>
+      <div class="panel" id="tr_result">
+        <h3 style="margin-top:0;">② 结果与算式 <span class="print-only">· CraftLeaf 税务居民自测</span></h3>
+        <div class="stat-box"><div class="stat-lbl">初步判断</div><div class="stat-val" id="tr_verdict">—</div><div class="stat-lbl" id="tr_verdict_sub"></div></div>
+        <div style="overflow-x:auto;"><table class="clean-tbl">
+          <thead><tr><th>年份</th><th>身份</th><th>在美</th><th>豁免</th><th>计入</th><th>折算</th></tr></thead>
+          <tbody id="tr_rows"></tbody>
+        </table></div>
+        <p style="margin:6px 0;"><strong>31 天检查：</strong><span id="tr_31"></span></p>
+        <p style="margin:6px 0;"><strong>183 天检查：</strong><span id="tr_math"></span></p>
+        <p id="tr_notes" style="margin:6px 0;color:#fcd34d;"></p>
+        <h4 style="margin:14px 0 6px;">这些情况务必问 CPA</h4>
+        <ul style="margin:0;padding-left:20px;font-size:13.5px;"><li>首年选择（First-Year Choice）：今年不满足、明年满足 SPT 的人可以选择从今年部分时间起算居民（Pub 519 第 1 章）。</li><li>配偶是税务居民或公民，想合并报税（IRC 6013(g) / 6013(h) 选择全年居民）。</li><li>更紧密联系例外（Closer Connection Exception，Form 8840）：本年在美不足 183 天且与另一国联系更紧密。</li><li>税收协定（如中美协定）的居民判定加赛规则（tie-breaker，Form 8833）或学生、学者的协定免税条款。</li><li>不确定自己算不算已用过的豁免年：学生 5 个日历年上限、J/Q 学者「过去 6 年内 2 年」上限，以及学者另有的例外。</li><li>过境不足 24 小时、因病滞留、往返加墨的通勤者等「不计天数」的情况。</li></ul>
+        <p class="tr-mini" style="margin-top:10px;">仅供参考，不是法律、税务、医疗或财务建议，与 IRS、USCIS、WA DOL 无关。依据 IRS Publication 519。</p>
+        <button type="button" class="btn btn-primary no-print" onclick="window.print()">🖨️ 打印给 CPA（一页）</button>
+      </div>
+    </div>
+    
+        <div class="cta-banner no-print">
+          <div>
+            <span class="pill pill-gold" style="margin-bottom:6px;">北美首年完整可打印双语典藏包</span>
+            <h3 style="margin:4px 0;">一次备齐《北美新移民与留学生首年生活通关 7 合 1 全景大礼包》（100 页高清 PDF）</h3>
+            <div style="color:#cbd5e1;font-size:14px;">涵盖华州驾照路考 36 口令卡、零信用养 750+、首年报税归档、看病防天价账单、租约 12 条款、买车全包砍价与黑五返利叠加。</div>
+          </div>
+          <div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+              
+              <a class="btn btn-gold" data-buy-event="cn-primary-bundle" href="https://ifdian.net/item/04af47c8f4f911f183f152540083324c" target="_blank" rel="noopener">🎁 一键获取 7 合 1 全景大礼包 →</a>
+            </div>
+            
+          </div>
+        </div>
+        
+    <script>
+function sptDaysInYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365; }
+function sptParse(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return null;
+  var t = Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+  return new Date(t).toISOString().slice(0, 10) === s ? t / 86400000 : null;
+}
+function sptCountDates(text, defaultEnd) {
+  var byYear = {}, first = {}, errors = [], seen = {};
+  var lines = String(text || '').split(/\r?\n/);
+  for (var n = 0; n < lines.length; n++) {
+    var found = lines[n].match(/\d{4}-\d{2}-\d{2}/g);
+    if (!found) { if (lines[n].trim()) errors.push(n + 1); continue; }
+    var a = sptParse(found[0]), b = sptParse(found.length > 1 ? found[1] : defaultEnd);
+    if (a === null || b === null || b < a || b - a > 3660) { errors.push(n + 1); continue; }
+    for (var d = a; d <= b; d++) {
+      if (seen[d]) continue;
+      seen[d] = 1;
+      var iso = new Date(d * 86400000).toISOString().slice(0, 10), y = iso.slice(0, 4);
+      byYear[y] = (byYear[y] || 0) + 1;
+      if (!first[y]) first[y] = iso;
+    }
+  }
+  return { byYear: byYear, first: first, errors: errors };
+}
+function sptCheck(inp) {
+  var Y = Math.floor(Number(inp.year)), used = Math.max(0, Math.floor(Number(inp.priorExemptYears) || 0));
+  var rows = [], needs8843 = false, limitHit = false;
+  for (var i = 0; i < 3; i++) {
+    var r = inp.years[i] || {}, yr = Y - 2 + i;
+    var days = Math.min(sptDaysInYear(yr), Math.max(0, Math.floor(Number(r.days) || 0)));
+    var exempt = 0, status = r.status === 'student' || r.status === 'teacher' ? r.status : 'other';
+    if (status !== 'other' && days > 0) {
+      var blank = r.exemptDays === undefined || r.exemptDays === null || r.exemptDays === '';
+      var want = blank ? days : Math.min(days, Math.max(0, Math.floor(Number(r.exemptDays) || 0)));
+      if (used < (status === 'student' ? 5 : 2)) {
+        exempt = want;
+        if (want > 0) { used += 1; needs8843 = true; }
+      } else {
+        limitHit = true;
+      }
+    }
+    rows.push({ year: yr, status: status, days: days, exempt: exempt, counted: days - exempt });
+  }
+  var c0 = rows[0].counted, c1 = rows[1].counted, c2 = rows[2].counted;
+  var sixths = 6 * c2 + 2 * c1 + c0;
+  var meets31 = c2 >= 31, sptMet = meets31 && sixths >= 1098;
+  var gc = sptParse(inp.gcDate) === null ? '' : inp.gcDate, gcYear = gc ? Number(gc.slice(0, 4)) : 0;
+  var jan1 = Y + '-01-01', result, start = null, basis = [];
+  if (gc && gcYear < Y) {
+    result = 'resident'; start = jan1; basis.push('gc');
+  } else {
+    var sptStart = sptMet && rows[2].exempt === 0 && sptParse(inp.firstDay) !== null && inp.firstDay.slice(0, 4) === String(Y) ? inp.firstDay : '';
+    var cands = [];
+    if (gc && gcYear === Y) { cands.push(gc); basis.push('gc'); }
+    if (sptMet) basis.push('spt');
+    if (sptStart) cands.push(sptStart);
+    if (!basis.length) {
+      result = 'nonresident';
+    } else if (inp.residentLastYear) {
+      result = 'resident'; start = jan1;
+    } else {
+      start = sptMet && !sptStart ? null : cands.sort()[0];
+      result = start === jan1 ? 'resident' : 'dual';
+    }
+  }
+  var forms = { resident: 'Form 1040', nonresident: 'Form 1040-NR', dual: 'Form 1040 + 1040-NR statement (Dual-Status Return)' };
+  return {
+    rows: rows, sixths: sixths, total: Math.floor(sixths * 100 / 6) / 100, meets31: meets31, sptMet: sptMet,
+    result: result, start: start, basis: basis, form: forms[result], needs8843: needs8843, limitHit: limitHit,
+    closerConnection: sptMet && !gc && c2 < 183
+  };
+}
+
+var TR_ROLE = { other: '天数照算', student: 'F/J/M/Q 学生', teacher: 'J/Q 学者/研究员' };
+function trVal(id) { return document.getElementById(id).value; }
+function trYear() { return Number(trVal('tr_year')); }
+function trLabels() {
+  var Y = trYear();
+  for (var i = 0; i < 3; i++) {
+    document.getElementById('tr_lbl_' + i).textContent = (Y - 2 + i) + ' 年' + (i === 2 ? '（本税年）' : i === 1 ? '（去年）' : '（前年）');
+  }
+  document.getElementById('tr_prev_lbl').textContent = (Y - 1);
+}
+function trFill() {
+  var Y = trYear(), out = sptCountDates(trVal('tr_dates'), Y + '-12-31'), msg = [];
+  for (var i = 0; i < 3; i++) {
+    var y = String(Y - 2 + i);
+    document.getElementById('tr_days_' + i).value = out.byYear[y] || 0;
+    msg.push(y + '：' + (out.byYear[y] || 0) + ' 天');
+  }
+  if (out.first[String(Y)]) document.getElementById('tr_first').value = out.first[String(Y)];
+  if (out.errors.length) msg.push('第 ' + out.errors.join('、') + ' 行看不懂，已跳过（格式：2026-01-05 2026-06-30）');
+  document.getElementById('tr_fill_msg').textContent = msg.join(' · ');
+  trCalc();
+}
+function trFmt(n) { return (Math.floor(n * 100) / 100).toFixed(2); }
+function trCalc() {
+  trLabels();
+  var Y = trYear(), years = [];
+  for (var i = 0; i < 3; i++) {
+    years.push({ days: trVal('tr_days_' + i), status: trVal('tr_status_' + i), exemptDays: trVal('tr_ex_' + i) });
+  }
+  var r = sptCheck({ year: Y, years: years, priorExemptYears: trVal('tr_prior'), gcDate: trVal('tr_gc'),
+    residentLastYear: document.getElementById('tr_prev').checked, firstDay: trVal('tr_first') });
+  var mult = ['1/6', '1/3', '1'], div = [6, 3, 1], rows = '';
+  for (var j = 0; j < 3; j++) {
+    var row = r.rows[j];
+    rows += '<tr><td>' + row.year + '</td><td>' + TR_ROLE[row.status] + '</td><td>' + row.days + '</td><td>' + row.exempt +
+      '</td><td>' + row.counted + '</td><td>× ' + mult[j] + ' = ' + trFmt(row.counted / div[j]) + '</td></tr>';
+  }
+  document.getElementById('tr_rows').innerHTML = rows;
+  var c = r.rows;
+  document.getElementById('tr_math').textContent = c[2].counted + ' + ' + c[1].counted + '/3 + ' + c[0].counted + '/6 = ' +
+    trFmt(r.total) + ' 天（' + (r.sixths >= 1098 ? '≥' : '<') + ' 183；不四舍五入）';
+  document.getElementById('tr_31').textContent = Y + ' 年计入 ' + c[2].counted + ' 天，' + (r.meets31 ? '≥ 31 天，通过' : '不足 31 天，本年不可能按 SPT 成为居民');
+  var names = { resident: '税务居民 Resident Alien', nonresident: '非税务居民 Nonresident Alien', dual: '很可能是双重身份 Dual-Status' };
+  var why = { gc: '绿卡测试（Green Card Test）', spt: '实质居住测试（SPT）', 'gc,spt': '绿卡测试 + 实质居住测试', '': '两项测试都未满足' }[r.basis.join(',')];
+  var start = r.result === 'dual' ? (r.start ? '居民身份大约从 ' + r.start + ' 开始，此前为非居民。' : '居民身份从你本年第一天以非豁免身份在美（或绿卡生效日，取较早者）开始，此前为非居民。') : '';
+  document.getElementById('tr_verdict').textContent = names[r.result];
+  document.getElementById('tr_verdict_sub').textContent = '依据：' + why + '。' + start + '通常对应：' + r.form + '。';
+  var notes = [];
+  if (r.needs8843) notes.push('你有豁免天数：通常要随报税（或单独）提交 Form 8843 才能把这些天排除。');
+  if (r.limitHit) notes.push('有一年学生/学者豁免已用完（学生 5 个日历年、学者 6 年内 2 年），那一年的天数已照算。');
+  if (r.closerConnection) notes.push('本年在美不足 183 天：也许可用 Form 8840「更紧密联系例外」保持非居民，问 CPA。');
+  document.getElementById('tr_notes').textContent = notes.join(' ');
+}
+window.addEventListener('DOMContentLoaded', trCalc);
+</script>
+    
+  </main>
+  
+<footer>
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div>© 2026 CraftLeaf Studio (青叶像素工坊) · 100% 浏览器本地计算，零隐私数据上传</div>
+      <div>
+        <button type="button" data-craftleaf-tip="1" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;margin-right:8px;">☕ 请作者喝杯咖啡</button>
+        <a href="../../../index.html">主站首页</a> ·
+        <a href="../../../tools/us-life/index.html">北美生活工具</a> ·
+        <a href="../../../cn-guides/index.html">50篇中文指南</a> ·
+        <a href="https://github.com/963239327/us-newcomer-bilingual-handbook" target="_blank" rel="noopener">GitHub 开源库</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  <script src="../../../assets/monetization-config.js"></script>
+  <script src="../../../assets/monetization-sdk.js"></script>
+</body>
+</html>
