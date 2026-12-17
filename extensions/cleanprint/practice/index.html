@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>CleanPrint practice chat — a made-up AI conversation to print</title>
+  <meta name="description" content="A made-up AI chat with a code block, a table and a formula, for trying CleanPrint's Purify and Save PDF buttons." />
+  <link rel="icon" type="image/png" href="../icon-128.png" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f7f7f8; color: #0f172a; line-height: 1.6; }
+    .practice-bar { position: sticky; top: 0; z-index: 2; background: #ecfdf5; border-bottom: 1px solid #a7f3d0; padding: 12px 18px; font-size: 14px; }
+    .practice-bar p { margin: 0 auto; max-width: 760px; }
+    .practice-bar a { color: #047857; }
+    .sidebar-ad { max-width: 760px; margin: 14px auto 0; padding: 10px 14px; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 13px; }
+    main { max-width: 760px; margin: 0 auto; padding: 18px 18px 60px; }
+    .turn { margin: 18px 0; padding: 14px 18px; border-radius: 14px; }
+    .turn.user { background: #e2e8f0; margin-left: 15%; }
+    .turn.assistant { background: #fff; border: 1px solid #e5e7eb; }
+    pre { background: #0d0d0d; color: #f8f8f2; padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+    table { border-collapse: collapse; margin: 10px 0; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .katex-display { display: block; margin: 12px 0; text-align: center; font-size: 1.15em; }
+    footer { max-width: 760px; margin: 0 auto; padding: 0 18px 40px; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="practice-bar">
+    <p><strong>Practice chat.</strong> This conversation is made up. Click the CleanPrint icon, press <em>Purify Article / AI Chat</em>, then <em>Instant Print / Save Vector PDF</em>.
+    <span lang="zh-CN">练习页：下面的对话是虚构的。点 CleanPrint 图标，按“一键净化”，再按“立即打印 / 导出 PDF”。</span>
+    <a href="../">About CleanPrint</a></p>
+  </div>
+  <aside class="sidebar-ad">Sidebar clutter: menus, banners and buttons like this one are left out of the PDF.</aside>
+
+  <main>
+    <div class="turn user" data-message-author-role="user">
+      <p>I put $1,000 in a savings account at 5% a year, compounded monthly. How much will I have after 10 years? Show the formula and a short Python check.</p>
+    </div>
+
+    <div class="turn assistant" data-message-author-role="assistant">
+      <p>Compound interest grows the balance by a small step every period. With <strong>P</strong> the starting amount, <strong>r</strong> the yearly rate, <strong>n</strong> the periods per year and <strong>t</strong> the years:</p>
+      <span class="katex-display"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi>P</mi><msup><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>r</mi><mi>n</mi></mfrac><mo fence="true">)</mo></mrow><mrow><mi>n</mi><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A = P\left(1 + \frac{r}{n}\right)^{nt}</annotation></semantics></math></span></span>
+      <p>Here P = 1000, r = 0.05, n = 12 and t = 10, so the balance comes to about <strong>$1,647.01</strong>.</p>
+      <pre><code class="language-python">principal = 1000
+rate = 0.05
+periods = 12
+years = 10
+
+balance = principal * (1 + rate / periods) ** (periods * years)
+print(f"{balance:,.2f}")  # 1,647.01</code></pre>
+      <p>How the balance grows:</p>
+      <table>
+        <thead>
+          <tr><th>Year</th><th>Balance</th><th>Interest that year</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>$1,051.16</td><td>$51.16</td></tr>
+          <tr><td>5</td><td>$1,283.36</td><td>$62.46</td></tr>
+          <tr><td>10</td><td>$1,647.01</td><td>$80.16</td></tr>
+        </tbody>
+      </table>
+      <p>Monthly compounding earns about $18 more than yearly compounding over the same 10 years ($1,628.89).</p>
+    </div>
+  </main>
+
+  <footer>
+    Made-up sample by CraftLeaf Studio for practising with the <a href="../">CleanPrint</a> browser extension. No scripts, no tracking.
+  </footer>
+</body>
+</html>
