@@ -411,6 +411,31 @@
     }
 
     /* Screenshots */
+    .browser-ext {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+    }
+    .browser-ext img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .browser-ext .cta-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .browser-ext .btn { white-space: normal; text-align: center; }
+    .browser-ext-note { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+    .browser-ext-steps { color: var(--muted); font-size: 14px; margin: 0 0 12px 22px; }
+    .browser-ext-steps li { margin-bottom: 4px; }
+    @media (max-width: 820px) {
+      .browser-ext { grid-template-columns: 1fr; }
+    }
     .shots-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -607,17 +632,17 @@
     </p>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://marketplace.visualstudio.com/items?itemName=craftleaf-studio.pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
+      <a data-store-link class="btn btn-primary" href="https://marketplace.visualstudio.com/items?itemName=craftleaf-studio.pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
         <span data-lang="en">🧩 Install on VS Code Marketplace →</span>
         <span data-lang="zh">🧩 VS Code 官方市场一键安装 →</span>
       </a>
-      <a class="btn btn-secondary" href="https://open-vsx.org/extension/craftleaf-studio/pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
+      <a data-store-link class="btn btn-secondary" href="https://open-vsx.org/extension/craftleaf-studio/pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
         <span data-lang="en">⚡ Cursor / Windsurf / Open VSX (Verified)</span>
         <span data-lang="zh">⚡ Cursor / Open VSX 官方认证源</span>
       </a>
-      <a class="btn btn-secondary" href="https://microsoftedge.microsoft.com/addons/detail/ffeejigoapcghpmgmenjmkgomhljignc" target="_blank" rel="noopener">
-        <span data-lang="en">🌐 Edge Add-on for AI Chat Pages</span>
-        <span data-lang="zh">🌐 Edge 插件：AI 聊天网页打码</span>
+      <a class="btn btn-secondary" href="#browser-extension">
+        <span data-lang="en">🌐 Browser Extension for AI Chat Pages ↓</span>
+        <span data-lang="zh">🌐 浏览器插件：AI 聊天网页打码 ↓</span>
       </a>
       <a class="btn btn-secondary" href="#playground">
         <span data-lang="en">🧪 Try Live Browser Playground ↓</span>
@@ -644,6 +669,51 @@
       <button class="copy-mini" id="copyExtCmdBtn" type="button">Copy</button>
     </div>
   </header>
+
+  <!-- BROWSER EXTENSION: one primary button picked by browser (pasteshield-secret-sanitizer#98) -->
+  <section class="section container" id="browser-extension">
+    <div class="section-hdr">
+      <h2>
+        <span data-lang="en">Browser Extension: Mask Secrets Pasted into AI Chat Pages</span>
+        <span data-lang="zh">浏览器插件：往 AI 聊天网页粘贴时自动打码</span>
+      </h2>
+      <p data-lang="en">Paste code, logs or a <code>.env</code> file into an AI chat page: keys, tokens and passwords become placeholders before the page sees them, and the reply shows the real values on your screen only. Free, local, no telemetry.</p>
+      <p data-lang="zh">往 AI 聊天网页粘贴代码、日志或 <code>.env</code> 文件时，密钥、令牌和密码在网页拿到之前就换成占位符；回复里的真实值只显示在你自己的屏幕上。免费、纯本地、无遥测。</p>
+    </div>
+    <div class="browser-ext">
+      <img src="./browser_paste_masked.png" width="1280" height="800" loading="lazy" alt="PasteShield browser extension: a pasted .env file in an AI chat box shows placeholders instead of the real keys">
+      <div class="browser-ext-get">
+        <div class="cta-row" id="browserExtCta">
+          <a class="btn btn-primary" data-browser="chrome" href="https://github.com/963239327/pasteshield-secret-sanitizer/releases/latest/download/pasteshield-browser-extension-chromium.zip" rel="noopener">
+            <span data-lang="en">⬇️ Chrome / Brave: Download the Extension</span>
+            <span data-lang="zh">⬇️ Chrome / Brave：下载插件</span>
+          </a>
+          <a class="btn btn-secondary" data-browser="edge" data-store-link href="https://microsoftedge.microsoft.com/addons/detail/ffeejigoapcghpmgmenjmkgomhljignc" target="_blank" rel="noopener">
+            <span data-lang="en">🌐 Edge: Get it from Edge Add-ons</span>
+            <span data-lang="zh">🌐 Edge：从 Edge 加载项商店安装</span>
+          </a>
+          <a class="btn btn-secondary" data-browser="firefox" href="https://github.com/963239327/pasteshield-secret-sanitizer" target="_blank" rel="noopener">
+            <span data-lang="en">🦊 Firefox: In Review · Watch for the Release</span>
+            <span data-lang="zh">🦊 Firefox：审核中 · 关注发布</span>
+          </a>
+        </div>
+        <p class="browser-ext-note" data-lang="en"><strong>Chrome, Brave and other Chromium browsers</strong>, until the Chrome Web Store listing is live:</p>
+        <p class="browser-ext-note" data-lang="zh"><strong>Chrome、Brave 等 Chromium 浏览器</strong>（Chrome 应用商店上架前）：</p>
+        <ol class="browser-ext-steps" data-lang="en">
+          <li>Download the zip above and unzip it.</li>
+          <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+          <li>Click <strong>Load unpacked</strong> and pick the unzipped folder.</li>
+        </ol>
+        <ol class="browser-ext-steps" data-lang="zh">
+          <li>下载上面的 zip 并解压。</li>
+          <li>打开 <code>chrome://extensions</code>，开启 <strong>开发者模式</strong>。</li>
+          <li>点击 <strong>加载已解压的扩展程序</strong>，选择解压出的文件夹。</li>
+        </ol>
+        <p class="browser-ext-note" data-lang="en">The zip is the same package the browser stores review. Firefox Add-ons and the Chrome Web Store listings are in review: <a href="https://github.com/963239327/pasteshield-secret-sanitizer" target="_blank" rel="noopener">watch the GitHub repository</a> (Watch → Custom → Releases) to hear when they go live. Safari is not supported yet.</p>
+        <p class="browser-ext-note" data-lang="zh">这个 zip 和提交给浏览器商店审核的是同一个安装包。Firefox 和 Chrome 商店的上架正在审核：在 <a href="https://github.com/963239327/pasteshield-secret-sanitizer" target="_blank" rel="noopener">GitHub 仓库</a> 点 Watch → Custom → Releases，上架时会收到通知。暂不支持 Safari。</p>
+      </div>
+    </div>
+  </section>
 
   <!-- LIVE IN-BROWSER PLAYGROUND -->
   <section class="section container" id="playground">
@@ -1504,6 +1574,36 @@
       var btn = document.getElementById('harRunScrubBtn');
       if (btn) btn.addEventListener('click', renderHarDemo);
       renderHarDemo();
+    })();
+  </script>
+  <script>
+    // Browser extension section (pasteshield-secret-sanitizer#98): the visitor's browser gets the one primary button,
+    // and store links keep the visitor's utm_* tags (e.g. utm_campaign=pasteshield-ph) so installs read per store.
+    (function () {
+      var cta = document.getElementById('browserExtCta');
+      if (!cta) return;
+      var ua = navigator.userAgent;
+      var browser = /\bEdg(e|A|iOS)?\//.test(ua) ? 'edge' : /\b(Firefox|FxiOS)\//.test(ua) ? 'firefox' : 'chrome';
+      var buttons = cta.querySelectorAll('a[data-browser]');
+      for (var i = 0; i < buttons.length; i++) {
+        var mine = buttons[i].getAttribute('data-browser') === browser;
+        buttons[i].classList.toggle('btn-primary', mine);
+        buttons[i].classList.toggle('btn-secondary', !mine);
+        if (mine) cta.insertBefore(buttons[i], cta.firstChild);
+      }
+      var tags = [];
+      var query = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+        var v = query.get(k);
+        if (v) tags.push([k, v.slice(0, 64)]);
+      });
+      if (!tags.length) return;
+      var links = document.querySelectorAll('a[data-store-link]');
+      for (var j = 0; j < links.length; j++) {
+        var url = new URL(links[j].href);
+        tags.forEach(function (t) { if (!url.searchParams.has(t[0])) url.searchParams.set(t[0], t[1]); });
+        links[j].href = url.toString();
+      }
     })();
   </script>
 </body>
