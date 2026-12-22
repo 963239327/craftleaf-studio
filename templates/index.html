@@ -101,6 +101,7 @@
     .dpanel { display: none; }
     .dpanel.active { display: block; }
     .demo-two { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 18px; }
+    .demo-two > * { min-width: 0; }
     @media (max-width: 920px) { .demo-two { grid-template-columns: 1fr; } }
 
     .mini-box {
@@ -697,7 +698,7 @@ Write a crisp 130-word reply that:
         '<div class="sk"><small>Survival Walk-Away Floor</small><strong style="color:#fbbf24;">$' + floorHr + '/hr</strong></div>' +
         '</div>' +
         '<strong style="font-size:13px;display:block;margin-bottom:8px;">Sample 32-Hour Client Project — 3-Tier Proposal Anchor:</strong>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;">' +
         '<div class="sk"><small>Tier 1 · Core</small><strong style="font-size:17px;color:#f8fafc;">' + fmtUsd(qCore) + '</strong></div>' +
         '<div class="sk" style="border-color:#10b981;background:rgba(16,185,129,0.12);"><small style="color:#34d399;font-weight:700;">Tier 2 · Growth ★</small><strong style="font-size:17px;">' + fmtUsd(qGrowth) + '</strong></div>' +
         '<div class="sk"><small>Tier 3 · VIP</small><strong style="font-size:17px;color:#f8fafc;">' + fmtUsd(qVip) + '</strong></div>' +
