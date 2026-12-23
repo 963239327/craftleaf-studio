@@ -154,6 +154,7 @@
       text-decoration: none;
     }
     .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn[hidden] { display: none; }
     .btn-primary {
       background: linear-gradient(135deg, var(--emerald), var(--cyan));
       color: #04131a;
@@ -631,7 +632,11 @@
       不同于破坏上下文的 <code>***</code> 暴力打码，PasteShield 在本地内存中将 API Key、JWT、数据库连接串、云密钥与内网 IP 映射为语义化序号占位符（如 <code>&lt;OPENAI_KEY_1&gt;</code>），让 AI 依然能推理配置关联；复制 AI 回复代码后 1 秒无损还原真实值！
     </p>
 
-    <div class="cta-row">
+    <div class="cta-row" id="heroCta">
+      <a hidden id="heroBrowserCta" data-store-link class="btn btn-primary" href="https://chromewebstore.google.com/detail/ijnbemfmajeojenchanlfcjkgoaidnde" data-chrome="https://chromewebstore.google.com/detail/ijnbemfmajeojenchanlfcjkgoaidnde" data-edge="https://microsoftedge.microsoft.com/addons/detail/ffeejigoapcghpmgmenjmkgomhljignc" target="_blank" rel="noopener">
+        <span data-lang="en">🌐 Add to <span data-browser-name>Chrome</span> — mask keys on ChatGPT, Claude…</span>
+        <span data-lang="zh">🌐 添加到 <span data-browser-name>Chrome</span>：在 ChatGPT、Claude 等网页打码</span>
+      </a>
       <a data-store-link class="btn btn-primary" href="https://marketplace.visualstudio.com/items?itemName=craftleaf-studio.pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
         <span data-lang="en">🧩 Install on VS Code Marketplace →</span>
         <span data-lang="zh">🧩 VS Code 官方市场一键安装 →</span>
@@ -639,10 +644,6 @@
       <a data-store-link class="btn btn-secondary" href="https://open-vsx.org/extension/craftleaf-studio/pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
         <span data-lang="en">⚡ Cursor / Windsurf / Open VSX (Verified)</span>
         <span data-lang="zh">⚡ Cursor / Open VSX 官方认证源</span>
-      </a>
-      <a class="btn btn-secondary" href="#browser-extension">
-        <span data-lang="en">🌐 Browser Extension for AI Chat Pages ↓</span>
-        <span data-lang="zh">🌐 浏览器插件：AI 聊天网页打码 ↓</span>
       </a>
       <a class="btn btn-secondary" href="#playground">
         <span data-lang="en">🧪 Try Live Browser Playground ↓</span>
@@ -1579,13 +1580,29 @@
     })();
   </script>
   <script>
-    // Browser extension section (pasteshield-secret-sanitizer#98): the visitor's browser gets the one primary button,
+    // Browser extension section (pasteshield-secret-sanitizer#98, hero #116): the visitor's browser gets the one primary button,
     // and store links keep the visitor's utm_* tags (e.g. utm_campaign=pasteshield-ph) so installs read per store.
     (function () {
       var cta = document.getElementById('browserExtCta');
       if (!cta) return;
       var ua = navigator.userAgent;
       var browser = /\bEdg(e|A|iOS)?\//.test(ua) ? 'edge' : /\b(Firefox|FxiOS)\//.test(ua) ? 'firefox' : 'chrome';
+      // Hero (pasteshield-secret-sanitizer#116): desktop Chrome/Brave and Edge get an add-to-browser button first; Firefox, Safari and phones keep VS Code first.
+      var hero = document.getElementById('heroBrowserCta');
+      if (hero) {
+        var desktop = !/Mobi|Android|iPhone|iPad|iPod|CriOS|EdgA|EdgiOS/.test(ua);
+        var chromium = /\bChrome\//.test(ua) && !/\bOPR\//.test(ua);
+        if (desktop && chromium) {
+          if (browser === 'edge') {
+            hero.href = hero.getAttribute('data-edge');
+            var names = hero.querySelectorAll('[data-browser-name]');
+            for (var n = 0; n < names.length; n++) names[n].textContent = 'Edge';
+          }
+          hero.hidden = false;
+        } else {
+          hero.parentNode.removeChild(hero);
+        }
+      }
       var buttons = cta.querySelectorAll('a[data-browser]');
       for (var i = 0; i < buttons.length; i++) {
         var mine = buttons[i].getAttribute('data-browser') === browser;
