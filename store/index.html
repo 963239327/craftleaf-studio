@@ -68,7 +68,8 @@
     }
     .sec-title { font-weight: 700; font-size: 14.5px; color: #f8fafc; }
     .sec-desc { font-size: 12.8px; color: var(--muted); max-width: 620px; margin-top: 2px; }
-    .sec-links { display: flex; gap: 14px; align-items: center; font-size: 13px; white-space: nowrap; }
+    .sec-links { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; }
+    .sec-links a { white-space: nowrap; }
     .sec-free { color: #94a3b8; }
     .sec-buy { color: #6ee7b7; font-weight: 700; }
     [data-lang="zh"] { display: none; }
@@ -107,9 +108,10 @@
           <h1>北美新移民首年生活通关 7 合 1 全景大礼包</h1>
           <p class="lead">一次集齐 7 本高频刚需实操手册：华州驾照路考 36 口令卡 + 零信用养 750+ + 首年报税归档清单 + 看病防天价账单 + 公寓租约 12 条款与验房表 + 首月安顿与买车全包砍价 + 黑五四层返利指南。</p>
           <div class="hero-cta-wrap">
-            <a class="btn-primary-buy" id="storeZhPrimaryBuy" data-buy-event="store-zh-primary" href="https://ifdian.net/item/04af47c8f4f911f183f152540083324c" target="_blank" rel="noopener">🛒 一键获取 7 合 1 全景大礼包 →</a>
+            <a class="btn-primary-buy" id="storeZhPrimaryBuy" data-buy-event="store-zh-primary" href="https://ifdian.net/a/craftleaf?tab=shop" target="_blank" rel="noopener">🛒 一键获取 7 合 1 全景大礼包 →</a>
           </div>
-          <div class="sub-note">自动发货即时下载 · 一次买断零订阅 · 所有在线计算器永久免费免注册</div>
+          <div class="sub-note" id="storeZhPrimaryNote">¥19.9 · 在爱发电电铺选购，登录后用微信 / 支付宝付款，付款后自动发送兑换码领取 PDF</div>
+          <div class="sub-note">一次买断零订阅 · 所有在线计算器永久免费免注册</div>
         </section>
         
 
@@ -390,8 +392,8 @@
                 <div class="sec-desc">零双面对齐烦恼！自由选择 3 款经典三部曲 (¥6.9 / $4.99)、仅需 2 页图纸+1副扑克的 4 款四重奏 (¥6.9 / $5.99) 或全 7 作中英双语全彩/省墨大满贯合集 (¥12.9 / $9.99)。</div>
               </div>
               <div class="sec-links">
-                <a class="sec-free" href="../seo/2-page-poker-deck-print-and-play-board-games-for-2-players.html">打开配套免费工具/指南 →</a>
-                
+                <a class="sec-free" href="../cn-guides/2-page-poker-deck-2-player-print-and-play-board-games-zh.html">打开配套免费工具/指南 →</a>
+                <a class="sec-buy" data-buy-event="store-zh-secondary-pocket-tabletop-trilogy" href="https://ifdian.net/a/craftleaf?tab=shop" target="_blank" rel="noopener" title="在爱发电电铺选购，登录后用微信 / 支付宝付款，付款后自动发送兑换码领取 PDF">爱发电获取（¥6.9 起） →</a>
               </div>
             </article>
             <article class="sec-row" data-cat="tabletop" data-search="独立桌游 pnp 矢量排版 + 印前质检 + 花色角标 + 大版图分幅 + 锁封底折页排版器 + 万局模拟器 含 a4/us letter 双规格打印网格、扑克整包 png 印前裁切质检器、纯色花色免重绘角标批量盖章器、18寸大版图防切分值格分幅器、规则书锁封底 a4/letter 折页排版与折页校样器、60 枚 svg 图标及 python 10,000 局胜率模拟器。">
@@ -639,6 +641,7 @@
       function setLang(l) {
         if (l === 'zh') rootEl.classList.add('zh');
         else rootEl.classList.remove('zh');
+        rootEl.lang = l === 'zh' ? 'zh-CN' : 'en';
         try { localStorage.setItem('craftleaf_lang', l); } catch (_e) {}
       }
       setLang(initLang);

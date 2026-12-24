@@ -408,8 +408,13 @@
       }
     }
 
+    function syncLang() {
+      document.documentElement.lang = document.documentElement.classList.contains('zh') ? 'zh-CN' : 'en';
+    }
+
     byId('langToggleBtn').addEventListener('click', function () {
       document.documentElement.classList.toggle('zh');
+      syncLang();
       refreshAll();
     });
 
@@ -422,6 +427,7 @@
     } else {
       document.documentElement.classList.remove('zh');
     }
+    syncLang();
     refreshAll();
   })();
   </script>

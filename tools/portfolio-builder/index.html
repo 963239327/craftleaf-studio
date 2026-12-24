@@ -645,14 +645,20 @@
       if (inp) inp.addEventListener('input', refreshPreviewAndLint);
     }
 
+    function syncLang() {
+      document.documentElement.lang = document.documentElement.classList.contains('zh') ? 'zh-CN' : 'en';
+    }
+
     byId('langToggleBtn').addEventListener('click', function () {
       document.documentElement.classList.toggle('zh');
+      syncLang();
       refreshPreviewAndLint();
     });
 
     if ((navigator.language || '').toLowerCase().indexOf('zh') === 0) {
       document.documentElement.classList.add('zh');
     }
+    syncLang();
     byId('themeSelect').value = 'bento';
     loadPreset('swe');
 

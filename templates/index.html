@@ -501,6 +501,7 @@ Write a crisp 130-word reply that:
     function applyLang(lang) {
       if (lang === 'zh') htmlEl.classList.add('zh');
       else htmlEl.classList.remove('zh');
+      htmlEl.lang = lang === 'zh' ? 'zh-CN' : 'en';
       try { localStorage.setItem('craftleaf_lang', lang); } catch (_e) {}
     }
     applyLang(savedLang === 'zh' ? 'zh' : 'en');
