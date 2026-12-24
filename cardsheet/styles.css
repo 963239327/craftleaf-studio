@@ -92,6 +92,8 @@ html, body {
 
 .mode-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   background: var(--bg-app);
   padding: 3px;
   border-radius: 10px;
@@ -714,6 +716,8 @@ textarea.input-control {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .preflight-head {
@@ -732,7 +736,7 @@ textarea.input-control {
 
 @media (max-width: 780px) {
   .preflight-3grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

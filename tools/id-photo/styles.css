@@ -210,6 +210,12 @@ body {
   white-space: nowrap;
 }
 
+@media (max-width: 600px) {
+  .savings-pill {
+    white-space: normal;
+  }
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: 370px 1fr;

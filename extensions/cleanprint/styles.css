@@ -501,7 +501,7 @@ body[data-lang="zh"] [data-lang-only="en"] {
 /* Feature Grid */
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -532,7 +532,7 @@ body[data-lang="zh"] [data-lang-only="en"] {
 /* Pricing / Pro Section */
 .pricing-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 24px;
   align-items: stretch;
 }
@@ -698,4 +698,9 @@ body[data-lang="zh"] [data-lang-only="en"] {
   .compare-stage {
     height: 530px;
   }
+}
+
+/* Long inline URLs wrap instead of widening the page on phones (#10) */
+code {
+  overflow-wrap: anywhere;
 }

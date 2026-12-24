@@ -281,6 +281,10 @@ body {
   }
 }
 
+.workspace-split > * {
+  min-width: 0;
+}
+
 .editor-col {
   display: flex;
   flex-direction: column;
@@ -383,6 +387,9 @@ body {
   .line-item-editor-row {
     grid-template-columns: 1fr 1fr;
   }
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .line-amt-chip {
@@ -431,6 +438,7 @@ body {
 
 .crm-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   background: #ede9fe;
   padding: 3px;
@@ -700,6 +708,32 @@ body {
   grid-template-columns: 1.2fr 1fr;
   gap: 24px;
   margin: 22px 0;
+}
+
+@media screen and (max-width: 480px) {
+  .inv-parties {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .inv-table th,
+  .inv-table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .inv-table th {
+    letter-spacing: 0;
+  }
+  .inv-table {
+    display: block;
+    overflow-x: auto;
+    font-size: 12px;
+  }
+  .preview-stage {
+    padding: 6px;
+  }
+  .invoice-paper {
+    padding: 18px 12px;
+  }
 }
 
 .inv-section-kicker {
