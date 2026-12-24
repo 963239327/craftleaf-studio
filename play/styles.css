@@ -295,9 +295,13 @@ button, a {
 .chef-name {
   font-size: 12px;
   font-weight: 800;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
 }
 
 .seat-loc-pill {
@@ -622,9 +626,13 @@ button, a {
 .seat-name {
   font-size: 11px;
   font-weight: 800;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
 }
 
 .seat-desc {
@@ -791,9 +799,13 @@ button, a {
   font-size: 10.5px;
   font-weight: 800;
   flex: 1;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-height: 1.15;
 }
 
 .dish-cuisine-tag {
@@ -869,15 +881,21 @@ button, a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  row-gap: 1px;
   font-size: 9.5px;
   font-weight: 700;
   gap: 3px;
 }
 
 .dish-use-line span {
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
 }
 
 .dish-use-line em {

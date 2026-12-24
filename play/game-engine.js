@@ -75,6 +75,22 @@
     }
   };
 
+  // itchUrl is the free Star Chef page that hosts the embed, so it never sells the bundle.
+  function resolveBundleCheckoutUrl(mon, lang) {
+    var prod = (mon && mon.products && mon.products.pnpTrilogyBundle) || DEFAULT_MONETIZATION.products.pnpTrilogyBundle;
+    if (lang === 'zh') {
+      var zh = String(prod.checkoutUrlZh || '').trim();
+      if (zh) return zh;
+      var mbd = String(prod.mianbaoduoUrl || '').trim();
+      return (mbd && mbd !== 'https://mbd.pub/') ? mbd : '';
+    }
+    return String(prod.gumroadUrl || '').trim() || 'https://963239327.github.io/craftleaf-studio/#games';
+  }
+
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
   function getMonetization() {
     var cfg = (root && root.CRAFTLEAF_MONETIZATION) ? root.CRAFTLEAF_MONETIZATION : DEFAULT_MONETIZATION;
     return {
@@ -2218,6 +2234,8 @@
       showCoach: preset && preset.hideCoach ? false : (safeStorageGet('starchef_coach', '1') !== '0'),
       activeModal: (preset && preset.modal) ? preset.modal : null, // 'rules' | 'bundle' | 'victory' | 'card'
       inspectedCardId: null,
+      focusedModal: null,
+      returnFocusSelector: null,
       passCurtainPlayer: null, // In 2p mode, hides hand briefly on handoff if openHands === false
       openHands2P: true,
       aiTimer: null
@@ -2259,14 +2277,7 @@
     }
 
     function getBundleCheckoutUrl() {
-      var mon = getMonetization();
-      var prod = (mon.products && mon.products.pnpTrilogyBundle) || DEFAULT_MONETIZATION.products.pnpTrilogyBundle;
-      if (state.lang === 'zh') {
-        var mbd = String(prod.mianbaoduoUrl || '').trim();
-        return (mbd && mbd !== 'https://mbd.pub/') ? mbd : '';
-      }
-      if (isItchEmbed() && prod.itchUrl) return prod.itchUrl;
-      return prod.gumroadUrl || prod.itchUrl || 'https://963239327.github.io/craftleaf-studio/#games';
+      return resolveBundleCheckoutUrl(getMonetization(), state.lang);
     }
 
     function getTipUrl() {
@@ -2430,6 +2441,7 @@
       if (prevWinner === null && state.phase === 'GAME_OVER') {
         BistroAudio.victory();
         ui.activeModal = 'victory';
+        ui.returnFocusSelector = '[data-act="open-victory"]';
         if (typeof window !== 'undefined' && window.CraftLeafSDK && window.CraftLeafSDK.showValueMomentPrompt) {
           window.CraftLeafSDK.showValueMomentPrompt({
             lang: ui.lang,
@@ -2503,7 +2515,7 @@
         '<div class="dish-card ' + cuisine.cls + (c.isBoss ? ' boss-card' : '') + (cookInfo.canCook ? ' can-cook' : '') + '" data-inspect="' + c.id + '">' +
           '<div class="dish-card-head">' +
             '<span class="dish-code">' + c.code + '</span>' +
-            '<span class="dish-title">' + t(c.nameEn, c.nameZh) + '</span>' +
+            '<span class="dish-title" title="' + escapeAttr(t(c.nameEn, c.nameZh)) + '">' + t(c.nameEn, c.nameZh) + '</span>' +
             '<span class="dish-cuisine-tag">' + cuisine.icon + '</span>' +
           '</div>' +
           '<div class="dish-card-mid">' +
@@ -2516,7 +2528,7 @@
             '</div>' +
           '</div>' +
           '<div class="dish-uses">' +
-            '<div class="dish-use-line gear-line"><span>⚙️ ' + t(c.gearNameEn, c.gearNameZh) + '</span><em>' + t(c.gearTagEn, c.gearTagZh) + '</em></div>' +
+            '<div class="dish-use-line gear-line"><span title="' + escapeAttr(t(c.gearNameEn, c.gearNameZh)) + '">⚙️ ' + t(c.gearNameEn, c.gearNameZh) + '</span><em>' + t(c.gearTagEn, c.gearTagZh) + '</em></div>' +
             '<div class="dish-use-line star-line"><span>🍽️ ' + t('5–6°:' + c.starsGold + '★ · 7°:' + c.starsPerf + '★', '黄金' + c.starsGold + '★ · 7°极品' + c.starsPerf + '★') + '</span></div>' +
             '<div class="dish-bonus-sub">' + t(c.dishBonusEn, c.dishBonusZh) + '</div>' +
           '</div>' +
@@ -2553,7 +2565,7 @@
         '<section class="chef-panel ' + (pIdx === 0 ? 'p1-theme' : 'p2-theme') + (isTurn ? ' active-turn' : '') + '">' +
           '<div class="chef-panel-top">' +
             '<div class="chef-ident">' +
-              '<span class="chef-name">' + (state.lang === 'zh' ? chefLabelZh(state, pIdx) : chefLabelEn(state, pIdx)) + '</span>' +
+              '<span class="chef-name" title="' + escapeAttr(state.lang === 'zh' ? chefLabelZh(state, pIdx) : chefLabelEn(state, pIdx)) + '">' + (state.lang === 'zh' ? chefLabelZh(state, pIdx) : chefLabelEn(state, pIdx)) + '</span>' +
               '<span class="seat-loc-pill">' + RONDEL_SEATS[p.seat].num + ' ' + RONDEL_SEATS[p.seat].icon + '</span>' +
             '</div>' +
             '<div class="star-badge-big">' +
@@ -2612,7 +2624,7 @@
             '<span class="seat-num">' + s.num + (s.startTag ? '<small>' + s.startTag + '</small>' : '') + '</span>' +
             '<span class="seat-icon">' + s.icon + '</span>' +
           '</div>' +
-          '<div class="seat-name">' + t(s.nameEn, s.nameZh) + '</div>' +
+          '<div class="seat-name" title="' + escapeAttr(t(s.nameEn, s.nameZh)) + '">' + t(s.nameEn, s.nameZh) + '</div>' +
           '<div class="seat-desc">' + t(s.descEn, s.descZh) + '</div>' +
           '<div class="seat-footer">' +
             '<div class="seat-pawns">' +
@@ -2912,14 +2924,14 @@
           '<p class="trilogy-sub">' +
             t(
               'Cut straight along wide 1.8mm white gutters in 5 minutes — play screen-free at cafés, date nights, or family game nights!',
-              '仅需 3 页纸 + 1 颗六面骰，1.8mm 纯白宽刀道一刀直裁，周末情侣聚会、亲子桌游与咖啡馆双人对弈神器！'
+              '家用打印机 + A4 纸即可，1.8mm 纯白宽刀道一刀直裁，周末情侣聚会、亲子桌游与咖啡馆双人对弈神器！'
             ) +
           '</p>' +
           '<div class="trilogy-grid-3">' +
             '<div class="trilogy-item">' +
               '<div class="trilogy-thumb">' + TRILOGY_SVGS.starChef + '</div>' +
               '<strong>' + t('Star Chef Showdown', '《星厨对决》') + '</strong>' +
-              '<span>' + t('8-Seat Rondel × 21° Wok Push-Luck', '八方回转吧台 × 21点控温博弈') + '</span>' +
+              '<span>' + t('8-Seat Rondel × 1°–7° Wok Push-Luck', '八方回转吧台 × 1°–7° 掷骰控温') + '</span>' +
               '<a class="sample-link" href="' + samples.starChef + '" target="_blank" rel="noopener">📄 ' + t('Free Sample PDF', '免费水印试阅 PDF') + '</a>' +
             '</div>' +
             '<div class="trilogy-item">' +
@@ -2945,7 +2957,7 @@
               '📚 ' + t('All 7 Free Previews', '查看全7作免费试阅页') +
             '</a>' +
             '<a class="cta-tip-btn" href="' + tipUrl + '" data-craftleaf-tip="1" target="_blank" rel="noopener">' +
-              '☕ ' + t('Tip Jar', '微信赞赏作者') +
+              '☕ ' + t('Tip Jar', '爱发电打赏') +
             '</a>' +
           '</div>' +
           affHtml +
@@ -2960,10 +2972,10 @@
         var c = CARD_BY_ID[ui.inspectedCardId];
         return (
           '<div class="modal-backdrop" data-act="close-modal">' +
-            '<div class="modal-sheet card-zoom-sheet" onclick="event.stopPropagation()">' +
+            '<div class="modal-sheet card-zoom-sheet" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title">' +
               '<div class="modal-head">' +
-                '<h3>🔎 ' + c.code + ' · ' + t(c.nameEn, c.nameZh) + '</h3>' +
-                '<button class="icon-close" data-act="close-modal">✕</button>' +
+                '<h3 id="sc-modal-title">🔎 ' + c.code + ' · ' + t(c.nameEn, c.nameZh) + '</h3>' +
+                '<button class="icon-close" data-act="close-modal" aria-label="' + t('Close', '关闭') + '">✕</button>' +
               '</div>' +
               '<div class="zoom-card-body">' +
                 renderDishCard(c.id, 'inspect') +
@@ -2981,10 +2993,10 @@
       if (ui.activeModal === 'rules') {
         return (
           '<div class="modal-backdrop" data-act="close-modal">' +
-            '<div class="modal-sheet rules-sheet" onclick="event.stopPropagation()">' +
+            '<div class="modal-sheet rules-sheet" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title">' +
               '<div class="modal-head">' +
-                '<h3>📖 ' + t('60-Second How to Play — Star Chef Showdown', '60秒极速上手指南 —— 《星厨对决》') + '</h3>' +
-                '<button class="icon-close" data-act="close-modal">✕</button>' +
+                '<h3 id="sc-modal-title">📖 ' + t('60-Second How to Play — Star Chef Showdown', '60秒极速上手指南 —— 《星厨对决》') + '</h3>' +
+                '<button class="icon-close" data-act="close-modal" aria-label="' + t('Close', '关闭') + '">✕</button>' +
               '</div>' +
               '<div class="rules-grid-4">' +
                 '<div class="rule-step-card"><b>1. ' + t('Clockwise Bistro Rondel', '顺时针八方吧台走位') + '</b><p>' +
@@ -3015,10 +3027,10 @@
       if (ui.activeModal === 'bundle') {
         return (
           '<div class="modal-backdrop" data-act="close-modal">' +
-            '<div class="modal-sheet bundle-sheet" onclick="event.stopPropagation()">' +
+            '<div class="modal-sheet bundle-sheet" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title">' +
               '<div class="modal-head">' +
-                '<h3>🖨️ ' + t('Print & Play Tabletop Trilogy Bundle', '原创双人策略桌游 · 打印即玩三部曲合集包') + '</h3>' +
-                '<button class="icon-close" data-act="close-modal">✕</button>' +
+                '<h3 id="sc-modal-title">🖨️ ' + t('Print & Play Tabletop Trilogy Bundle', '原创双人策略桌游 · 打印即玩三部曲合集包') + '</h3>' +
+                '<button class="icon-close" data-act="close-modal" aria-label="' + t('Close', '关闭') + '">✕</button>' +
               '</div>' +
               renderUpsellTrilogyBlock(false) +
             '</div>' +
@@ -3038,11 +3050,11 @@
 
         return (
           '<div class="modal-backdrop" data-act="close-modal">' +
-            '<div class="modal-sheet victory-sheet" onclick="event.stopPropagation()">' +
+            '<div class="modal-sheet victory-sheet" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title">' +
               '<div class="victory-banner">' +
                 '<div class="victory-head-top">' +
-                  '<h2>' + titleTxt + '</h2>' +
-                  '<button class="icon-close light" data-act="close-modal">✕</button>' +
+                  '<h2 id="sc-modal-title">' + titleTxt + '</h2>' +
+                  '<button class="icon-close light" data-act="close-modal" aria-label="' + t('Close', '关闭') + '">✕</button>' +
                 '</div>' +
                 '<p class="victory-sub">' + t(state.winReasonEn, state.winReasonZh) + ' · ' + t('Completed in ' + state.round + ' Rounds', '共激战 ' + state.round + ' 轮') + '</p>' +
                 '<div class="scorecard-row">' +
@@ -3121,7 +3133,42 @@
           '</main>' +
           renderModal() +
         '</div>';
+      syncModalFocus();
     }
+
+    function openModal(name, openerAct) {
+      ui.returnFocusSelector = '[data-act="' + openerAct + '"]';
+      ui.activeModal = name;
+      render();
+    }
+
+    function closeModal() {
+      ui.activeModal = null;
+      render();
+    }
+
+    // Focus moves into a dialog when it opens and back to its opener when it closes.
+    function syncModalFocus() {
+      if (ui.activeModal) {
+        if (ui.focusedModal !== ui.activeModal) {
+          var closeBtn = appRoot.querySelector('.modal-sheet .icon-close');
+          if (closeBtn) closeBtn.focus();
+          if (!ui.returnFocusSelector && ui.activeModal === 'victory') ui.returnFocusSelector = '[data-act="open-victory"]';
+        }
+      } else if (ui.focusedModal) {
+        var opener = ui.returnFocusSelector && appRoot.querySelector(ui.returnFocusSelector);
+        if (opener) opener.focus();
+        ui.returnFocusSelector = null;
+      }
+      ui.focusedModal = ui.activeModal;
+    }
+
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && ui.activeModal) {
+        ev.preventDefault();
+        closeModal();
+      }
+    });
 
     // Delegated click handler on appRoot
     appRoot.addEventListener('click', function (ev) {
@@ -3129,6 +3176,7 @@
       if (inspectBtn) {
         ev.stopPropagation();
         ui.inspectedCardId = Number(inspectBtn.getAttribute('data-inspect-btn'));
+        if (!ui.activeModal) ui.returnFocusSelector = '[data-inspect-btn="' + ui.inspectedCardId + '"]';
         ui.activeModal = 'card';
         render();
         return;
@@ -3139,17 +3187,14 @@
       var act = btn.getAttribute('data-act');
 
       if (act === 'close-modal') {
-        ui.activeModal = null;
-        render();
+        if (btn.classList.contains('modal-backdrop') && ev.target !== btn) return;
+        closeModal();
       } else if (act === 'open-rules') {
-        ui.activeModal = 'rules';
-        render();
+        openModal('rules', act);
       } else if (act === 'open-bundle') {
-        ui.activeModal = 'bundle';
-        render();
+        openModal('bundle', act);
       } else if (act === 'open-victory') {
-        ui.activeModal = 'victory';
-        render();
+        openModal('victory', act);
       } else if (act === 'toggle-lang') {
         state.lang = state.lang === 'zh' ? 'en' : 'zh';
         safeStorageSet('starchef_lang', state.lang);
@@ -3274,6 +3319,7 @@
     countRemainingResources: countRemainingResources,
     safeStorageGet: safeStorageGet,
     safeStorageSet: safeStorageSet,
+    resolveBundleCheckoutUrl: resolveBundleCheckoutUrl,
     initBrowserUI: initBrowserUI
   };
 
