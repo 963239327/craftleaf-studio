@@ -2584,7 +2584,7 @@
       privacyBadge: '免登录 · 账单数据 100% 存本地',
       idPhotoLink: '← 证件照 4×6 冲印拼版',
       seoGuidesLink: '行业英文账单模板库',
-      unlockBtn: '解锁 Pro 专业版 ($9.00 / ¥29.9)',
+      unlockBtn: '解锁 Pro 专业版 ($9.00)',
       unlockedBtn: '已解锁 PRO 专业版 ✓',
       tbTemplate: '行业预设:',
       tbPaper: '纸张尺寸:',
@@ -2679,13 +2679,13 @@
       tipCta: '☕ 赞助支持青叶工坊',
       guidesFooterTitle: '出海自由职业者与独立开发者常用发票模板指南：',
       modalTitle: '解锁自由职业发票工坊 Pro 专业版',
-      modalSub: '一次性买断仅 $9.00 (¥29.9) — 永久告别按月扣费的云端记账软件，商业隐私不外泄。',
+      modalSub: '一次性买断仅 $9.00，美元付款（Gumroad，支持银行卡/PayPal） — 永久告别按月扣费的云端记账软件，商业隐私不外泄。',
       perk1: '纯白标商务输出（彻底移除底部 Generated with CraftLeaf 品牌脚标）',
       perk2: '解锁本地 IndexedDB 常用客户簿、服务价目表与历史发票归档管理',
       perk3: '支持上传工作室专属高清 Logo 与自定义品牌主题色',
       perk4: '票面自动生成高清矢量可扫描二维码（附带 Stripe / PayPal 快捷付款引导）',
       perk5: '一键生成单客户未结账单对账单 (Open-Item Statement PDF/CSV，自动剔除已结清/报价单并拦截重复单号) 与年度 CSV 导出',
-      buyKeyBtn: '立即获取 Pro 激活码 ($9.00) →',
+      buyKeyBtn: '立即获取 Pro 激活码 ($9.00，美元付款) →',
       allAccessLink: '或入手 $19 全站通票，解锁全部 8 款 Pro 工具',
       verifyBtn: '立即激活',
       msgInvalid: 'Gumroad 密钥无效或已退款，请核对订单回执上的 License Key (XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX)。',
@@ -4576,7 +4576,7 @@
     var allCfg = cfg.allAccessPass || {};
     var buyEl = $('buyProCta');
     if (buyEl) {
-      var targetInvUrl = state.lang === 'zh' ? String(invCfg.checkoutUrlZh || '').trim() : String(invCfg.checkoutUrlEn || '').trim();
+      var targetInvUrl = state.lang === 'zh' ? String(invCfg.checkoutUrlZh || invCfg.checkoutUrlEn || '').trim() : String(invCfg.checkoutUrlEn || '').trim();
       if (targetInvUrl) {
         buyEl.href = targetInvUrl;
         buyEl.style.display = '';

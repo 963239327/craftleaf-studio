@@ -241,7 +241,7 @@
       privacyBadge: '100% 浏览器本地处理 · 绝不上传照片',
       invoiceToolLink: '自由职业英文发票生成器 →',
       seoGuidesLink: '各国签证照尺寸指南',
-      unlockBtn: '解锁 Pro 拼版 ($3.99 / ¥12.9)',
+      unlockBtn: '解锁 Pro 拼版 ($3.99)',
       unlockedBtn: '已解锁 PRO 专业版 ✓',
       heroTitle: '在家手机拍合规 300 DPI 各国护照签证照 + 4×6寸自助冲印排版',
       heroDesc: '内置官方头顶/双眼/下巴生物识别对齐线与白墙去灰增白算法，一键拼成 4×6寸相纸（药店冲印仅需几毛钱），照片全程不离开您的设备。',
@@ -295,12 +295,12 @@
       tipCta: '☕ 请作者喝杯咖啡 / 赞助支持',
       guidesFooterTitle: '各国官方护照签证照尺寸标准与省钱冲印攻略：',
       modalTitle: '解锁全家多人混排 & 网申控 KB 专业版',
-      modalSub: '一次性买断仅 $3.99 (¥12.9) — 照片 100% 浏览器本地处理零上传，通过 Gumroad 密钥在线验证解锁。',
+      modalSub: '一次性买断仅 $3.99，美元付款（Gumroad，支持银行卡/PayPal） — 照片 100% 浏览器本地处理零上传，通过 Gumroad 密钥在线验证解锁。',
       perk1: '解锁全家 2–4 人合拼 & 多国规格混排（如美签 2×2寸 + 中签 33×48mm 合印一张 $0.39 相纸！）',
       perk2: '解锁美签 CEAC DS-160 (≤240KB) 与中签 COVA (40–120KB) 自动精准控 KB JPEG 导出',
       perk3: '解锁 6–8 张满版 300 DPI 4×6寸 / A4 无水印相纸与 1:1 物理尺寸直打模式',
       perk4: '支持使用 $19 工坊全站通票 All-Access Gumroad 密钥一键通用解锁',
-      buyKeyBtn: '立即获取 Pro 激活码 ($3.99) →',
+      buyKeyBtn: '立即获取 Pro 激活码 ($3.99，美元付款) →',
       allAccessLink: '或入手 $19 全站通票 (All-Access Pass)，解锁全部 8 款 Pro 工具',
       verifyBtn: '立即激活',
       keyPlaceholder: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
@@ -1291,7 +1291,7 @@
     var allCfg = cfg.allAccessPass || {};
     var buyEl = $('buyProCta');
     if (buyEl) {
-      var targetIdUrl = state.lang === 'zh' ? String(idCfg.checkoutUrlZh || '').trim() : String(idCfg.checkoutUrlEn || '').trim();
+      var targetIdUrl = state.lang === 'zh' ? String(idCfg.checkoutUrlZh || idCfg.checkoutUrlEn || '').trim() : String(idCfg.checkoutUrlEn || '').trim();
       if (targetIdUrl) {
         buyEl.href = targetIdUrl;
         buyEl.style.display = '';

@@ -133,7 +133,7 @@
       tabDelta: '测试版增量换牌',
       tab3d: '3D 折纸立牌与卡盒刀版',
       portalLink: '← 返回工坊全部工具',
-      unlockBtn: '🔓 解锁专业版 (¥29.9)',
+      unlockBtn: '🔓 解锁专业版 ($9)',
       unlockedBtn: '✨ 专业版已激活',
       secPaper: '1. 打印纸张与标准尺寸预设',
       lblPaper: '纸张规格',
@@ -230,11 +230,11 @@
       pnpBuyBtn: '📦 获取三部曲完整打印包',
       seoGuidesTitle: '📘 热门卡牌拼版与双面打印专题指南',
       modalTitle: '解锁 CardSheet Studio Pro 专业版（一次买断永久可用）',
-      modalSubtitle: '仅需 $9.00 / ¥29.9 一次性激活码买断（或工坊全通证），零订阅，100% 本地隐私运行。',
+      modalSubtitle: '仅需 $9.00 一次性激活码买断，美元付款（Gumroad，支持银行卡/PayPal），或工坊全通证；零订阅，100% 本地隐私运行。',
       modalFeat1: '无限页数批量套版导出（支持 CSV / TSV / JSON 与 54+ 张全套桌游卡组自动分页）',
       modalFeat2: '双面打印自动镜像 + 0.1mm 偏移校准 & 原型测牌增量换牌补印工坊',
       modalFeat3: '3D 折纸桌游立牌（背面自动倒置对齐）与自定义牌厚参数化卡盒 SVG/PDF 刀版导出',
-      btnBuyPro: '获取 CardSheet Pro 激活码 ($9 / ¥29.9)',
+      btnBuyPro: '获取 CardSheet Pro 激活码 ($9，美元付款)',
       btnBuyAllAccess: '获取工坊全产品通证 ($19 / ¥69)',
       lblHaveKey: '已获取 Gumroad License Key 许可证密钥？在此粘贴立即解锁：',
       btnActivateKey: '立即激活专业版',
@@ -875,11 +875,14 @@
     }
 
     if ($('modalBuyProLink')) {
-      var checkoutPro = state.lang === 'zh' ? String(proCfg.checkoutUrlZh || '').trim() : String(proCfg.checkoutUrlEn || '').trim();
+      var proZhUrl = String(proCfg.checkoutUrlZh || '').trim();
+      // #9: without a CNY checkout the Chinese view sells the Gumroad USD key, labelled as such
+      var proUsd = state.lang !== 'zh' || !proZhUrl;
+      var checkoutPro = proUsd ? String(proCfg.checkoutUrlEn || '').trim() : proZhUrl;
       if (checkoutPro && checkoutPro.indexOf('#unlock-pro') === -1) {
         $('modalBuyProLink').href = checkoutPro;
         $('modalBuyProLink').style.display = '';
-        var proPrice = state.lang === 'zh' ? (proCfg.priceCny || '¥29.9') : (proCfg.priceUsd || '$9.00');
+        var proPrice = proUsd ? (proCfg.priceUsd || '$9.00') + (state.lang === 'zh' ? '，美元付款 · Gumroad，支持银行卡/PayPal' : '') : (proCfg.priceCny || '¥29.9');
         $('modalBuyProLink').textContent = (state.lang === 'zh' ? '购买 CardSheet Pro 激活码 (' : 'Buy CardSheet Pro Key (') + proPrice + ')';
       } else {
         $('modalBuyProLink').style.display = 'none';
