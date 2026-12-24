@@ -1114,9 +1114,12 @@
     return false;
   }
 
+  var proModalOpener = null;
+
   function openProModal(showFreeSingleSheetFallback) {
     var modal = $('proModalBackdrop');
     if (!modal) return;
+    if (!modal.classList.contains('open')) proModalOpener = document.activeElement;
     if ($('freeFallbackPrintBtn')) {
       $('freeFallbackPrintBtn').style.display = (showFreeSingleSheetFallback && state.workspaceTab === 'cards') ? 'inline-flex' : 'none';
     }
@@ -1125,11 +1128,17 @@
       $('licenseStatusMsg').style.color = '#059669';
     }
     modal.classList.add('open');
+    setTimeout(function () {
+      if ($('licenseKeyInput')) $('licenseKeyInput').focus();
+    }, 50);
   }
 
   function closeProModal() {
     var modal = $('proModalBackdrop');
-    if (modal) modal.classList.remove('open');
+    if (!modal || !modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    if (proModalOpener && proModalOpener.focus) proModalOpener.focus();
+    proModalOpener = null;
   }
 
   function triggerVectorPrint(forceSingleFrontOnly) {
@@ -2063,6 +2072,10 @@
     $('closeProModalBtn').addEventListener('click', closeProModal);
     $('proModalBackdrop').addEventListener('click', function (e) {
       if (e.target === $('proModalBackdrop')) closeProModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      var modal = $('proModalBackdrop');
+      if (e.key === 'Escape' && modal && modal.classList.contains('open')) closeProModal();
     });
     $('freeFallbackPrintBtn').addEventListener('click', function () {
       closeProModal();

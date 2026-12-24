@@ -4638,7 +4638,10 @@
     updateInvoicePreview();
   }
 
+  var proModalOpener = null;
+
   function openUnlockModal() {
+    if (!$('proModal').classList.contains('open')) proModalOpener = document.activeElement;
     $('proModal').classList.add('open');
     $('licenseMsg').textContent = '';
     $('licenseMsg').className = 'modal-msg';
@@ -4646,7 +4649,10 @@
   }
 
   function closeUnlockModal() {
+    if (!$('proModal').classList.contains('open')) return;
     $('proModal').classList.remove('open');
+    if (proModalOpener && proModalOpener.focus) proModalOpener.focus();
+    proModalOpener = null;
   }
 
   function prepareVectorPrint() {
@@ -5520,6 +5526,9 @@
     $('closeProModalBtn').addEventListener('click', closeUnlockModal);
     $('proModal').addEventListener('click', function (e) {
       if (e.target === $('proModal')) closeUnlockModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('proModal').classList.contains('open')) closeUnlockModal();
     });
 
     $('verifyKeyBtn').addEventListener('click', async function () {
