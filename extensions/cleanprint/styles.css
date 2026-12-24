@@ -193,6 +193,17 @@ body[data-lang="zh"] [data-lang-only="en"] {
   box-shadow: 0 12px 28px rgba(226, 40, 80, 0.28);
 }
 
+.store-zip {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.store-primary {
+  outline: 3px solid #34d399;
+  outline-offset: 3px;
+}
+
 .store-pro {
   background: rgba(16, 185, 129, 0.18);
   border: 1.5px solid #34d399;

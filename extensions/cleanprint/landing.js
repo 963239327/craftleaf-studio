@@ -99,15 +99,35 @@
     }
   }
 
+  // Install badges (cleanprint-ai-chat-to-pdf#25): the store for the visitor's browser goes first and is marked primary;
+  // without JS all three show in page order.
+  function browserOf(ua) {
+    if (/\bEdg(e|A|iOS)?\//.test(ua)) return 'edge';
+    if (/\b(Firefox|FxiOS)\//.test(ua)) return 'firefox';
+    return /\b(Chrome|CriOS)\//.test(ua) ? 'chrome' : '';
+  }
+
+  function applyPrimaryStore(ua) {
+    var box = document.getElementById('storeBadges');
+    if (!box) return;
+    var mine = box.querySelector('a[data-browser="' + browserOf(ua) + '"]');
+    if (!mine) return;
+    mine.classList.add('store-primary');
+    box.insertBefore(mine, box.firstChild);
+  }
+
   function initLanding() {
     var initialLang = 'en';
     try {
+      var query = /[?&]lang=(zh|en)\b/.exec(root.location ? root.location.search : '');
       var saved = localStorage.getItem('cleanprint_web_lang');
-      if (saved === 'zh' || saved === 'en') initialLang = saved;
+      if (query) initialLang = query[1];
+      else if (saved === 'zh' || saved === 'en') initialLang = saved;
       else if (typeof navigator !== 'undefined' && /^zh/i.test(navigator.language || '')) initialLang = 'zh';
     } catch (_e) {}
 
     applyLanguage(initialLang);
+    applyPrimaryStore(typeof navigator !== 'undefined' ? navigator.userAgent || '' : '');
     applySplit(46);
     syncPreviewTheme();
 
