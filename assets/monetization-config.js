@@ -42,7 +42,65 @@
       "gumroadProductId": "_ozQI3vwerYovvH_VYeHYw==",
       "gumroadPermalink": "craftleaf-all-access",
       "checkoutUrlEn": "https://stardustdemo.gumroad.com/l/craftleaf-all-access",
-      "checkoutUrlZh": ""
+      "checkoutUrlZh": "",
+      "unlocks": [
+        {
+          "slot": "idPhotoPro",
+          "short": "ID Photo",
+          "en": "Passport & Visa ID Photo 4x6\" Print Studio Pro",
+          "zh": "证件照 4×6 寸冲印工坊 Pro",
+          "url": "https://963239327.github.io/craftleaf-studio/tools/id-photo/"
+        },
+        {
+          "slot": "invoicePro",
+          "short": "Invoice",
+          "en": "Freelancer Invoice, Quote & Receipt CRM Studio Pro",
+          "zh": "自由职业发票与客户管理工坊 Pro",
+          "url": "https://963239327.github.io/craftleaf-studio/tools/invoice/"
+        },
+        {
+          "slot": "cardsheetPro",
+          "short": "CardSheet",
+          "en": "CardSheet Duplex Card & Flashcard Print Studio Pro",
+          "zh": "闪卡与卡牌双面排版工坊 Pro",
+          "url": "https://963239327.github.io/craftleaf-studio/cardsheet/"
+        },
+        {
+          "slot": "techInterviewPrep",
+          "short": "Portfolio",
+          "en": "Portfolio Builder Pro (premium themes & white-label HTML export)",
+          "zh": "作品集网页生成器 Pro（高级主题与无品牌 HTML 导出）",
+          "url": "https://963239327.github.io/craftleaf-studio/tools/portfolio-builder/"
+        },
+        {
+          "slot": "chineseGroceryCheatSheet",
+          "short": "Menu & Social Poster",
+          "en": "Restaurant Bilingual Menu & Social Poster Studios (unwatermarked exports)",
+          "zh": "中餐馆双语菜单与社媒海报工坊（无水印导出）",
+          "url": "https://963239327.github.io/craftleaf-studio/services/?tab=menu"
+        },
+        {
+          "slot": "leaseGuide",
+          "short": "Landlord",
+          "en": "Landlord Rental Flyer, Deposit Appendix & Utility Proration Studio (unwatermarked exports)",
+          "zh": "房东招租海报、押金附录与水电分摊工坊（无水印导出）",
+          "url": "https://963239327.github.io/craftleaf-studio/services/?tab=rental"
+        },
+        {
+          "slot": "pasteShieldPro",
+          "short": "PasteShield",
+          "en": "PasteShield Pro for VS Code, Cursor & the browser",
+          "zh": "PasteShield Pro（VS Code、Cursor 与浏览器）",
+          "url": "https://963239327.github.io/craftleaf-studio/extensions/pasteshield/"
+        },
+        {
+          "slot": "cleanPrintPro",
+          "short": "CleanPrint",
+          "en": "CleanPrint Pro browser extension (Firefox, Edge, Chrome)",
+          "zh": "CleanPrint Pro 浏览器插件（Firefox、Edge、Chrome）",
+          "url": "https://963239327.github.io/craftleaf-studio/extensions/cleanprint/"
+        }
+      ]
     },
     "idPhotoPro": {
       "keyPrefix": "IDPRO",

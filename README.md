@@ -128,7 +128,7 @@ A laid-off programmer goes to a dating-show set to fix the Wi-Fi and gets drafte
 
 ## 🔑 Studio All-Access Lifetime Pro Pass ($19 / ¥69)
 
-One **CraftLeaf All-Access Gumroad License Key** permanently unlocks Pro tiers across **all 5 CraftLeaf tools** (`IDPhoto 4×6 Studio`, `Freelancer Invoice CRM`, `CardSheet Duplex Batch Aligner`, `CleanPrint Browser Extension`, and `PasteShield for VS Code, Cursor & CLI/MCP`) — **one-time purchase, zero recurring subscriptions, zero user data uploaded**.
+One **CraftLeaf All-Access Gumroad License Key** permanently unlocks Pro tiers across **all 8 CraftLeaf Pro tools** (`IDPhoto 4×6 Studio`, `Freelancer Invoice CRM`, `CardSheet Duplex Aligner`, `Portfolio Builder`, `Restaurant Menu & Social Poster Studios`, `Landlord Rental Studio`, `PasteShield for VS Code & Cursor`, and the `CleanPrint` browser extension; games and RedacStep Pro are separate) — **one-time purchase, zero recurring subscriptions, zero user data uploaded**.
 
 👉 **[Unlock Studio All-Access Pass →](https://963239327.github.io/craftleaf-studio/#all-access)**
 

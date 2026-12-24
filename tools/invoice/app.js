@@ -2573,7 +2573,7 @@
       perk4: 'Scannable Vector SVG Payment QR Code embedded directly on your invoice',
       perk5: 'Open-Item Repeat-Client Statement PDF/CSV (excludes settled/quotes, flags duplicate IDs) & Tax CSV Export',
       buyKeyBtn: 'Get Instant Pro Key ($9.00) →',
-      allAccessLink: 'Or unlock all CraftLeaf tools with All-Access Pass ($19)',
+      allAccessLink: 'Or unlock all 8 CraftLeaf Pro tools with All-Access Pass ($19)',
       verifyBtn: 'Activate',
       msgInvalid: 'Invalid or refunded Gumroad License Key (expected XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX).',
       msgSuccess: 'Invoice Studio Pro Unlocked! White-label, CRM, Logo, QR & CSV are now active.'
@@ -2686,7 +2686,7 @@
       perk4: '票面自动生成高清矢量可扫描二维码（附带 Stripe / PayPal 快捷付款引导）',
       perk5: '一键生成单客户未结账单对账单 (Open-Item Statement PDF/CSV，自动剔除已结清/报价单并拦截重复单号) 与年度 CSV 导出',
       buyKeyBtn: '立即获取 Pro 激活码 ($9.00) →',
-      allAccessLink: '或入手 $19 工坊全系效率工具通票',
+      allAccessLink: '或入手 $19 全站通票，解锁全部 8 款 Pro 工具',
       verifyBtn: '立即激活',
       msgInvalid: 'Gumroad 密钥无效或已退款，请核对订单回执上的 License Key (XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX)。',
       msgSuccess: 'Pro 专业版已激活！去品牌水印、本地客户 CRM、Logo、矢量收款码与 CSV 导出已全部开启。'
