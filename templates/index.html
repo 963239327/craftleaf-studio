@@ -262,24 +262,24 @@
         <div class="demo-two">
           <div class="mini-box">
             <div class="slider-item">
-              <div class="slider-top"><span data-lang="en">Target Annual Net Take-Home (USD)</span><span data-lang="zh">期望年度净到手收入 ($ USD 演示)</span><strong id="lblNet">$96,000</strong></div>
-              <input type="range" id="dmNet" min="30000" max="250000" step="2000" value="96000" />
+              <div class="slider-top"><span data-lang="en" id="dmNetEn">Target Annual Net Take-Home (USD)</span><span data-lang="zh" id="dmNetZh">期望年度净到手收入 ($ USD 演示)</span><strong id="lblNet">$96,000</strong></div>
+              <input type="range" id="dmNet" aria-labelledby="dmNetEn dmNetZh" min="30000" max="250000" step="2000" value="96000" />
             </div>
             <div class="slider-item">
-              <div class="slider-top"><span data-lang="en">Annual SaaS &amp; Gear Overhead</span><span data-lang="zh">年度软硬件与办公固定开销</span><strong id="lblOh">$4,800</strong></div>
-              <input type="range" id="dmOh" min="0" max="35000" step="400" value="4800" />
+              <div class="slider-top"><span data-lang="en" id="dmOhEn">Annual SaaS &amp; Gear Overhead</span><span data-lang="zh" id="dmOhZh">年度软硬件与办公固定开销</span><strong id="lblOh">$4,800</strong></div>
+              <input type="range" id="dmOh" aria-labelledby="dmOhEn dmOhZh" min="0" max="35000" step="400" value="4800" />
             </div>
             <div class="slider-item">
-              <div class="slider-top"><span data-lang="en">Self-Employment &amp; Income Tax Reserve %</span><span data-lang="zh">综合预留税费安全垫比例 (%)</span><strong id="lblTax">28%</strong></div>
-              <input type="range" id="dmTax" min="5" max="45" step="1" value="28" />
+              <div class="slider-top"><span data-lang="en" id="dmTaxEn">Self-Employment &amp; Income Tax Reserve %</span><span data-lang="zh" id="dmTaxZh">综合预留税费安全垫比例 (%)</span><strong id="lblTax">28%</strong></div>
+              <input type="range" id="dmTax" aria-labelledby="dmTaxEn dmTaxZh" min="5" max="45" step="1" value="28" />
             </div>
             <div class="slider-item">
-              <div class="slider-top"><span data-lang="en">Working Weeks / Year (Excl. Vacation)</span><span data-lang="zh">全年实际工作周数（扣除休假）</span><strong id="lblWks">46 wks</strong></div>
-              <input type="range" id="dmWks" min="32" max="52" step="1" value="46" />
+              <div class="slider-top"><span data-lang="en" id="dmWksEn">Working Weeks / Year (Excl. Vacation)</span><span data-lang="zh" id="dmWksZh">全年实际工作周数（扣除休假）</span><strong id="lblWks">46 wks</strong></div>
+              <input type="range" id="dmWks" aria-labelledby="dmWksEn dmWksZh" min="32" max="52" step="1" value="46" />
             </div>
             <div class="slider-item" style="margin-bottom:0;">
-              <div class="slider-top"><span data-lang="en">Billable Utilization % (of 36h/wk)</span><span data-lang="zh">真实可计费工时利用率（除谈单/杂务）</span><strong id="lblUtil">60%</strong></div>
-              <input type="range" id="dmUtil" min="30" max="85" step="5" value="60" />
+              <div class="slider-top"><span data-lang="en" id="dmUtilEn">Billable Utilization % (of 36h/wk)</span><span data-lang="zh" id="dmUtilZh">真实可计费工时利用率（除谈单/杂务）</span><strong id="lblUtil">60%</strong></div>
+              <input type="range" id="dmUtil" aria-labelledby="dmUtilEn dmUtilZh" min="30" max="85" step="5" value="60" />
             </div>
           </div>
           <div class="mini-box" id="demoRateOut"></div>
@@ -335,7 +335,7 @@ Write a crisp 130-word reply that:
             <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);" data-lang="zh">
               可直接在下方修改粘贴的银行入账日期与美元金额，体验自动去重与同名同额 <code>$42.10</code> 双笔冲突保留待查（绝不盲目静默配对第一笔）：
             </p>
-            <textarea id="demoBankPaste" spellcheck="false" style="width:100%;min-height:112px;border-radius:10px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);padding:10px 12px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:12px;line-height:1.45;">2026-11-09, $44.73, GUMROAD INC ACH
+            <textarea id="demoBankPaste" aria-label="Pasted bank deposit lines (Posting Date, USD Amount)" spellcheck="false" style="width:100%;min-height:112px;border-radius:10px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);padding:10px 12px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:12px;line-height:1.45;">2026-11-09, $44.73, GUMROAD INC ACH
 2026-11-16, $42.10, ACH CREDIT DEPOSIT A
 2026-11-18, $42.10, ACH CREDIT DEPOSIT B
 2026-11-19, $88.00, OTHER CLIENT PAYOUT</textarea>
@@ -623,7 +623,7 @@ Write a crisp 130-word reply that:
 
       document.getElementById('demoSubsRows').innerHTML = demoSubs.map(function (s) {
         return '<tr class="' + (s.cut ? 'cut-on' : '') + '">' +
-          '<td><input type="checkbox" class="dm-sub-chk" data-id="' + s.id + '" ' + (s.cut ? 'checked' : '') + ' style="width:16px;height:16px;accent-color:#10b981;cursor:pointer;" /></td>' +
+          '<td><input type="checkbox" class="dm-sub-chk" aria-label="Cut ' + s.name + '" data-id="' + s.id + '" ' + (s.cut ? 'checked' : '') + ' style="width:16px;height:16px;accent-color:#10b981;cursor:pointer;" /></td>' +
           '<td><strong>' + s.name + '</strong></td>' +
           '<td>$' + s.mrr.toFixed(2) + '</td>' +
           '<td>$' + Math.round(s.mrr * 12) + '/yr</td>' +

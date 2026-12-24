@@ -27,6 +27,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  overflow-wrap: break-word;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: radial-gradient(circle at 20% 0%, #172554 0%, var(--bg) 55%);
@@ -67,8 +68,9 @@ header.top-nav {
   padding: 22px;
   margin-bottom: 20px;
 }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
 label.fld { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
 input[type="number"], input[type="text"], select, textarea {
   width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -88,7 +90,7 @@ input[type="number"], input[type="text"], select, textarea {
 .stat-box {
   background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
 }
-.stat-val { font-size: 26px; font-weight: 800; color: #34d399; }
+.stat-val { font-size: 26px; font-weight: 800; color: #34d399; overflow-wrap: anywhere; }
 .stat-lbl { font-size: 12.5px; color: var(--muted); }
 .cta-banner {
   background: linear-gradient(135deg, rgba(16, 54, 92, 0.9), rgba(16, 185, 129, 0.18));
@@ -150,13 +152,13 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
     <div class="grid-2">
       <div class="panel">
         <h2 style="margin-top:0;font-size:20px;">🧮 实时净赚算账器（支持 2027 调数复用）</h2>
-        <label class="fld">Costco 会员套餐实付（Groupon 金星 $65 / 黑卡 $130）</label>
+        <label for="c_cost" class="fld">Costco 会员套餐实付（Groupon 金星 $65 / 黑卡 $130）</label>
         <input type="number" id="c_cost" value="65" min="0" step="0.5" oninput="calcCostcoDeal()" />
-        <label class="fld">Groupon 送 Costco Digital Shop Card 电子礼卡 ($)</label>
+        <label for="c_shopcard" class="fld">Groupon 送 Costco Digital Shop Card 电子礼卡 ($)</label>
         <input type="number" id="c_shopcard" value="45" min="0" step="1" oninput="calcCostcoDeal()" />
-        <label class="fld">Rakuten 新用户首单返现奖励 ($，12/31前 $50，常规 $30–$40)</label>
+        <label for="c_rakbonus" class="fld">Rakuten 新用户首单返现奖励 ($，12/31前 $50，常规 $30–$40)</label>
         <input type="number" id="c_rakbonus" value="50" min="0" step="5" oninput="calcCostcoDeal()" />
-        <label class="fld">Rakuten → Groupon 日常购物返现比例 (%)（Costco 套餐当前 2%）</label>
+        <label for="c_pct" class="fld">Rakuten → Groupon 日常购物返现比例 (%)（Costco 套餐当前 2%）</label>
         <input type="number" id="c_pct" value="2" min="0" max="30" step="0.5" oninput="calcCostcoDeal()" />
       </div>
 

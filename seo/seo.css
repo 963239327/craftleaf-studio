@@ -59,6 +59,7 @@ code {
   max-width: 960px;
   margin: 0 auto;
   padding: 28px 20px 56px;
+  overflow-wrap: break-word;
 }
 .hero-box {
   background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
@@ -218,7 +219,7 @@ h1 {
 }
 .related-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 12px;
 }
 .related-card {

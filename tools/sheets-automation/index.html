@@ -34,15 +34,17 @@
     .btn-gold { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#0f172a; }
     .btn-green { background:linear-gradient(135deg,#10b981,#34d399); color:#052e16; }
     .btn-sec { background:var(--card); color:var(--text); border-color:var(--border); }
-    .wf-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:10px; margin:20px 0 16px; }
+    .wf-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:10px; margin:20px 0 16px; }
     .wtab { text-align:left; background:rgba(30,41,59,0.8); border:1.5px solid var(--border); color:var(--text); border-radius:13px; padding:12px 14px; cursor:pointer; font-family:inherit; }
     .wtab.active { border-color:#34d399; background:linear-gradient(145deg,rgba(16,185,129,0.2),rgba(15,23,42,0.95)); }
     .wtab small { display:block; font-size:11.5px; color:var(--muted); margin-top:3px; }
     .tag-free { font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:99px; background:rgba(16,185,129,0.25); color:#6ee7b7; }
     .tag-pack { font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:99px; background:rgba(245,158,11,0.22); color:#fcd34d; }
-    .studio-grid { display:grid; grid-template-columns:0.95fr 1.25fr; gap:18px; align-items:start; }
-    @media (max-width:900px) { .studio-grid { grid-template-columns:1fr; } }
-    .panel { background:rgba(30,41,59,0.86); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .studio-grid { display:grid; grid-template-columns:minmax(0,0.95fr) minmax(0,1.25fr); gap:18px; align-items:start; }
+    .studio-grid > * { min-width:0; }
+    @media (max-width:900px) { .studio-grid { grid-template-columns:minmax(0,1fr) !important; } }
+    .panel { background:rgba(30,41,59,0.86); border:1px solid var(--border); border-radius:16px; padding:18px; overflow-wrap:anywhere; }
+    .panel [style*="display:flex"] > * { min-width:0; max-width:100%; }
     label.fld { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin:10px 0 4px; }
     input[type="text"], input[type="number"], select { width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:var(--alt); color:#fff; font-size:13.5px; font-family:inherit; }
     .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -131,16 +133,16 @@
           <span data-lang="zh">纯浏览器本地换算，零数据上传。直接选 A–K 列字母，自动生成零基数组下标。</span>
         </p>
 
-        <label class="fld"><span data-lang="en">Business / Store Name</span><span data-lang="zh">门店或品牌名称（显示在邮件标题）</span></label>
+        <label for="inpStoreName" class="fld"><span data-lang="en">Business / Store Name</span><span data-lang="zh">门店或品牌名称（显示在邮件标题）</span></label>
         <input type="text" id="inpStoreName" value="Bellevue Boba &amp; Kitchen" />
 
         <div class="row2">
           <div>
-            <label class="fld"><span data-lang="en">Target Sheet Tab Name</span><span data-lang="zh">目标工作表标签名 (Tab)</span></label>
+            <label for="inpTabName" class="fld"><span data-lang="en">Target Sheet Tab Name</span><span data-lang="zh">目标工作表标签名 (Tab)</span></label>
             <input type="text" id="inpTabName" value="Inventory" />
           </div>
           <div>
-            <label class="fld"><span data-lang="en">Time Zone</span><span data-lang="zh">所在时区 (Time Zone)</span></label>
+            <label for="inpTz" class="fld"><span data-lang="en">Time Zone</span><span data-lang="zh">所在时区 (Time Zone)</span></label>
             <select id="inpTz">
               <option value="America/Los_Angeles">America/Los_Angeles (PT)</option>
               <option value="America/New_York">America/New_York (ET)</option>
@@ -151,37 +153,37 @@
           </div>
         </div>
 
-        <label class="fld"><span data-lang="en">Owner / Reply-To Email</span><span data-lang="zh">接收提醒或回复邮箱</span></label>
+        <label for="inpEmail" class="fld"><span data-lang="en">Owner / Reply-To Email</span><span data-lang="zh">接收提醒或回复邮箱</span></label>
         <input type="text" id="inpEmail" value="owner@yourshop.com" />
 
         <div id="lowstockFields">
           <div class="row2">
             <div>
-              <label class="fld"><span data-lang="en">SKU Column</span><span data-lang="zh">SKU 编码列</span></label>
+              <label for="colSku" class="fld"><span data-lang="en">SKU Column</span><span data-lang="zh">SKU 编码列</span></label>
               <select id="colSku"><option value="0" selected>Column A</option><option value="1">Column B</option><option value="2">Column C</option></select>
             </div>
             <div>
-              <label class="fld"><span data-lang="en">Item Name Column</span><span data-lang="zh">物料名称列</span></label>
+              <label for="colItem" class="fld"><span data-lang="en">Item Name Column</span><span data-lang="zh">物料名称列</span></label>
               <select id="colItem"><option value="0">Column A</option><option value="1" selected>Column B</option><option value="2">Column C</option></select>
             </div>
           </div>
           <div class="row2">
             <div>
-              <label class="fld"><span data-lang="en">Current Qty Column</span><span data-lang="zh">当前库存数量列</span></label>
+              <label for="colQty" class="fld"><span data-lang="en">Current Qty Column</span><span data-lang="zh">当前库存数量列</span></label>
               <select id="colQty"><option value="1">Column B</option><option value="2" selected>Column C</option><option value="3">Column D</option><option value="4">Column E</option></select>
             </div>
             <div>
-              <label class="fld"><span data-lang="en">Reorder Threshold Column</span><span data-lang="zh">安全补货阈值列</span></label>
+              <label for="colThresh" class="fld"><span data-lang="en">Reorder Threshold Column</span><span data-lang="zh">安全补货阈值列</span></label>
               <select id="colThresh"><option value="2">Column C</option><option value="3" selected>Column D</option><option value="4">Column E</option></select>
             </div>
           </div>
           <div class="row2">
             <div>
-              <label class="fld"><span data-lang="en">Supplier Column</span><span data-lang="zh">供应商信息列</span></label>
+              <label for="colSupp" class="fld"><span data-lang="en">Supplier Column</span><span data-lang="zh">供应商信息列</span></label>
               <select id="colSupp"><option value="3">Column D</option><option value="4" selected>Column E</option><option value="5">Column F</option></select>
             </div>
             <div>
-              <label class="fld"><span data-lang="en">Last-Alerted Stamp Column</span><span data-lang="zh">防重复预警日期戳列</span></label>
+              <label for="colStamp" class="fld"><span data-lang="en">Last-Alerted Stamp Column</span><span data-lang="zh">防重复预警日期戳列</span></label>
               <select id="colStamp"><option value="4">Column E</option><option value="5" selected>Column F</option><option value="6">Column G</option></select>
             </div>
           </div>
@@ -190,11 +192,11 @@
         <div id="extraFields" style="display:none;">
           <div class="row2">
             <div>
-              <label class="fld"><span data-lang="en">Branch Tab Prefix / Lang</span><span data-lang="zh">分表前缀 / 邮件语言</span></label>
+              <label for="inpPrefixOrLang" class="fld"><span data-lang="en">Branch Tab Prefix / Lang</span><span data-lang="zh">分表前缀 / 邮件语言</span></label>
               <input type="text" id="inpPrefixOrLang" value="Store_" />
             </div>
             <div>
-              <label class="fld"><span data-lang="en">IRS Mileage Rate ($/mi)</span><span data-lang="zh">里程补贴费率 ($/英里)</span></label>
+              <label for="inpMileage" class="fld"><span data-lang="en">IRS Mileage Rate ($/mi)</span><span data-lang="zh">里程补贴费率 ($/英里)</span></label>
               <input type="number" id="inpMileage" value="0.70" step="0.01" min="0" max="5" />
             </div>
           </div>
@@ -252,7 +254,7 @@
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="sogBaselineInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Fresh Shopify Product Export Baseline CSV (Synthetic Example — Keep Your Backup!)</span>
             <span data-lang="zh">1. 最新导出的原商品表 CSV（合成演示数据 — 正式操作前请另存原表备份）</span>
           </label>
@@ -262,7 +264,7 @@ linen-apron,,,,,,,,,,,https://cdn.example/linen-apron-stitch.jpg,2
 canvas-tote,Heavyweight Market Tote,"&lt;p&gt;18 oz waxed cotton tote.&lt;/p&gt;",Cedar Loom,Bags,"tote, canvas",Color,Natural,TOTE-NAT,34.00,https://cdn.example/tote-nat.jpg,1
 canvas-tote,,,,,,Color,Navy,TOTE-NVY,34.00,https://cdn.example/tote-nvy.jpg,2</textarea>
 
-          <label class="fld">
+          <label for="sogProposedInput" class="fld">
             <span data-lang="en">2. Proposed Overwrite Import CSV (Compare Blank Cell vs. Omitted Column)</span>
             <span data-lang="zh">2. 拟上传覆盖导入的修改后 CSV（对比留空单元格 vs 省略列）</span>
           </label>
@@ -287,7 +289,7 @@ canvas-tote,Heavyweight Market Tote,Cedar Loom,"tote, canvas, restocked",TOTE-NA
             <span id="sogSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="sogSafeBanner" style="padding:7px 10px;border-radius:8px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#a7f3d0;font-size:11.5px;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Handle</th>
@@ -297,7 +299,7 @@ canvas-tote,Heavyweight Market Tote,Cedar Loom,"tote, canvas, restocked",TOTE-NA
               </tr>
             </thead>
             <tbody id="sogResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Local CSV comparison only — no store connection, write-back, catalog prediction, recovery promise, or replacement for a backup.</span>
             <span data-lang="zh"><em>边界说明：</em>仅在浏览器本地比对 CSV 表格，不连接网店后台、不回写数据、不预测最终目录，亦不可替代导入前的原表完整备份。</span>
@@ -340,14 +342,14 @@ canvas-tote,Heavyweight Market Tote,Cedar Loom,"tote, canvas, restocked",TOTE-NA
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="bpcCapsInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Baker Pickup-Date Caps (`Pickup_Date | Label | Whole_Cake_Cap`)</span>
             <span data-lang="zh">1. 自提日整只蛋糕总产能上限（`日期 | 批次说明 | 蛋糕总上限`）</span>
           </label>
           <textarea id="bpcCapsInput" rows="2" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.5px;">2026-11-28 | Saturday Batch (All Flavors) | 12
 2026-11-29 | Sunday Small Batch | 8</textarea>
 
-          <label class="fld">
+          <label for="bpcOrdersInput" class="fld">
             <span data-lang="en">2. Confirmed Online + Phone Order Lines (`Line_ID | Channel | Pickup_Date | Flavor | Cakes_Qty | ACCEPTED_or_CANCELLED`)</span>
             <span data-lang="zh">2. 已确认线上/电话订单行（`行号 | 渠道 | 自提日 | 口味 | 数量 | ACCEPTED或CANCELLED`）</span>
           </label>
@@ -357,7 +359,7 @@ ORD-ON-103 | ONLINE | 2026-11-28 | Meyer Lemon Cake | 3 | ACCEPTED
 ORD-PH-104 | PHONE | 2026-11-28 | Meyer Lemon Cake | 1 | ACCEPTED
 ORD-ON-105 | ONLINE | 2026-11-28 | Vanilla Berry Cake (Cancelled) | 2 | CANCELLED</textarea>
 
-          <label class="fld">
+          <label for="bpcRequestsInput" class="fld">
             <span data-lang="en">3. Proposed Customer Inquiries — Not Booked Yet (`Request_ID | Pickup_Date | Notes | Proposed_Cakes_Qty`)</span>
             <span data-lang="zh">3. 待回复客户询单（未入账，`询单号 | 自提日 | 口味备注 | 拟订只数`）</span>
           </label>
@@ -380,7 +382,7 @@ REQ-SAT-2 | 2026-11-28 | Request for 2 Cakes | 2</textarea>
             <span id="bpcSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="bpcExceptionBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Inquiry</th>
@@ -391,7 +393,7 @@ REQ-SAT-2 | 2026-11-28 | Request for 2 Cakes | 2</textarea>
               </tr>
             </thead>
             <tbody id="bpcResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> You set each pickup date's cake cap; this sheet neither predicts oven capacity nor blocks an online checkout, and needs zero customer names.</span>
             <span data-lang="zh"><em>边界说明：</em>各日蛋糕上限由烘焙主理人自行设定；本表不预测烤箱产能，也不拦截网店结账，无需填写客户姓名隐私。</span>
@@ -437,7 +439,7 @@ REQ-SAT-2 | 2026-11-28 | Request for 2 Cakes | 2</textarea>
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="scpCartonsInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Shelf Stock Cartons (`Carton_ID | Label | In_L | In_W | In_H | Out_L | Out_W | Out_H | Tare_lb`)</span>
             <span data-lang="zh">1. 货架常备纸箱规格（`纸箱号 | 说明 | 内长 | 内宽 | 内高 | 外长 | 外宽 | 外高 | 空箱重lb`）</span>
           </label>
@@ -445,7 +447,7 @@ REQ-SAT-2 | 2026-11-28 | Request for 2 Cakes | 2</textarea>
 BOX-20X16X12 | Large Deep Shipper | 19.5 | 15.5 | 11.5 | 20 | 16 | 12 | 0.5
 BOX-18X14X8 | Medium Upright Shipper | 17.5 | 13.5 | 7.5 | 18 | 14 | 8 | 0.5</textarea>
 
-          <label class="fld">
+          <label for="scpItemsInput" class="fld">
             <span data-lang="en">2. Padded Orders (`Item_ID | Desc | Padded_L | W | H | UPRIGHT_or_ANY | Net_lb | Seller_DIM_Divisor`)</span>
             <span data-lang="zh">2. 带缓冲待发商品（`编号 | 说明 | 缓冲长 | 宽 | 高 | UPRIGHT或ANY | 净重lb | 确认体积重除数`）</span>
           </label>
@@ -469,7 +471,7 @@ URN-TALL-12.5 | 12.5" Tall Urn (Exceeds Shelf) | 13 | 11 | 12.5 | UPRIGHT | 3.5 
             <span id="scpSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="scpExceptionBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Item</th>
@@ -480,7 +482,7 @@ URN-TALL-12.5 | 12.5" Tall Urn (Exceeds Shelf) | 13 | 11 | 12.5 | UPRIGHT | 3.5 
               </tr>
             </thead>
             <tbody id="scpResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Seller-confirmed whole-pound actual-vs-DIM rule only — does NOT guess a carrier divisor, quote postage, calculate surcharges, or change live checkout rates.</span>
             <span data-lang="zh"><em>边界说明：</em>仅按卖家确认的整磅实重与体积重规则比对货架纸箱，不猜测承运商除数、不报价邮资附加费、也不改动网店结账运费。</span>
@@ -523,14 +525,14 @@ URN-TALL-12.5 | 12.5" Tall Urn (Exceeds Shelf) | 13 | 11 | 12.5 | UPRIGHT | 3.5 
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="ydlLotsInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Labeled Dye Lots on Shelf (`SKU | Colorway | Dye_Lot | Skeins_On_Hand`)</span>
             <span data-lang="zh">1. 货架分缸号库存快照（`SKU编码 | 色号品名 | 缸号 | 在库团数`）</span>
           </label>
           <textarea id="ydlLotsInput" rows="3" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.6px;">YRN-SAGE | Worsted Merino — Sage | A | 3
 YRN-SAGE | Worsted Merino — Sage | B | 2</textarea>
 
-          <label class="fld">
+          <label for="ydlOrdersInput" class="fld">
             <span data-lang="en">2. Outbound Orders in Sequence (`Order_Ref | SKU | Requested_Lot_or_ANY | Ordered_Skeins`)</span>
             <span data-lang="zh">2. 待打包订单顺序（`订单号 | SKU编码 | 指定缸号或ANY | 订购团数`）</span>
           </label>
@@ -554,7 +556,7 @@ ORD-203 | YRN-SAGE | B | 1</textarea>
             <span id="ydlSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="ydlExceptionBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Order Ref</th>
@@ -565,7 +567,7 @@ ORD-203 | YRN-SAGE | B | 1</textarea>
               </tr>
             </thead>
             <tbody id="ydlResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Advises on a stock snapshot only — does NOT update a storefront/POS, reserve live cart stock, or guarantee a visual color match (no customer names or store login).</span>
             <span data-lang="zh"><em>边界说明：</em>仅对当前录入的分缸库存快照给出分拣/暂挂建议，不自动修改网店或收银库存，也不代表手染毛线肉眼零色差承诺（无需输入顾客姓名）。</span>
@@ -608,20 +610,20 @@ ORD-203 | YRN-SAGE | B | 1</textarea>
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="sbmPoInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Purchase Order Lines (`Supplier | PO_No | Line | Item | Unit | Ordered_Qty | Price_$`)</span>
             <span data-lang="zh">1. 采购订单行（`供应商 | 采购单号 | 行号 | 商品 | 单位 | 订购数 | 约定单价`）</span>
           </label>
           <textarea id="sbmPoInput" rows="2" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.6px;">SUP-OLIVE | PO-401 | L1 | Brined Olive Jars (12oz) | JAR | 24 | 4.00</textarea>
 
-          <label class="fld">
+          <label for="sbmReceiptInput" class="fld">
             <span data-lang="en">2. Accepted Split Deliveries (`Receipt_ID | Supplier | PO_No | Line | Unit | Accepted_Qty`)</span>
             <span data-lang="zh">2. 分批验收合格单（`收货单号 | 供应商 | 采购单号 | 行号 | 单位 | 实收数`）</span>
           </label>
           <textarea id="sbmReceiptInput" rows="3" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.6px;">RCV-01 | SUP-OLIVE | PO-401 | L1 | JAR | 9
 RCV-02 | SUP-OLIVE | PO-401 | L1 | JAR | 5</textarea>
 
-          <label class="fld">
+          <label for="sbmBillInput" class="fld">
             <span data-lang="en">3. Supplier Bill Lines in Order (`Bill_Line_ID | Supplier | PO_No | Line | Unit | Billed_Qty | Price_$`)</span>
             <span data-lang="zh">3. 供应商账单行（按先后顺序：`账单行号 | 供应商 | 采购单号 | 行号 | 单位 | 开票数 | 账单单价`）</span>
           </label>
@@ -644,7 +646,7 @@ BILL-102-L1 | SUP-OLIVE | PO-401 | L1 | JAR | 9 | 4.00</textarea>
             <span id="sbmSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="sbmReceiptBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Bill Line</th>
@@ -655,7 +657,7 @@ BILL-102-L1 | SUP-OLIVE | PO-401 | L1 | JAR | 9 | 4.00</textarea>
               </tr>
             </thead>
             <tbody id="sbmResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Compares PO, accepted receipt, and bill records only — does NOT authorize a payment, move money, or handle tax/freight (zero invoice uploads or ERP login).</span>
             <span data-lang="zh"><em>边界说明：</em>仅比对采购单、实收单与账单数量单价记录，不代表付款审批、不经手资金划拨、不含税费运费核算（零票据上传）。</span>
@@ -697,14 +699,14 @@ BILL-102-L1 | SUP-OLIVE | PO-401 | L1 | JAR | 9 | 4.00</textarea>
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="sgPacksInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Supplier Pack Change (`ID | Name | Unit | Old_$ | Old_Size | New_$ | New_Size`)</span>
             <span data-lang="zh">1. 供应商包装进价变动（`编码 | 名称 | 单位 | 原价 | 原净重 | 新价 | 新净重`）</span>
           </label>
           <textarea id="sgPacksInput" rows="3" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;">BUTTER-UNS | Unsalted Butter | g | 8.00 | 1000 | 8.00 | 800
 ESPRESSO-BEAN | House Espresso | g | 15.00 | 1000 | 15.00 | 1000</textarea>
 
-          <label class="fld">
+          <label for="sgRecipesInput" class="fld">
             <span data-lang="en">2. Recipes (`ID | Item | Ing_ID | Unit | Batch_Qty | Sellable_Yield | Other_Cost | Menu_$ | Target_%`)</span>
             <span data-lang="zh">2. 菜单配方（`编号 | 菜品 | 原料编码 | 单位 | 每锅用量 | 可售份数 | 其他配料费 | 售价 | 红线%`）</span>
           </label>
@@ -721,7 +723,7 @@ RCP-03 | Cardamom Brioche Bun | BUTTER-UNS | g | 200 | 8 | 5.60 | 4.25 | 28</tex
             </strong>
             <span id="sgSummaryBadge" style="font-size:12px;font-weight:800;color:#fcd34d;"></span>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Item</th>
@@ -733,7 +735,7 @@ RCP-03 | Cardamom Brioche Bun | BUTTER-UNS | g | 200 | 8 | 5.60 | 4.25 | 28</tex
               </tr>
             </thead>
             <tbody id="sgResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Ingredient cost is NOT net profit (excludes labor, rent, packaging &amp; POS fees) and does not set menu prices for you.</span>
             <span data-lang="zh"><em>边界说明：</em>食材成本率不等于纯利润（未含人工、房租、包材与刷卡手续费），仅标记超红线菜品供店长复核，不自动替您定价。</span>
@@ -775,7 +777,7 @@ RCP-03 | Cardamom Brioche Bun | BUTTER-UNS | g | 200 | 8 | 5.60 | 4.25 | 28</tex
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="cdCountsInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Staff Blind Denomination Counts (`Denom_ID | Physical_Qty` — Expected Total Hidden From Staff)</span>
             <span data-lang="zh">1. 店员盲点面额张数/枚数（`面额编码 | 实盘数量` — 盲点环节隐藏账面应有数）</span>
           </label>
@@ -789,7 +791,7 @@ COIN_010 | 15
 COIN_005 | 8
 COIN_001 | 10</textarea>
 
-          <label class="fld">
+          <label for="cdTillInput" class="fld">
             <span data-lang="en">2. Owner Till Totals (`Opening | Cash_Sales | Paid_Ins | Cash_Refunds | Paid_Outs | Next_Shift_Float` — Zero Names/POS Login)</span>
             <span data-lang="zh">2. 店长账面收支与次日留底（`开班留底 | 现金销售 | 补入 | 现金退款 | 支出 | 次日备用金` — 无需员工姓名）</span>
           </label>
@@ -810,9 +812,9 @@ COIN_001 | 10</textarea>
             <span id="cdSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="cdErrorBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <tbody id="cdResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Reusable shift count &amp; float-handoff sheet only (no bank connection, POS integration, or employee names) — not an internal audit control.</span>
             <span data-lang="zh"><em>边界说明：</em>仅用于日常班次面额清点与备用金交接（无需绑定银行、POS 系统或填写员工姓名），不构成内部审计风控或财税建议。</span>
@@ -854,14 +856,14 @@ COIN_001 | 10</textarea>
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="gcTillInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Till Receipt Certificate Tenders (`Receipt_Ref | Cert_Tender_$ | Cash_Excluded_$`)</span>
             <span data-lang="zh">1. 收银小票礼券实收部分（`小票单号 | 礼券抵扣额 | 同单现金刷卡剔除额`）</span>
           </label>
           <textarea id="gcTillInput" rows="4" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;">R17 | 18.00 | 7.00
 R25 | 12.00 | 0.00</textarea>
 
-          <label class="fld">
+          <label for="gcLogInput" class="fld">
             <span data-lang="en">2. Paper Certificate Log (`Log_Row_ID | Voucher_Alias | Receipt_Ref | Redeemed_$`)</span>
             <span data-lang="zh">2. 纸质礼券核销本记录（`登记行号 | 礼券短编号 | 小票单号 | 核销礼券额`）</span>
           </label>
@@ -889,9 +891,9 @@ LOG-02 | GC-058 | R25 | 18.00</textarea>
             <span id="gcSummaryBadge" class="pill" style="font-size:11px;padding:3px 9px;"></span>
           </div>
           <div id="gcEqualTrapBanner" style="display:none;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <tbody id="gcResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Informational closing comparison only (no customer names, redeemable codes, POS integration, balance edits, expiry/tax rulings, or fraud claims).</span>
             <span data-lang="zh"><em>边界说明：</em>仅供打烊双账单逐单比对参考（无需顾客姓名或完整兑换码、不改余额、不做税务/有效期/舞弊判定）。</span>
@@ -947,7 +949,7 @@ SKU-TRAY-03 | Local Pickup Tray | LOCAL_PICKUP | 4 | 0.8 | 6.50
 SKU-VASE-04 | Backordered Vase | ON_ORDER | 0 | 1.2 | 9.00</textarea>
           </label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
-            <select id="ifBasisSelect" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-size:12px;">
+            <select id="ifBasisSelect" aria-label="Allocation basis / 分摊依据" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-size:12px;">
               <option value="WEIGHT">Basis: Received Weight (kg)</option>
               <option value="QTY">Basis: Received Qty (units)</option>
             </select>
@@ -965,9 +967,9 @@ SKU-VASE-04 | Backordered Vase | ON_ORDER | 0 | 1.2 | 9.00</textarea>
             <span id="ifSummaryBadge" class="pill" style="font-size:11px;padding:3px 9px;"></span>
           </div>
           <div id="ifHoldBanner" style="display:none;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.45);color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <tbody id="ifResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Operational receiving allocation slip only — no journal entries, tax treatment, customs advice, or carrier-rate estimates. All invoice inputs stay in local browser RAM.</span>
             <span data-lang="zh"><em>边界说明：</em>仅供收货运费分摊核对，不做会计分录、税务/关税建议或运费报价估算；所有数据仅在本地浏览器内存中运算。</span>
@@ -1070,16 +1072,16 @@ SKU-VASE-04 | Backordered Vase | ON_ORDER | 0 | 1.2 | 9.00</textarea>
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label class="fld" id="cfEventsLbl" style="margin-top:0;">
             <span data-lang="en">1. Event A &amp; Event B Quotes (`Name | Booth_Fee_$ | Other_Fixed_$`)</span>
             <span data-lang="zh">1. 两场市集报价（`市集名 | 不可退摊位费 | 路费停车等固定杂费`）</span>
           </label>
           <div class="row2" style="margin-bottom:8px;">
-            <input type="text" id="cfEventAInput" value="Downtown Fair | 85.00 | 20.00" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.8px;" />
-            <input type="text" id="cfEventBInput" value="Neighborhood Pop-Up | 50.00 | 20.00" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.8px;" />
+            <input type="text" id="cfEventAInput" aria-labelledby="cfEventsLbl" title="Event A" value="Downtown Fair | 85.00 | 20.00" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.8px;" />
+            <input type="text" id="cfEventBInput" aria-labelledby="cfEventsLbl" title="Event B" value="Neighborhood Pop-Up | 50.00 | 20.00" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:11.8px;" />
           </div>
 
-          <label class="fld">
+          <label for="cfStockInput" class="fld">
             <span data-lang="en">2. Stock Lines (`SKU, Name, On_Hand, Price, Materials, Packaging, Fee, Plan_A, Plan_B`)</span>
             <span data-lang="zh">2. 现货与单件成本（`编码, 名称, 现货数, 售价, 材料, 包装, 手续费, 市集A预计销量, 市集B预计销量`）</span>
           </label>
@@ -1103,7 +1105,7 @@ SKU-PROMO, Mini Sticker Sampler, 12, 3.00, 2.40, 0.55, 0.25, 0, 0</textarea>
             <span id="cfSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="cfLossBanner" style="display:none;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.16);border:1px solid #f59e0b;color:#fde68a;font-size:11.8px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Event</th>
@@ -1113,7 +1115,7 @@ SKU-PROMO, Mini Sticker Sampler, 12, 3.00, 2.40, 0.55, 0.25, 0, 0</textarea>
               </tr>
             </thead>
             <tbody id="cfResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Comparison of supplied costs &amp; stock on hand — NOT a foot-traffic, sales, or take-home profit forecast.</span>
             <span data-lang="zh"><em>边界说明：</em>仅对您填入的现货库存、单件成本与摊位固定费做上限比对，不代表客流、销量或实际到手利润预测。</span>
@@ -1155,16 +1157,16 @@ SKU-PROMO, Mini Sticker Sampler, 12, 3.00, 2.40, 0.55, 0.25, 0, 0</textarea>
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label class="fld" id="cpCutoffLbl" style="margin-top:0;">
             <span data-lang="en">1. Pay-Run Cutoff Date (`YYYY-MM-DD`) &amp; Maker Code</span>
             <span data-lang="zh">1. 本期结算截止日（`YYYY-MM-DD`）与寄售主理人编码</span>
           </label>
           <div class="row2" style="margin-bottom:8px;">
-            <input type="text" id="cpCutoffInput" value="2026-11-15" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;" />
-            <input type="text" id="cpMakerInput" value="MKR-PINE" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;" />
+            <input type="text" id="cpCutoffInput" aria-labelledby="cpCutoffLbl" title="Cutoff date YYYY-MM-DD" value="2026-11-15" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;" />
+            <input type="text" id="cpMakerInput" aria-labelledby="cpCutoffLbl" title="Maker code" value="MKR-PINE" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:#090e1a;color:#fff;font-family:Menlo,Consolas,monospace;font-size:12px;" />
           </div>
 
-          <label class="fld">
+          <label for="cpLedgerInput" class="fld">
             <span data-lang="en">2. Sale Lines (`Line_ID | Maker | Item | Sale_Date | CLEARED/PENDING | Sale_$ | Share_% | First_Payable | Return_Date | Prior_Paid_Ref`)</span>
             <span data-lang="zh">2. 销售明细（`行号 | 主理人 | 商品 | 售出日 | 清算状态 | 金额 | 分成% | 首可结日 | 退货日 | 往期已付批次`）</span>
           </label>
@@ -1188,7 +1190,7 @@ SL-0988 | MKR-PINE | Matcha Whisk Bowl | 2026-10-14 | CLEARED | 40.00 | 60 | 202
             <span id="cpSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="cpReviewBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Line ID</th>
@@ -1198,7 +1200,7 @@ SL-0988 | MKR-PINE | Matcha Whisk Bowl | 2026-10-14 | CLEARED | 40.00 | 60 | 202
               </tr>
             </thead>
             <tbody id="cpResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Scope note:</em> Only cleared sales count; this worksheet neither sets your shop's consignment/return policy nor moves money (zero store integrations or customer PII).</span>
             <span data-lang="zh"><em>边界说明：</em>仅统计已清算订单；本表不代定门店寄售/退货规则、不经手资金划拨，亦无需绑定收银系统或上传顾客隐私。</span>
@@ -1240,7 +1242,7 @@ SL-0988 | MKR-PINE | Matcha Whisk Bowl | 2026-10-14 | CLEARED | 40.00 | 60 | 202
 
       <div class="studio-grid" style="grid-template-columns:1fr 1.15fr;margin-top:10px;">
         <div style="background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:13px;">
-          <label class="fld" style="margin-top:0;">
+          <label for="kpBomInput" class="fld" style="margin-top:0;">
             <span data-lang="en">1. Kit &amp; Loose SKU Map (`Sale_SKU | Part_ID | Part_Name | Qty_Per_SKU`)</span>
             <span data-lang="zh">1. 套装与散件零件映射表（`销售SKU | 零件编号 | 零件名称 | 每件含数量`）</span>
           </label>
@@ -1249,7 +1251,7 @@ KIT-STARTER | BASE-01 | Mounting Base | 1
 KIT-REFILL | CLIP-01 | Locking Clip | 3
 LOOSE-CLIP | CLIP-01 | Locking Clip | 1</textarea>
 
-          <label class="fld">
+          <label for="kpOrdersInput" class="fld">
             <span data-lang="en">2. Order Rows (`Order_ID | Sale_SKU | Qty` — Zero Names or Addresses Needed)</span>
             <span data-lang="zh">2. 订单商品行（`订单号 | 销售SKU | 下单数量` — 无需客户姓名地址）</span>
           </label>
@@ -1274,7 +1276,7 @@ ORD-1043 | MYSTERY-KIT | 1</textarea>
             <span id="kpSummaryBadge" style="font-size:12px;font-weight:800;color:#6ee7b7;"></span>
           </div>
           <div id="kpBlockedBanner" style="display:none;padding:9px 11px;border-radius:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="border-bottom:1px solid var(--border);color:#cbd5e1;text-align:left;">
                 <th style="padding:6px;">Part ID</th>
@@ -1284,7 +1286,7 @@ ORD-1043 | MYSTERY-KIT | 1</textarea>
               </tr>
             </thead>
             <tbody id="kpResultsBody"></tbody>
-          </table>
+          </table></div>
           <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">
             <span data-lang="en"><em>Feed note:</em> Use for order exports listing kit SKUs + loose items; do not re-expand feeds where Shopify Bundles already exploded kit contents.</span>
             <span data-lang="zh"><em>数据源提示：</em>适用于导出行仍为套装 SKU + 散件 SKU 的订单；若平台已将子零件拆行展开则无需重复汇总。</span>

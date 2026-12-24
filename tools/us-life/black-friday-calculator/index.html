@@ -27,6 +27,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  overflow-wrap: break-word;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: radial-gradient(circle at 20% 0%, #172554 0%, var(--bg) 55%);
@@ -67,8 +68,9 @@ header.top-nav {
   padding: 22px;
   margin-bottom: 20px;
 }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
 label.fld { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
 input[type="number"], input[type="text"], select, textarea {
   width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -88,7 +90,7 @@ input[type="number"], input[type="text"], select, textarea {
 .stat-box {
   background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
 }
-.stat-val { font-size: 26px; font-weight: 800; color: #34d399; }
+.stat-val { font-size: 26px; font-weight: 800; color: #34d399; overflow-wrap: anywhere; }
 .stat-lbl { font-size: 12.5px; color: var(--muted); }
 .cta-banner {
   background: linear-gradient(135deg, rgba(16, 54, 92, 0.9), rgba(16, 185, 129, 0.18));
@@ -137,23 +139,23 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
     <div class="grid-2">
       <div class="panel">
         <h3 style="margin-top:0;">方案 A（例如：官网直购 + 高返利门户）</h3>
-        <label class="fld">商品标价 / 原价 MSRP ($)</label>
+        <label for="a_msrp" class="fld">商品标价 / 原价 MSRP ($)</label>
         <input type="number" id="a_msrp" value="499" min="0" step="0.01" oninput="calcBF()" />
-        <label class="fld">黑五现价 Sale Price ($)</label>
+        <label for="a_sale" class="fld">黑五现价 Sale Price ($)</label>
         <input type="number" id="a_sale" value="349" min="0" step="0.01" oninput="calcBF()" />
-        <label class="fld">叠加神券 / 满减立减 Coupon ($)</label>
+        <label for="a_coupon" class="fld">叠加神券 / 满减立减 Coupon ($)</label>
         <input type="number" id="a_coupon" value="25" min="0" step="0.01" oninput="calcBF()" />
-        <label class="fld">返利网比例 Rakuten / TopCashback (%) — 按税前实付计</label>
+        <label for="a_portal" class="fld">返利网比例 Rakuten / TopCashback (%) — 按税前实付计</label>
         <input type="number" id="a_portal" value="12" min="0" max="80" step="0.5" oninput="calcBF()" />
         <div id="rakutenRefSlot" style="display:none;margin:-4px 0 12px;padding:9px 11px;border-radius:9px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);font-size:12.5px;line-height:1.45;">
           🎁 还没有 Rakuten 返利账号？<a id="rakutenRefLink" data-buy-event="referral-rakuten" href="#" target="_blank" rel="noopener sponsored" style="font-weight:700;color:#6ee7b7;">点此领取新用户首单满 $50 返 $50 史高现金奖励（2026/12/31 截止，常规 $30–$40）→</a>
           <div style="color:#94a3b8;font-size:11.5px;margin-top:3px;">推荐声明 / FTC Referral Disclosure：通过好友邀请链接注册达标后，您与本站作者均可获得平台官方新人返现奖励，商品结账价格无任何额外费用（Qualifying referral bonus for both reader &amp; creator at zero extra cost）。</div>
         </div>
-        <label class="fld">信用卡返现 / Offer 返点 (%) — 按税后刷卡额计</label>
+        <label for="a_cc" class="fld">信用卡返现 / Offer 返点 (%) — 按税后刷卡额计</label>
         <input type="number" id="a_cc" value="5" min="0" max="50" step="0.5" oninput="calcBF()" />
-        <label class="fld">打折礼卡优惠率 (%)（如 9 折买礼卡填 10，不用填 0）</label>
+        <label for="a_gc" class="fld">打折礼卡优惠率 (%)（如 9 折买礼卡填 10，不用填 0）</label>
         <input type="number" id="a_gc" value="0" min="0" max="40" step="0.5" oninput="calcBF()" />
-        <label class="fld">所在州综合消费税 Sales Tax (%)</label>
+        <label for="a_tax_preset" class="fld">所在州综合消费税 Sales Tax (%)</label>
         <select id="a_tax_preset" onchange="if(this.value!=='custom'){document.getElementById('a_tax').value=this.value;calcBF();}">
           <option value="10.25">华盛顿州东区 Redmond / Bellevue / Seattle (10.25%)</option>
           <option value="0">俄勒冈 / 特拉华 / 新罕布什尔免税州 (0%)</option>
@@ -161,20 +163,20 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
           <option value="8.875">纽约市 NYC (8.875%)</option>
           <option value="8.25">德州 Austin / Dallas (8.25%)</option>
         </select>
-        <input type="number" id="a_tax" value="10.25" min="0" max="20" step="0.01" oninput="calcBF()" />
+        <input type="number" id="a_tax" aria-label="所在州综合消费税 Sales Tax (%)，自定义" value="10.25" min="0" max="20" step="0.01" oninput="calcBF()" />
       </div>
 
       <div class="panel">
         <h3 style="margin-top:0;">方案 B 对比（例如：Amazon / Costco 低返利直降价）</h3>
-        <label class="fld">商品标价 MSRP ($)</label>
+        <label for="b_msrp" class="fld">商品标价 MSRP ($)</label>
         <input type="number" id="b_msrp" value="499" min="0" step="0.01" oninput="calcBF()" />
-        <label class="fld">黑五现价 Sale Price ($)</label>
+        <label for="b_sale" class="fld">黑五现价 Sale Price ($)</label>
         <input type="number" id="b_sale" value="319" min="0" step="0.01" oninput="calcBF()" />
-        <label class="fld">叠加立减券 Coupon ($)</label>
+        <label for="b_coupon" class="fld">叠加立减券 Coupon ($)</label>
         <input type="number" id="b_coupon" value="0" min="0" step="0.01" oninput="calcBF()" />
-        <label class="fld">返利网比例 (%)</label>
+        <label for="b_portal" class="fld">返利网比例 (%)</label>
         <input type="number" id="b_portal" value="2" min="0" max="80" step="0.5" oninput="calcBF()" />
-        <label class="fld">信用卡返现比例 (%)</label>
+        <label for="b_cc" class="fld">信用卡返现比例 (%)</label>
         <input type="number" id="b_cc" value="5" min="0" max="50" step="0.5" oninput="calcBF()" />
         <div class="grid-2" style="margin-top:16px;">
           <div class="stat-box">

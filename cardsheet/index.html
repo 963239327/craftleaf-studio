@@ -167,10 +167,10 @@
               </div>
               <div>
                 <div class="field-label">
-                  <span data-i18n="lblFontScale">Typography Scale</span>
+                  <span id="fontScaleLbl" data-i18n="lblFontScale">Typography Scale</span>
                   <strong id="fontScaleVal">100%</strong>
                 </div>
-                <input type="range" id="fontScaleRange" min="75" max="135" step="5" value="100" style="width:100%;margin-top:6px;" />
+                <input type="range" id="fontScaleRange" aria-labelledby="fontScaleLbl" min="75" max="135" step="5" value="100" style="width:100%;margin-top:6px;" />
               </div>
             </div>
           </div>
@@ -211,25 +211,25 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="gapInput" data-i18n="lblGap">Gap Between Cards (mm)</label>
+            <label class="field-label" for="gapInput" id="gapLbl" data-i18n="lblGap">Gap Between Cards (mm)</label>
             <div class="range-row">
-              <input type="range" id="gapRange" min="0" max="10" step="0.5" value="0" />
+              <input type="range" id="gapRange" aria-labelledby="gapLbl" min="0" max="10" step="0.5" value="0" />
               <input type="number" id="gapInput" class="input-control" min="0" max="15" step="0.5" value="0" />
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="bleedInput" data-i18n="lblBleed">Artwork Bleed (mm)</label>
+            <label class="field-label" for="bleedInput" id="bleedLbl" data-i18n="lblBleed">Artwork Bleed (mm)</label>
             <div class="range-row">
-              <input type="range" id="bleedRange" min="0" max="4" step="0.5" value="0" />
+              <input type="range" id="bleedRange" aria-labelledby="bleedLbl" min="0" max="4" step="0.5" value="0" />
               <input type="number" id="bleedInput" class="input-control" min="0" max="5" step="0.5" value="0" />
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="marginInput" data-i18n="lblMargin">Printer Safe Margin (mm)</label>
+            <label class="field-label" for="marginInput" id="marginLbl" data-i18n="lblMargin">Printer Safe Margin (mm)</label>
             <div class="range-row">
-              <input type="range" id="marginRange" min="0" max="15" step="0.5" value="5" />
+              <input type="range" id="marginRange" aria-labelledby="marginLbl" min="0" max="15" step="0.5" value="5" />
               <input type="number" id="marginInput" class="input-control" min="0" max="20" step="0.5" value="5" />
             </div>
           </div>
@@ -272,19 +272,19 @@
 
           <div class="field-group">
             <div class="field-label">
-              <span data-i18n="lblOffsetX">Back Horizontal Shift (±X mm)</span>
+              <span id="offsetXLbl" data-i18n="lblOffsetX">Back Horizontal Shift (±X mm)</span>
               <button type="button" id="resetOffsetBtn" class="chip-btn" style="padding:1px 7px;font-size:10.5px;" data-i18n="btnResetOffset">Zero (0.0 mm)</button>
             </div>
             <div class="range-row">
-              <input type="range" id="offsetXRange" min="-8" max="8" step="0.1" value="0" />
-              <input type="number" id="offsetXInput" class="input-control" min="-15" max="15" step="0.1" value="0" />
+              <input type="range" id="offsetXRange" aria-labelledby="offsetXLbl" min="-8" max="8" step="0.1" value="0" />
+              <input type="number" id="offsetXInput" aria-labelledby="offsetXLbl" class="input-control" min="-15" max="15" step="0.1" value="0" />
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="offsetYInput" data-i18n="lblOffsetY">Back Vertical Shift (±Y mm)</label>
+            <label class="field-label" for="offsetYInput" id="offsetYLbl" data-i18n="lblOffsetY">Back Vertical Shift (±Y mm)</label>
             <div class="range-row">
-              <input type="range" id="offsetYRange" min="-8" max="8" step="0.1" value="0" />
+              <input type="range" id="offsetYRange" aria-labelledby="offsetYLbl" min="-8" max="8" step="0.1" value="0" />
               <input type="number" id="offsetYInput" class="input-control" min="-15" max="15" step="0.1" value="0" />
             </div>
           </div>

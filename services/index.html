@@ -23,7 +23,7 @@
     .tab-row { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 18px; }
     .tab-btn { padding:11px 18px; border-radius:12px; border:1px solid var(--border); background:#0f172a; color:#cbd5e1; font-weight:800; font-size:14.5px; cursor:pointer; }
     .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#0f172a; border-color:#fbbf24; }
-    .studio-grid { display:grid; grid-template-columns:1fr 1.12fr; gap:20px; align-items:start; }
+    .studio-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:20px; align-items:start; }
     @media (max-width:920px) { .studio-grid { grid-template-columns:1fr; } }
     .panel { background:rgba(30,41,59,0.9); border:1px solid var(--border); border-radius:16px; padding:20px; }
     .fld { display:block; font-size:12.5px; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
@@ -36,7 +36,7 @@
     .menu-hdr { text-align:center; border-bottom:2.5px double #991b1b; padding-bottom:12px; margin-bottom:14px; }
     .menu-hdr h2 { margin:0; font-size:24px; color:#7f1d1d; letter-spacing:0.5px; }
     .menu-hdr p { margin:4px 0 0; font-size:12.5px; color:#57534e; }
-    .dish-list { display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; }
+    .dish-list { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 20px; }
     .dish-list.single-col { grid-template-columns:1fr; }
     .dish-item { border-bottom:1px dotted #d6d3d1; padding-bottom:8px; break-inside:avoid; }
     .dish-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:800; font-size:14px; color:#1c1917; }
@@ -48,7 +48,7 @@
     .stag { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
     .menu-ftr { margin-top:16px; padding-top:10px; border-top:1.5px solid #d6d3d1; font-size:10.5px; color:#57534e; line-height:1.45; }
     .flyer-hdr { background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; padding:18px 20px; border-radius:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-    .flyer-photos { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+    .flyer-photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
     .flyer-photos img { width:100%; height:132px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; }
     .fh-warn { padding:10px 12px; border-radius:9px; font-size:12.5px; margin-bottom:10px; }
     .fh-ok { background:rgba(16,185,129,0.14); border:1px solid rgba(52,211,153,0.4); color:#a7f3d0; }
@@ -103,22 +103,22 @@
           <h3 style="margin:0;font-size:16.5px;">🍜 菜单参数与菜品批量编辑器</h3>
           <button type="button" class="btn-sec" style="font-size:12px;padding:5px 10px;" onclick="autoTranslateChineseDishes()">✨ 一键地道美式润色常见中餐菜名</button>
         </div>
-        <label class="fld">餐厅中英文店名 / Restaurant Title</label>
+        <label class="fld" for="mTitle">餐厅中英文店名 / Restaurant Title</label>
         <input id="mTitle" type="text" value="Sichuan Alley Bistro · 锦里川味小馆" oninput="renderMenuSheet()" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
           <div>
-            <label class="fld">副标题 / 营业电话与地址</label>
+            <label class="fld" for="mSub">副标题 / 营业电话与地址</label>
             <input id="mSub" type="text" value="Authentic Hand-Crafted Sichuan Cuisine · Bellevue, WA · (425) 555-0198" oninput="renderMenuSheet()" />
           </div>
           <div>
-            <label class="fld">排版列数 / Print Columns</label>
+            <label class="fld" for="mCols">排版列数 / Print Columns</label>
             <select id="mCols" onchange="renderMenuSheet()">
               <option value="2">双栏紧凑堂食菜单 (US Letter / 11×17)</option>
               <option value="1">单栏大字精装菜单 (US Letter)</option>
             </select>
           </div>
         </div>
-        <label class="fld">菜品列表（每行 1 道：`中文菜名 | English Name | 美式工艺配料描述 | 价格 | 过敏原代码(P,TN,W,S,D,E,SH,F,SE) | 辣度0-3`）</label>
+        <label class="fld" for="mDishes">菜品列表（每行 1 道：`中文菜名 | English Name | 美式工艺配料描述 | 价格 | 过敏原代码(P,TN,W,S,D,E,SH,F,SE) | 辣度0-3`）</label>
         <textarea id="mDishes" rows="10" oninput="renderMenuSheet()">夫妻肺片 | Chili-Oil Braised Beef Shank & Tripe | Thinly sliced Angus beef shank & honeycomb tripe tossed in toasted Sichuan peppercorn vinaigrette, crushed peanuts & cilantro | $18.95 | P,S,W,SE | 2
 宫保鸡丁 | Kung Pao Wok-Seared Chicken | Crispy velveted chicken breast wok-tossed with roasted peanuts, scorched heaven-facing chilies & aged black vinegar glaze | $17.50 | P,S,W | 2
 麻婆豆腐 | Mapo Silken Tofu in Mala Bean Sauce | Organic soft tofu simmered with minced heritage pork, Pixian fermented broad-bean chili paste & numbing green Sichuan pepper | $15.95 | S,W | 3
@@ -139,7 +139,7 @@
             <a class="btn" id="buyMenuStudioBtn" href="https://stardustdemo.gumroad.com/l/ingredient-cheat-sheet?option=3omHx0zNVUK8PW-b9tVg0A==&wanted=true" target="_blank" rel="noopener" style="padding:6px 12px;font-size:12.5px;">💳 获取自助菜单工坊密钥 ($29) →</a>
           </div>
           <div style="display:flex;gap:8px;">
-            <input id="menuLicenseInput" type="text" placeholder="粘贴 Gumroad 订单回执中的 License Key（或 $19 All-Access 通票密钥）" style="margin:0;flex:1;" />
+            <input id="menuLicenseInput" type="text" aria-label="License Key 授权密钥" placeholder="粘贴 Gumroad 订单回执中的 License Key（或 $19 All-Access 通票密钥）" style="margin:0;flex:1;" />
             <button type="button" class="btn-sec" onclick="activateStudioKey('chineseGroceryCheatSheet', 'menuLicenseInput', 'menuLicenseMsg')">立即激活</button>
           </div>
           <div id="menuLicenseMsg" style="font-size:12px;margin-top:5px;"></div>
@@ -176,26 +176,26 @@
           <h3 style="margin:0 0 8px;font-size:16.5px;">🏡 房东双语招租海报 + 公平住房法实时合规自检</h3>
           <div id="fhScannerBox" class="fh-warn fh-ok">✅ 公平住房措辞自检通过：仅描述房屋客观硬件与统一财务筛选标准，未检测到偏好/家庭状况敏感词。</div>
 
-          <label class="fld">房源双语主标题 / Listing Headline</label>
+          <label class="fld" for="rTitle">房源双语主标题 / Listing Headline</label>
           <input id="rTitle" type="text" value="Sun-Drenched 2BR/2BA Modern Condo · 东区轻轨旁采光两房两卫整租" oninput="renderRentalSheet()" />
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
             <div>
-              <label class="fld">城市街区 &amp; 核心参数 / City &amp; Specs</label>
+              <label class="fld" for="rSpecs">城市街区 &amp; 核心参数 / City &amp; Specs</label>
               <input id="rSpecs" type="text" value="Bellevue / Redmond, WA · 2 Bed · 2 Bath · 1,060 sqft" oninput="renderRentalSheet()" />
             </div>
             <div>
-              <label class="fld">月租、押金与起租日 / Rent &amp; Available Date</label>
+              <label class="fld" for="rRent">月租、押金与起租日 / Rent &amp; Available Date</label>
               <input id="rRent" type="text" value="$2,850/mo · 1-Mo Deposit · Available Dec 1" oninput="renderRentalSheet()" />
             </div>
           </div>
-          <label class="fld">房屋硬件亮点（中英双语要点，每行一条）</label>
+          <label class="fld" for="rBullets">房屋硬件亮点（中英双语要点，每行一条）</label>
           <textarea id="rBullets" rows="5" oninput="renderRentalSheet()">In-unit full-size washer/dryer & central A/C · 室内独立洗烘套装与中央冷暖空调
 1 covered garage parking spot w/ Level-2 EV charger · 含地下车库固定车位（支持电车快充）
 8-min walk to Light Rail, grocery & parks · 步行 8 分钟直达轻轨站、超市与社区公园
 Water, sewer & trash included in rent; no smoking · 租金包水费与垃圾处理，室内禁烟</textarea>
-          <label class="fld">统一客观申请标准 &amp; 看房联系方式 / Uniform Screening Criteria &amp; Contact</label>
+          <label class="fld" for="rContact">统一客观申请标准 &amp; 看房联系方式 / Uniform Screening Criteria &amp; Contact</label>
           <input id="rContact" type="text" value="Uniform Criteria: Verifiable income ≥ 3× rent, 700+ credit & background check · Text/WeChat: (425) 555-0142" oninput="renderRentalSheet()" />
-          <label class="fld">导入 1–4 张房源实拍图（100% 本地浏览器读取，绝不上传服务器）</label>
+          <label class="fld" for="rPhotosInput">导入 1–4 张房源实拍图（100% 本地浏览器读取，绝不上传服务器）</label>
           <input id="rPhotosInput" type="file" accept="image/*" multiple onchange="loadLocalPropertyPhotos(this)" />
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -220,24 +220,24 @@ Water, sewer & trash included in rent; no smoking · 租金包水费与垃圾处
 
           <div style="display:grid;grid-template-columns:1.2fr 0.85fr 0.95fr;gap:8px;">
             <div>
-              <label class="fld">Unit / Property Label</label>
+              <label class="fld" for="dUnit">Unit / Property Label</label>
               <input id="dUnit" type="text" value="Unit 204 · 1420 Elm St (Fictional Sample)" oninput="renderDepositSheet()" />
             </div>
             <div>
-              <label class="fld">Move-Out Date</label>
+              <label class="fld" for="dDate">Move-Out Date</label>
               <input id="dDate" type="text" value="2026-11-15" oninput="renderDepositSheet()" />
             </div>
             <div>
-              <label class="fld">Itemized Statement Ref</label>
+              <label class="fld" for="dRef">Itemized Statement Ref</label>
               <input id="dRef" type="text" value="STMT-2026-204" oninput="renderDepositSheet()" />
             </div>
           </div>
 
-          <label class="fld">Deduction Charges (`Charge_ID | Description | Amount_$ | Before_Filename | After_Filename | Receipt_Img_Filename | Separate_PDF_Filename`)</label>
+          <label class="fld" for="dCharges">Deduction Charges (`Charge_ID | Description | Amount_$ | Before_Filename | After_Filename | Receipt_Img_Filename | Separate_PDF_Filename`)</label>
           <textarea id="dCharges" rows="5" style="font-family:Menlo,Consolas,monospace;font-size:12px;" oninput="renderDepositSheet()">CHG-01 | Deep Oven & Range Hood Degreasing (Beyond Ordinary Wear) | 140.00 | 01_oven_before_baked_grease.png | 02_oven_after_cleaned.png | 03_sparkle_cleaning_receipt_140.png |
 CHG-02 | Bedroom North Wall Torn TV-Anchor Drywall Patch & Primer | 95.00 | 04_drywall_before_damage.png | | | Handyman_Invoice_2026_1118.pdf</textarea>
 
-          <label class="fld">Attach Local Before/After/Receipt Images by Filename (100% Local RAM — Original Files Untouched)</label>
+          <label class="fld" for="dLocalFilesInput">Attach Local Before/After/Receipt Images by Filename (100% Local RAM — Original Files Untouched)</label>
           <input id="dLocalFilesInput" type="file" accept="image/*" multiple onchange="loadLocalDepositFiles(this)" />
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -265,44 +265,44 @@ CHG-02 | Bedroom North Wall Torn TV-Anchor Drywall Patch & Primer | 95.00 | 04_d
             <button type="button" class="btn-sec" style="padding:5px 10px;font-size:12px;" onclick="loadUtilityPreset('daily')">📋 61-Day Daily Preset ($183.00)</button>
             <button type="button" class="btn-sec" style="padding:5px 10px;font-size:12px;" onclick="loadUtilityPreset('metered')">🧮 Fixed + Metered Preset ($181.00)</button>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
             <div>
-              <label class="fld">Proration Mode / 分摊模式</label>
+              <label class="fld" for="uMode">Proration Mode / 分摊模式</label>
               <select id="uMode" onchange="renderUtilitySheet()">
                 <option value="daily">Daily Proration (Single Bill Total)</option>
                 <option value="fixed_plus_metered">Fixed Base Charge (Days) + Metered Usage (Delta)</option>
               </select>
             </div>
             <div>
-              <label class="fld">Property &amp; Utility / 房产与账单名</label>
+              <label class="fld" for="uProp">Property &amp; Utility / 房产与账单名</label>
               <input id="uProp" type="text" value="Unit 204 · 1420 Elm St · Water/Sewer (Bi-Monthly)" oninput="renderUtilitySheet()" />
             </div>
             <div>
-              <label class="fld">Billing Cycle Start (YYYY-MM-DD)</label>
+              <label class="fld" for="uStart">Billing Cycle Start (YYYY-MM-DD)</label>
               <input id="uStart" type="text" value="2026-09-19" oninput="renderUtilitySheet()" />
             </div>
             <div>
-              <label class="fld">Billing Cycle End (YYYY-MM-DD)</label>
+              <label class="fld" for="uEnd">Billing Cycle End (YYYY-MM-DD)</label>
               <input id="uEnd" type="text" value="2026-11-18" oninput="renderUtilitySheet()" />
             </div>
             <div id="uDailyWrap">
-              <label class="fld">Total Utility Bill ($ USD)</label>
+              <label class="fld" for="uTotal">Total Utility Bill ($ USD)</label>
               <input id="uTotal" type="text" value="183.00" oninput="renderUtilitySheet()" />
             </div>
             <div id="uFixedWrap" style="display:none;">
-              <label class="fld">Fixed Base Charge ($ USD)</label>
+              <label class="fld" for="uFixed">Fixed Base Charge ($ USD)</label>
               <input id="uFixed" type="text" value="61.00" oninput="renderUtilitySheet()" />
             </div>
             <div id="uMeteredWrap" style="display:none;">
-              <label class="fld">Metered Usage Charge ($ USD)</label>
+              <label class="fld" for="uMetered">Metered Usage Charge ($ USD)</label>
               <input id="uMetered" type="text" value="120.00" oninput="renderUtilitySheet()" />
             </div>
             <div id="uUnitWrap" style="display:none;">
-              <label class="fld">Meter Unit (CCF / kWh)</label>
+              <label class="fld" for="uMeterUnit">Meter Unit (CCF / kWh)</label>
               <input id="uMeterUnit" type="text" value="CCF" oninput="renderUtilitySheet()" />
             </div>
           </div>
-          <label class="fld">Occupancy Segments (`Party | tenant/landlord | Start | End | MeterStart | MeterEnd` — gaps auto-assign to Landlord Vacancy)</label>
+          <label class="fld" for="uSegments">Occupancy Segments (`Party | tenant/landlord | Start | End | MeterStart | MeterEnd` — gaps auto-assign to Landlord Vacancy)</label>
           <textarea id="uSegments" rows="4" style="font-family:Menlo,Consolas,monospace;font-size:12px;" oninput="renderUtilitySheet()">Outgoing Tenant A (Alex Chen) | tenant | 2026-09-19 | 2026-10-24 | 1200 | 1226
 Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 1240</textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -319,7 +319,7 @@ Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 124
             <a class="btn" id="buyRentalStudioBtn" href="https://stardustdemo.gumroad.com/l/us-apartment-lease-12-clauses-chinese-guide?option=t8XKOlskRq76_g5d3h7ODA==&wanted=true" target="_blank" rel="noopener" style="padding:6px 12px;font-size:12.5px;">💳 获取房东双工坊密钥 ($19) →</a>
           </div>
           <div style="display:flex;gap:8px;">
-            <input id="rentalLicenseInput" type="text" placeholder="粘贴 Gumroad 订单回执中的 License Key（或 $19 All-Access 通票密钥）" style="margin:0;flex:1;" />
+            <input id="rentalLicenseInput" type="text" aria-label="License Key 授权密钥" placeholder="粘贴 Gumroad 订单回执中的 License Key（或 $19 All-Access 通票密钥）" style="margin:0;flex:1;" />
             <button type="button" class="btn-sec" onclick="activateStudioKey('leaseGuide', 'rentalLicenseInput', 'rentalLicenseMsg')">立即激活</button>
           </div>
           <div id="rentalLicenseMsg" style="font-size:12px;margin-top:5px;"></div>
@@ -399,9 +399,9 @@ Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 124
         </div>
         <div id="sComplianceBox" class="fh-warn fh-ok">✅ 促销条款与 FTC 真实宣传自检通过：已包含明确优惠截止日期与限制说明，未检测到违规医疗/绝对化功效词。</div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
           <div>
-            <label class="fld">商家业态 / Vertical</label>
+            <label class="fld" for="sVertical">商家业态 / Vertical</label>
             <select id="sVertical" onchange="loadSocialPreset()">
               <option value="restaurant">🍜 华人餐厅 / 面馆火锅</option>
               <option value="boba">🧋 奶茶果茶 / 烘焙甜品</option>
@@ -409,7 +409,7 @@ Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 124
             </select>
           </div>
           <div>
-            <label class="fld">活动主题模板 / Campaign</label>
+            <label class="fld" for="sScenario">活动主题模板 / Campaign</label>
             <select id="sScenario" onchange="loadSocialPreset()">
               <option value="launch">🔥 招牌新品/鲜果上市</option>
               <option value="bogo">👯 下午茶第二杯半价/满赠</option>
@@ -420,7 +420,7 @@ Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 124
             </select>
           </div>
           <div>
-            <label class="fld">北美都会区标签 / Metro</label>
+            <label class="fld" for="sMetro">北美都会区标签 / Metro</label>
             <select id="sMetro" onchange="renderSocialStudio()">
               <option value="seattle">大西雅图东区 (Bellevue/Redmond)</option>
               <option value="bayarea">旧金山湾区/硅谷 (Cupertino/SJ)</option>
@@ -432,43 +432,43 @@ Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 124
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
           <div>
-            <label class="fld">店铺中英文名 / Shop Name</label>
+            <label class="fld" for="sShop">店铺中英文名 / Shop Name</label>
             <input id="sShop" type="text" value="Sichuan Alley Bistro · 锦里川味小馆" oninput="renderSocialStudio()" />
           </div>
           <div>
-            <label class="fld">商圈地址与停车/点单指引 / Location &amp; Info</label>
+            <label class="fld" for="sCityAddr">商圈地址与停车/点单指引 / Location &amp; Info</label>
             <input id="sCityAddr" type="text" value="Bellevue / Redmond, WA · 148th Ave NE · Free Lot Parking" oninput="renderSocialStudio()" />
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
           <div>
-            <label class="fld">主打菜品/饮品/爆品英文名 / Featured Item (EN)</label>
+            <label class="fld" for="sItemEn">主打菜品/饮品/爆品英文名 / Featured Item (EN)</label>
             <input id="sItemEn" type="text" value="Handmade Kurobuta Pork Soup Dumplings (8 pcs)" oninput="renderSocialStudio()" />
           </div>
           <div>
-            <label class="fld">主打中文名 / Featured Item (中文)</label>
+            <label class="fld" for="sItemZh">主打中文名 / Featured Item (中文)</label>
             <input id="sItemZh" type="text" value="现包黑猪骨汤小笼包（8只装）" oninput="renderSocialStudio()" />
           </div>
         </div>
 
-        <label class="fld">地道美式食欲感卖点与真材实料工序 / Sensory Craft Proof (EN)</label>
+        <label class="fld" for="sCraft">地道美式食欲感卖点与真材实料工序 / Sensory Craft Proof (EN)</label>
         <input id="sCraft" type="text" value="18 hand-pleated folds, paper-thin wrappers & 8-hour slow-simmered pork bone broth steamed fresh to order—never frozen" oninput="renderSocialStudio()" />
 
         <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:8px;">
           <div>
-            <label class="fld">价格或促销福利 / Price or Offer</label>
+            <label class="fld" for="sOffer">价格或促销福利 / Price or Offer</label>
             <input id="sOffer" type="text" value="$14.95 Intro Special · Free Iced Oolong w/ $35+ Dine-In" oninput="renderSocialStudio()" />
           </div>
           <div>
-            <label class="fld">优惠截止日期与限制条款（必填防客诉！）/ Valid-Through &amp; Terms</label>
+            <label class="fld" for="sTerms">优惠截止日期与限制条款（必填防客诉！）/ Valid-Through &amp; Terms</label>
             <input id="sTerms" type="text" value="Valid Nov 21–Dec 15, 2026 · Dine-in & direct pickup only · Limit 1 per table · While daily batches last" oninput="renderSocialStudio()" />
           </div>
         </div>
 
-        <label class="fld">导入 1 张菜品/奶茶/生鲜实拍图（100% 本地浏览器读取，绝不上传服务器）</label>
+        <label class="fld" for="sPhotoInput">导入 1 张菜品/奶茶/生鲜实拍图（100% 本地浏览器读取，绝不上传服务器）</label>
         <input id="sPhotoInput" type="file" accept="image/*" onchange="loadLocalSocialPhoto(this)" />
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -507,7 +507,7 @@ Incoming Tenant B (Jordan Patel) | tenant | 2026-11-01 | 2026-11-18 | 1227 | 124
             <a class="btn" id="buySocialStudioBtn" href="https://stardustdemo.gumroad.com/l/ingredient-cheat-sheet?option=3omHx0zNVUK8PW-b9tVg0A==&wanted=true" target="_blank" rel="noopener" style="padding:6px 12px;font-size:12.5px;">💳 获取餐饮菜单+社媒双工坊密钥 ($29) →</a>
           </div>
           <div style="display:flex;gap:8px;">
-            <input id="socialLicenseInput" type="text" placeholder="粘贴 Gumroad 订单回执中的 License Key（与 Tab 1 菜单工坊或 $19 全站通票通用）" style="margin:0;flex:1;" />
+            <input id="socialLicenseInput" type="text" aria-label="License Key 授权密钥" placeholder="粘贴 Gumroad 订单回执中的 License Key（与 Tab 1 菜单工坊或 $19 全站通票通用）" style="margin:0;flex:1;" />
             <button type="button" class="btn-sec" onclick="activateStudioKey('chineseGroceryCheatSheet', 'socialLicenseInput', 'socialLicenseMsg')">立即激活</button>
           </div>
           <div id="socialLicenseMsg" style="font-size:12px;margin-top:5px;"></div>
@@ -1703,7 +1703,7 @@ var DepositAppendixCore = (function () {
         card.appendChild(hdr);
 
         var sGrid = document.createElement('div');
-        sGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;';
+        sGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;';
         appendDepositSlot(sGrid, '1. Before-Work Photo', c.beforeDisplay, c.beforeSupplied);
         appendDepositSlot(sGrid, '2. After-Work Photo', c.afterDisplay, c.afterSupplied);
         appendDepositSlot(sGrid, '3. Receipt / Invoice PDF', c.receiptDisplay, c.receiptSupplied);

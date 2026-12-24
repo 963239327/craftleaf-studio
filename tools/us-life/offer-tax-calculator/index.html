@@ -27,6 +27,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  overflow-wrap: break-word;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: radial-gradient(circle at 20% 0%, #172554 0%, var(--bg) 55%);
@@ -67,8 +68,9 @@ header.top-nav {
   padding: 22px;
   margin-bottom: 20px;
 }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
 label.fld { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
 input[type="number"], input[type="text"], select, textarea {
   width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -88,7 +90,7 @@ input[type="number"], input[type="text"], select, textarea {
 .stat-box {
   background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
 }
-.stat-val { font-size: 26px; font-weight: 800; color: #34d399; }
+.stat-val { font-size: 26px; font-weight: 800; color: #34d399; overflow-wrap: anywhere; }
 .stat-lbl { font-size: 12.5px; color: var(--muted); }
 .cta-banner {
   background: linear-gradient(135deg, rgba(16, 54, 92, 0.9), rgba(16, 185, 129, 0.18));
@@ -137,11 +139,11 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
     <div class="grid-2">
       <div class="panel">
         <h3 style="margin-top:0;">输入你的年包与税务身份</h3>
-        <label class="fld">年度税前总现金 + 当年归属 RSU 总额 Gross Annual Pay ($)</label>
+        <label for="t_gross" class="fld">年度税前总现金 + 当年归属 RSU 总额 Gross Annual Pay ($)</label>
         <input type="number" id="t_gross" value="150000" min="20000" step="5000" oninput="calcOfferTax()" />
-        <label class="fld">401(k) 年度税前抵扣额 Pre-Tax 401(k) Contribution ($，2026 上限参考 ~$23,500+)</label>
+        <label for="t_401k" class="fld">401(k) 年度税前抵扣额 Pre-Tax 401(k) Contribution ($，2026 上限参考 ~$23,500+)</label>
         <input type="number" id="t_401k" value="12000" min="0" max="30000" step="1000" oninput="calcOfferTax()" />
-        <label class="fld">报税身份与 FICA 豁免状态</label>
+        <label for="t_status" class="fld">报税身份与 FICA 豁免状态</label>
         <select id="t_status" onchange="calcOfferTax()">
           <option value="opt_nra">🎓 F-1 / OPT 留学生前 5 年 (Nonresident Alien — 免征 7.65% FICA 税！)</option>
           <option value="single_ra">💼 H-1B / 绿卡 / 公民 单身申报 (Single Resident — 正常缴纳 FICA)</option>
@@ -177,7 +179,23 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
         <li><strong>卖过公司 RSU 股票千万核对 1099-B Cost Basis！</strong> 归属（Vest）当天公司其实已经把股票市值计入你的 W-2 扣过一次所得税了，但券商发来的 1099-B 主表有时会把 Cost Basis 标成 <code>$0</code> —— 如果报税时不对照 Supplemental Info 手动修正成本价，同一笔 RSU 会被冤枉交两遍税！</li>
       </ul>
     </div>
-    {zh_paid_or_oss_cta(bundle_zh, slug_to_zh.get("us-first-year-tax-prep-chinese-organizer", ""))}
+    
+        <div class="cta-banner no-print">
+          <div>
+            <span class="pill pill-gold" style="margin-bottom:6px;">北美首年完整可打印双语典藏包</span>
+            <h3 style="margin:4px 0;">一次备齐《北美新移民与留学生首年生活通关 7 合 1 全景大礼包》（100 页高清 PDF）</h3>
+            <div style="color:#cbd5e1;font-size:14px;">涵盖华州驾照路考 36 口令卡、零信用养 750+、首年报税归档、看病防天价账单、租约 12 条款、买车全包砍价与黑五返利叠加。</div>
+          </div>
+          <div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+              
+              <a class="btn btn-gold" data-buy-event="cn-primary-bundle" href="https://ifdian.net/a/craftleaf?tab=shop" target="_blank" rel="noopener">🎁 一键获取 7 合 1 全景大礼包 →</a>
+            </div>
+            <div class="cn-buy-note" style="margin-top:8px;font-size:12.5px;color:#cbd5e1;text-align:right;">¥19.9 · 在爱发电电铺选购，登录后用微信 / 支付宝付款，付款后自动发送兑换码领取 PDF</div>
+            
+          </div>
+        </div>
+        
     <div class="disclaimer">重要合规声明：本计算器采用简化的联邦累进税率阶梯与华州（含 0.58% WA Cares 估算）、加州、纽约州市综合有效税率模型做数量级估算对比，<strong>不构成任何税务、会计或法律意见（Not Tax or Legal Advice）</strong>。F-1 非居民免征 FICA 需满足 IRC §3121(b)(19) 及实质居住豁免年条件，Nonresident Alien 通常不可使用联邦标准抵扣额（印美条约特例除外），实际应缴税额请以 IRS 最新税表及持牌 CPA 核算为准。</div>
     <script>
     function fedTaxApprox(taxable, isMFJ) {

@@ -27,6 +27,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  overflow-wrap: break-word;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: radial-gradient(circle at 20% 0%, #172554 0%, var(--bg) 55%);
@@ -67,8 +68,9 @@ header.top-nav {
   padding: 22px;
   margin-bottom: 20px;
 }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
 label.fld { display: block; font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
 input[type="number"], input[type="text"], select, textarea {
   width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -88,7 +90,7 @@ input[type="number"], input[type="text"], select, textarea {
 .stat-box {
   background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
 }
-.stat-val { font-size: 26px; font-weight: 800; color: #34d399; }
+.stat-val { font-size: 26px; font-weight: 800; color: #34d399; overflow-wrap: anywhere; }
 .stat-lbl { font-size: 12.5px; color: var(--muted); }
 .cta-banner {
   background: linear-gradient(135deg, rgba(16, 54, 92, 0.9), rgba(16, 185, 129, 0.18));
@@ -112,7 +114,7 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
 </style>
   <style>
 .tr-year { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 4px; }
-.tr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 10px; }
+.tr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 0 10px; }
 .tr-mini { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .print-only { display: none; }
 input[type="date"], textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #090f1d; color: #fff; font-size: 14px; margin-bottom: 12px; }
@@ -155,7 +157,7 @@ input[type="date"], textarea { width: 100%; padding: 10px 12px; border-radius: 1
     <div class="grid-2">
       <div class="panel no-print">
         <h3 style="margin-top:0;">① 填写在美情况</h3>
-        <label class="fld">报税年度 Tax Year</label>
+        <label for="tr_year" class="fld">报税年度 Tax Year</label>
         <select id="tr_year" onchange="trCalc()">
           <option value="2024">2024</option><option value="2025">2025</option>
           <option value="2026" selected>2026</option><option value="2027">2027</option>
@@ -163,7 +165,7 @@ input[type="date"], textarea { width: 100%; padding: 10px 12px; border-radius: 1
         <details style="margin-bottom:12px;">
           <summary style="cursor:pointer;font-weight:700;">用出入境日期自动数天数（可选，推荐导出 I-94 记录）</summary>
           <p class="tr-mini">每行一次在美停留：入境日 离境日，例如 <code>2026-01-05 2026-06-30</code>。只写入境日表示一直待到年底。入境、离境当天都算在美。</p>
-          <textarea id="tr_dates" rows="4" placeholder="2025-08-20 2025-12-18&#10;2026-01-06"></textarea>
+          <textarea id="tr_dates" aria-label="出入境日期：每行一次在美停留，入境日 离境日" rows="4" placeholder="2025-08-20 2025-12-18&#10;2026-01-06"></textarea>
           <button type="button" class="btn btn-secondary" onclick="trFill()">按日期填入天数</button>
           <div id="tr_fill_msg" class="tr-mini" style="margin-top:6px;"></div>
         </details>
@@ -171,44 +173,44 @@ input[type="date"], textarea { width: 100%; padding: 10px 12px; border-radius: 1
         <div class="tr-year">
           <label class="fld" id="tr_lbl_0">年</label>
           <div class="tr-cols">
-            <div><span class="tr-mini">在美天数</span><input type="number" id="tr_days_0" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
-            <div><span class="tr-mini">当时身份</span><select id="tr_status_0" onchange="trCalc()">
+            <div><span class="tr-mini" id="tr_days_lbl_0">在美天数</span><input type="number" id="tr_days_0" aria-labelledby="tr_lbl_0 tr_days_lbl_0" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
+            <div><span class="tr-mini" id="tr_status_lbl_0">当时身份</span><select id="tr_status_0" aria-labelledby="tr_lbl_0 tr_status_lbl_0" onchange="trCalc()">
               <option value="other">H-1B / L-1 / O-1 / B / TN 等（照算）</option>
               <option value="student">F / J / M / Q 学生</option>
               <option value="teacher">J / Q 非学生（访问学者、研究员、实习）</option>
             </select></div>
-            <div><span class="tr-mini">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_0" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
+            <div><span class="tr-mini" id="tr_ex_lbl_0">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_0" aria-labelledby="tr_lbl_0 tr_ex_lbl_0" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
           </div>
         </div>
         <div class="tr-year">
           <label class="fld" id="tr_lbl_1">年</label>
           <div class="tr-cols">
-            <div><span class="tr-mini">在美天数</span><input type="number" id="tr_days_1" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
-            <div><span class="tr-mini">当时身份</span><select id="tr_status_1" onchange="trCalc()">
+            <div><span class="tr-mini" id="tr_days_lbl_1">在美天数</span><input type="number" id="tr_days_1" aria-labelledby="tr_lbl_1 tr_days_lbl_1" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
+            <div><span class="tr-mini" id="tr_status_lbl_1">当时身份</span><select id="tr_status_1" aria-labelledby="tr_lbl_1 tr_status_lbl_1" onchange="trCalc()">
               <option value="other">H-1B / L-1 / O-1 / B / TN 等（照算）</option>
               <option value="student">F / J / M / Q 学生</option>
               <option value="teacher">J / Q 非学生（访问学者、研究员、实习）</option>
             </select></div>
-            <div><span class="tr-mini">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_1" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
+            <div><span class="tr-mini" id="tr_ex_lbl_1">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_1" aria-labelledby="tr_lbl_1 tr_ex_lbl_1" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
           </div>
         </div>
         <div class="tr-year">
           <label class="fld" id="tr_lbl_2">年</label>
           <div class="tr-cols">
-            <div><span class="tr-mini">在美天数</span><input type="number" id="tr_days_2" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
-            <div><span class="tr-mini">当时身份</span><select id="tr_status_2" onchange="trCalc()">
+            <div><span class="tr-mini" id="tr_days_lbl_2">在美天数</span><input type="number" id="tr_days_2" aria-labelledby="tr_lbl_2 tr_days_lbl_2" value="120" min="0" max="366" step="1" oninput="trCalc()" /></div>
+            <div><span class="tr-mini" id="tr_status_lbl_2">当时身份</span><select id="tr_status_2" aria-labelledby="tr_lbl_2 tr_status_lbl_2" onchange="trCalc()">
               <option value="other">H-1B / L-1 / O-1 / B / TN 等（照算）</option>
               <option value="student">F / J / M / Q 学生</option>
               <option value="teacher">J / Q 非学生（访问学者、研究员、实习）</option>
             </select></div>
-            <div><span class="tr-mini">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_2" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
+            <div><span class="tr-mini" id="tr_ex_lbl_2">其中豁免身份天数（年中换签证才填）</span><input type="number" id="tr_ex_2" aria-labelledby="tr_lbl_2 tr_ex_lbl_2" value="" min="0" max="366" step="1" placeholder="默认＝全部天数" oninput="trCalc()" /></div>
           </div>
         </div>
-        <label class="fld">在上面三年之前，以 F/J/M/Q 身份在美的日历年数（任何一天在美都算一年）</label>
+        <label for="tr_prior" class="fld">在上面三年之前，以 F/J/M/Q 身份在美的日历年数（任何一天在美都算一年）</label>
         <input type="number" id="tr_prior" value="0" min="0" max="30" step="1" oninput="trCalc()" />
-        <label class="fld">绿卡（LPR）生效日期（没有就留空）</label>
+        <label for="tr_gc" class="fld">绿卡（LPR）生效日期（没有就留空）</label>
         <input type="date" id="tr_gc" value="" oninput="trCalc()" />
-        <label class="fld">本税年第一天以非豁免身份在美的日期（可选，决定双重身份的起点）</label>
+        <label for="tr_first" class="fld">本税年第一天以非豁免身份在美的日期（可选，决定双重身份的起点）</label>
         <input type="date" id="tr_first" value="" oninput="trCalc()" />
         <label style="display:block;font-size:13.5px;color:#cbd5e1;margin-bottom:6px;"><input type="checkbox" id="tr_prev" onchange="trCalc()" /> <span id="tr_prev_lbl">去年</span> 年我已经是税务居民（报的是全年 1040）</label>
       </div>

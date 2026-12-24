@@ -3059,6 +3059,8 @@
       descInp.type = 'text';
       descInp.className = 'input';
       descInp.placeholder = state.lang === 'zh' ? '服务描述 / 项目明细' : 'Service or Deliverable Description';
+      var zh = state.lang === 'zh', n = idx + 1;
+      descInp.setAttribute('aria-label', zh ? '第 ' + n + ' 项：描述' : 'Item ' + n + ' description');
       descInp.value = it.desc;
       descInp.addEventListener('input', function (e) {
         state.doc.items[idx].desc = e.target.value;
@@ -3071,6 +3073,7 @@
       qtyInp.min = '0';
       qtyInp.className = 'input';
       qtyInp.title = 'Qty';
+      qtyInp.setAttribute('aria-label', zh ? '第 ' + n + ' 项：数量' : 'Item ' + n + ' quantity');
       qtyInp.value = it.qty;
       qtyInp.addEventListener('input', function (e) {
         state.doc.items[idx].qty = Number(e.target.value) || 0;
@@ -3084,6 +3087,7 @@
       rateInp.min = '0';
       rateInp.className = 'input';
       rateInp.title = 'Rate';
+      rateInp.setAttribute('aria-label', zh ? '第 ' + n + ' 项：单价' : 'Item ' + n + ' rate');
       rateInp.value = it.rate;
       rateInp.addEventListener('input', function (e) {
         state.doc.items[idx].rate = Number(e.target.value) || 0;
@@ -3100,6 +3104,7 @@
       delBtn.className = 'icon-del-btn';
       delBtn.textContent = '×';
       delBtn.title = 'Remove';
+      delBtn.setAttribute('aria-label', zh ? '删除第 ' + n + ' 项' : 'Remove item ' + n);
       delBtn.addEventListener('click', function () {
         if (state.doc.items.length <= 1) {
           state.doc.items[0] = { desc: '', qty: 1, rate: 0 };
