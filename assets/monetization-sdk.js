@@ -598,12 +598,17 @@
     } catch (_e) {}
   }
 
+  // One URL per page (#152): /x/index.html is counted as /x/, the URL the canonical tag and sitemap use.
+  function canonicalPath(path) {
+    return String(path || '/').replace(/\/index\.html$/, '/');
+  }
+
   function initOptionalAnalytics() {
     var endpoint = resolveGoatCounterEndpoint();
     if (!endpoint) return;
     try {
       // Zero PII: send pathname only — never send query strings, hashes, keys, emails, or photos (#42)
-      var q = '?p=' + encodeURIComponent(location.pathname || '/') +
+      var q = '?p=' + encodeURIComponent(canonicalPath(location.pathname)) +
         '&t=' + encodeURIComponent((typeof document !== 'undefined' && document.title) || '') +
         '&rnd=' + String(Date.now());
       var beacon = new Image(1, 1);
