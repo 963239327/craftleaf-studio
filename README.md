@@ -36,7 +36,7 @@ All image cropping, PDF rendering, invoice math, and duplex card alignment execu
 
 ## 🛡️ Developer & Browser Extensions (Zero Telemetry · Freemium)
 
-### 1. PasteShield — Reversible AI Prompt & Clipboard Secret Sanitizer (VS Code, Cursor & CLI)
+### 1. PasteShield — Redact API Keys & .env Secrets for AI (VS Code, Cursor, Browser & CLI)
 
 Stop leaking `.env` secrets, OpenAI/Anthropic keys, AWS/GitHub tokens, JWTs, database URIs, PEM private keys, and internal corporate IPs into ChatGPT, Claude, Cursor, or Copilot. PasteShield maps secrets in local RAM to deterministic semantic tokens (`<OPENAI_KEY_1>`, `<DB_URI_1>`) and **restores real values in 1 click** (`Cmd+Alt+C` → prompt LLM → `Cmd+Alt+R`).
 

@@ -64,7 +64,7 @@
       <pubDate>Thu, 17 Dec 2026 22:26:43 +0000</pubDate>
     </item>
     <item>
-      <title>PasteShield — Reversible AI Prompt &amp; Clipboard Secret Sanitizer for VS Code &amp; Cursor</title>
+      <title>PasteShield — Redact API Keys &amp; .env Secrets for AI in VS Code, Cursor &amp; Your Browser</title>
       <link>https://963239327.github.io/craftleaf-studio/extensions/pasteshield/</link>
       <guid isPermaLink="true">https://963239327.github.io/craftleaf-studio/extensions/pasteshield/</guid>
       <description>100% offline reversible secret sanitizer for VS Code &amp; Cursor. Redact API keys, JWTs, DB URIs, Azure/AWS credentials &amp; internal IPs into &lt;OPENAI_KEY_1&gt; placeholders before prompting ChatGPT or Claude, and restore AI code replies in 1 click.</description>
