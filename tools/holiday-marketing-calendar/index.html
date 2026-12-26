@@ -92,6 +92,10 @@
         </a>
         <a class="btn btn-sec" data-lang="zh" href="https://stardustdemo.gumroad.com/l/coffee" data-craftleaf-tip="1">☕ 觉得排期表省心实用？微信赞赏支持独立维护</a>
       </div>
+      <p id="sampleIcsNote" role="status" hidden style="margin:10px 0 0;color:#fcd34d;font-size:13px;">
+        <span data-lang="en">Heads-up: <b data-past-count></b> of the 4 Q1 PO cutoffs at this lead time are already past, so their reminders will not fire. Peak-day reminders still will.</span>
+        <span data-lang="zh">提示：按当前运输时效，Q1 的 4 个下单死线里有 <b data-past-count></b> 个已经过去，它们的提醒不会再弹出；大促正日的提醒照常。</span>
+      </p>
     </section>
 
     <section class="alert-grid">
@@ -289,6 +293,12 @@
         "PRODID:-//CraftLeaf Studio//2027 Q1 Sample FBA Calendar//EN",
         "CALSCALE:GREGORIAN"
       ];
+      var now = new Date();
+      var today = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+      var past = 0;
+      function alarm(trigger, text) {
+        lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + text, "TRIGGER:" + trigger, "END:VALARM");
+      }
       for (var i = 0; i < 4; i++) {
         var n = NODES[i];
         var po = shiftIso(n.date, lead + buf).replace(/-/g, "");
@@ -298,15 +308,22 @@
         lines.push("DTSTAMP:20261120T000000Z");
         lines.push("DTSTART;VALUE=DATE:" + po);
         lines.push("SUMMARY:[FBA PO Cutoff] " + n.name_en);
+        alarm("-P6DT15H", "[FBA PO Cutoff] " + n.name_en);
+        alarm("-PT15H", "[FBA PO Cutoff] " + n.name_en);
         lines.push("END:VEVENT");
+        if (po < today) past++;
         lines.push("BEGIN:VEVENT");
         lines.push("UID:craftleaf-q1-sample-peak-" + n.idx + "@craftleaf.studio");
         lines.push("DTSTAMP:20261120T000000Z");
         lines.push("DTSTART;VALUE=DATE:" + pk);
         lines.push("SUMMARY:[2027 US Peak] " + n.name_en);
+        alarm("-PT15H", "[2027 US Peak] " + n.name_en);
         lines.push("END:VEVENT");
       }
       lines.push("END:VCALENDAR");
+      var note = document.getElementById("sampleIcsNote");
+      note.querySelectorAll("[data-past-count]").forEach(function (b) { b.textContent = String(past); });
+      note.hidden = past === 0;
       var blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
