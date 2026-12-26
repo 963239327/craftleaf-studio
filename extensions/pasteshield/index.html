@@ -425,6 +425,25 @@
       border-radius: 12px;
       border: 1px solid var(--border);
     }
+    .pg-next {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    .pg-next.is-ready { border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25); }
+    .pg-next-text { margin: 0; color: var(--text); font-size: 14px; }
+    .pg-next-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pg-next .btn { white-space: normal; text-align: center; padding: 10px 16px; }
+    @media (max-width: 600px) {
+      .pg-next-links { flex-direction: column; align-items: stretch; width: 100%; }
+    }
     .browser-ext .cta-row {
       flex-direction: column;
       align-items: stretch;
@@ -814,6 +833,28 @@
               <span data-lang="zh">📋 复制还原后代码</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Where the demo ends, the stores (pasteshield-secret-sanitizer#152): static, so it also shows without JS. -->
+      <div class="pg-next" id="pgNext">
+        <p class="pg-next-text">
+          <span data-lang="en"><strong>Do this inside VS Code:</strong> select → <em>Sanitize</em>, paste the AI reply → <em>Restore</em>.</span>
+          <span data-lang="zh"><strong>在 VS Code 里这样用：</strong>选中代码 → <em>脱敏</em>，粘回 AI 回复 → <em>还原</em>。</span>
+        </p>
+        <div class="pg-next-links">
+          <a data-store-link class="btn btn-primary" href="https://marketplace.visualstudio.com/items?itemName=craftleaf-studio.pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
+            <span data-lang="en">🧩 Install on VS Code Marketplace →</span>
+            <span data-lang="zh">🧩 VS Code 官方市场一键安装 →</span>
+          </a>
+          <a data-store-link class="btn btn-secondary" href="https://open-vsx.org/extension/craftleaf-studio/pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
+            <span data-lang="en">⚡ Cursor / Open VSX</span>
+            <span data-lang="zh">⚡ Cursor / Open VSX</span>
+          </a>
+          <a hidden id="pgNextBrowser" data-store-link class="btn btn-secondary" href="https://chromewebstore.google.com/detail/ijnbemfmajeojenchanlfcjkgoaidnde" data-chrome="https://chromewebstore.google.com/detail/ijnbemfmajeojenchanlfcjkgoaidnde" data-edge="https://microsoftedge.microsoft.com/addons/detail/ffeejigoapcghpmgmenjmkgomhljignc" target="_blank" rel="noopener">
+            <span data-lang="en">🌐 Add to <span data-browser-name>Chrome</span> for AI chat pages</span>
+            <span data-lang="zh">🌐 添加到 <span data-browser-name>Chrome</span>，AI 网页也打码</span>
+          </a>
         </div>
       </div>
 
@@ -1388,8 +1429,14 @@
 
       document.getElementById('runRestoreBtn').addEventListener('click', function () {
         var area = document.getElementById('restoreTestArea');
-        var res = vault.restore(area.value);
+        var before = area.value;
+        var res = vault.restore(before);
         area.value = res.restoredText;
+        if (res.restoredText !== before) {
+          var next = document.getElementById('pgNext');
+          next.classList.add('is-ready');
+          next.scrollIntoView({ block: 'nearest' });
+        }
       });
 
       function copyWithFeedback(btn, text) {
@@ -1589,10 +1636,11 @@
       var ua = navigator.userAgent;
       var browser = /\bEdg(e|A|iOS)?\//.test(ua) ? 'edge' : /\b(Firefox|FxiOS)\//.test(ua) ? 'firefox' : 'chrome';
       // Hero (pasteshield-secret-sanitizer#116): desktop Chrome/Brave and Edge get an add-to-browser button first; Firefox, Safari and phones keep VS Code first.
-      var hero = document.getElementById('heroBrowserCta');
-      if (hero) {
-        var desktop = !/Mobi|Android|iPhone|iPad|iPod|CriOS|EdgA|EdgiOS/.test(ua);
-        var chromium = /\bChrome\//.test(ua) && !/\bOPR\//.test(ua);
+      // The same add-to-browser button closes the playground (pasteshield-secret-sanitizer#152).
+      var desktop = !/Mobi|Android|iPhone|iPad|iPod|CriOS|EdgA|EdgiOS/.test(ua);
+      var chromium = /\bChrome\//.test(ua) && !/\bOPR\//.test(ua);
+      [document.getElementById('heroBrowserCta'), document.getElementById('pgNextBrowser')].forEach(function (hero) {
+        if (!hero) return;
         if (desktop && chromium) {
           if (browser === 'edge') {
             hero.href = hero.getAttribute('data-edge');
@@ -1603,7 +1651,7 @@
         } else {
           hero.parentNode.removeChild(hero);
         }
-      }
+      });
       var buttons = cta.querySelectorAll('a[data-browser]');
       for (var i = 0; i < buttons.length; i++) {
         var mine = buttons[i].getAttribute('data-browser') === browser;
