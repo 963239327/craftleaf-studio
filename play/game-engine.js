@@ -51,8 +51,7 @@
         singlePriceUsd: '$2.99',
         priceCny: '¥6.9',
         itchUrl: 'https://itch.io/',
-        gumroadUrl: 'https://963239327.github.io/craftleaf-studio/#games',
-        mianbaoduoUrl: 'https://mbd.pub/'
+        gumroadUrl: 'https://963239327.github.io/craftleaf-studio/#games'
       }
     },
     affiliates: {
@@ -79,10 +78,10 @@
   function resolveBundleCheckoutUrl(mon, lang) {
     var prod = (mon && mon.products && mon.products.pnpTrilogyBundle) || DEFAULT_MONETIZATION.products.pnpTrilogyBundle;
     if (lang === 'zh') {
+      // Signed-out Afdian item pages redirect to /login: open the public shop instead (Afdian playbook, BoardGames#156).
       var zh = String(prod.checkoutUrlZh || '').trim();
-      if (zh) return zh;
-      var mbd = String(prod.mianbaoduoUrl || '').trim();
-      return (mbd && mbd !== 'https://mbd.pub/') ? mbd : '';
+      var shop = String(((mon && mon.tips) || {}).afdianUrl || '').trim().replace(/\/+$/, '');
+      return (zh && shop && /^https:\/\/(?:ifdian\.net|afdian\.com)\/item\//.test(zh)) ? shop + '?tab=shop' : zh;
     }
     return String(prod.gumroadUrl || '').trim() || 'https://963239327.github.io/craftleaf-studio/#games';
   }

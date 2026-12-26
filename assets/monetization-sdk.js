@@ -648,6 +648,15 @@
     });
   }
 
+  // Signed-out Afdian item pages redirect to /login, so Chinese buy buttons open the public shop, which lists
+  // every item with its price (Afdian playbook, PIS#155, BoardGames#156). '' when the product has no CNY rail.
+  function zhBuyUrl(product) {
+    var url = String((product && product.checkoutUrlZh) || '').trim();
+    if (!url || /gumroad\.com/i.test(url)) return '';
+    var shop = String((getConfig().tips || {}).afdianUrl || '').trim().replace(/\/+$/, '');
+    return (shop && /^https:\/\/(?:ifdian\.net|afdian\.com)\/item\/[A-Za-z0-9]+\/?$/.test(url)) ? shop + '?tab=shop' : url;
+  }
+
   // Note: legacy offline key helpers, sha256Hex, and saveUnlocked are intentionally NOT exported (#4, #22).
   root.CraftLeafSDK = {
     verifyLicense: verifyLicense,
@@ -659,6 +668,7 @@
     openTipModal: openTipModal,
     showValueMomentPrompt: showValueMomentPrompt,
     decorateGumroadUrl: decorateGumroadUrl,
+    zhBuyUrl: zhBuyUrl,
     trackEvent: trackEvent
   };
 

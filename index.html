@@ -667,8 +667,13 @@
           a.href = prods.pnpTrilogyBundle.gumroadUrl || prods.pnpTrilogyBundle.itchUrl || '#games';
         });
         Array.prototype.forEach.call(document.querySelectorAll('.pnp-bundle-link-zh'), function (a) {
-          if (prods.pnpTrilogyBundle.mianbaoduoUrl) a.href = prods.pnpTrilogyBundle.mianbaoduoUrl;
-          else a.style.display = 'none';
+          var zhUrl = window.CraftLeafSDK ? window.CraftLeafSDK.zhBuyUrl(prods.pnpTrilogyBundle) : '';
+          if (zhUrl) {
+            a.href = zhUrl;
+            a.textContent = '爱发电获取（' + (prods.pnpTrilogyBundle.priceCny || '¥6.9') + ' 起）';
+          } else {
+            a.style.display = 'none';
+          }
         });
       }
       if (tips.kofiUrl) {

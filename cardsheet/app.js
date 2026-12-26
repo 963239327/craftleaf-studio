@@ -862,12 +862,15 @@
     }
 
     if ($('pnpBundleLink')) {
+      var pnpZhUrl = window.CraftLeafSDK ? CraftLeafSDK.zhBuyUrl(pnp) : '';
       var pnpHref = state.lang === 'zh'
-        ? (pnp.mianbaoduoUrl || '../play/index.html')
+        ? (pnpZhUrl || '../play/index.html')
         : (pnp.gumroadUrl || pnp.itchUrl || '../play/index.html');
       $('pnpBundleLink').href = pnpHref;
-      if (state.lang === 'zh' && !pnp.mianbaoduoUrl) {
+      if (state.lang === 'zh' && !pnpZhUrl) {
         $('pnpBundleLink').textContent = '▶ 在线试玩《星厨对决》';
+      } else if (state.lang === 'zh') {
+        $('pnpBundleLink').textContent = '📦 爱发电获取（' + (pnp.priceCny || '¥6.9') + ' 起）';
       } else {
         var pnpPrice = state.lang === 'zh' ? (pnp.priceCny || '¥6.9') : (pnp.priceUsd || '$4.99');
         $('pnpBundleLink').textContent = t('pnpBuyBtn') + ' (' + pnpPrice + ')';
