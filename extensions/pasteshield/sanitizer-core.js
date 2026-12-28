@@ -261,7 +261,7 @@
     while (unclosed > 0 && val.charAt(end - 1) === ')') { end--; unclosed--; }
     val = val.slice(0, end);
     if (CODE_CALL_RE.test(val) || CODE_MEMBER_RE.test(val)) return true;
-    var key = assignmentPrefix.replace(/[ \t]*[=:][ \t]*$/, '').split(/[.:>-]/).pop();
+    var key = assignmentPrefix.replace(/[ \t]*(?:\?\?|\|\||[?:+])?[=:][ \t]*$/, '').split(/[.:>-]/).pop();
     // a CLI subcommand such as `eas secret:create` (#53)
     if (/^secrets?:$/.test(assignmentPrefix) && /^[a-z]+$/.test(val)) return true;
     return key.toLowerCase() === val.toLowerCase();
@@ -338,6 +338,14 @@
     // positional word followed only by /options (#56)
     /(\bnet[ \t]+use(?:[ \t]+(?:[A-Za-z]:|\*))?[ \t]+(?:"\\\\[^"\r\n]+"|\\\\[^\s"]+)(?:[ \t]+\/[^\s"]+)*[ \t]+['"]?)([^\s'"\/*][^\s'"]*)(?=['"]?(?:[ \t]+\/[^\s"]+)*[ \t]*(?:[\r\n|;&]|$))/gi,
     /(\bnet[ \t]+user[ \t]+(?:"[^"\r\n]+"|[^\s"\/]+)[ \t]+['"]?)([^\s'"\/*][^\s'"]*)(?=['"]?(?:[ \t]+\/[^\s"]+)*[ \t]*(?:[\r\n|;&]|$))/gi,
+    // PowerShell and Windows admin tools (#159): the string given to `ConvertTo-SecureString … -AsPlainText` (the switch
+    // before or after it), a parameter named for a secret (`-Password "…"`, `-ApiKey:…`; an unquoted lower-case word is
+    // prose), `cmdkey /pass:`, `psexec|paexec -p` and `rabbitmqctl add_user|change_password <user> <password>`
+    /(\bConvertTo-SecureString\b(?=(?:(?!\bConvertTo-SecureString\b)[^\r\n|;)])*?[ \t]-AsPlainText\b)(?:[ \t]+-(?:AsPlainText|Force)\b)*[ \t]+(?:-String[ \t]+)?['"]?)([^\s'"$(][^\s'"]*)/gi,
+    /((?:^|[ \t])-[A-Za-z]*(?:[Pp]assword|[Ss]ecret|[Tt]oken|[Aa]pi[Kk]ey)(?::|[ \t]+)(?:['"]|(?![a-z]+(?![^\s'"]))))([^\s'"$(][^\s'"]*)/gm,
+    /(\bcmdkey\b(?:(?!\bcmdkey\b)[^\r\n|;&])*?[ \t]\/pass:['"]?)([^\s'"]+)/gi,
+    /(\b(?:psexec(?:64)?|paexec)(?:\.exe)?[ \t](?:(?:(?!\b(?:psexec|paexec))[^\r\n|;&])*?[ \t])?-p[ \t]+['"]?)([^\s'"]+)/gi,
+    /(\brabbitmqctl\b(?:(?!\brabbitmqctl\b)[^\r\n|;&])*?[ \t](?:add_user|change_password)[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s'"]+)[ \t]+['"]?)([^\s'"]+)/g,
     // expect/Tcl: `send [--] "value"` answering a prompt that asks for a password or passphrase, after `;`, `{` or a
     // newline; the value stops before an escaped \r or \n (#57)
     whenPresent('send', /((?:"[^"\r\n]*?(?:ass(?:word|wd|phrase)|ASS(?:WORD|WD|PHRASE))[^"\r\n]*"|\{[^{}\r\n]*?(?:ass(?:word|wd|phrase)|ASS(?:WORD|WD|PHRASE))[^{}\r\n]*\})[ \t]*(?:[;{][ \t]*|\r?\n[ \t]*)+(?:exp_)?send(?:[ \t]+--)?[ \t]+["{])((?:[^"{}\\\s]|\\(?![rn]).)(?:[^"{}\\\r\n]|\\(?![rn]).)*)/g),
@@ -349,6 +357,12 @@
     // any other command's long flag named only for a secret, value after a space (#48),
     // not a doc placeholder (<your-key>, {{ … }}); `--name=value` is rule 11b
     /((?:^|[ \t])--(?:password|passwd|passphrase|client-secret|api-key|apikey|token|auth-token|access-key|secret-key)[ \t]+['"]?)([^\s'"<{][^\s'"]*)/gm,
+    // the same flags as one item of a JSON / YAML exec array: ["redis-server", "--requirepass", "value"] (#153)
+    /(["']--(?:password|passwd|passphrase|client-secret|api-key|apikey|token|auth-token|access-key|secret-key|requirepass|masterauth)["'][ \t]*,[ \t]*["'])([^"'\r\n<{][^"'\r\n]*)(?=["'])/g,
+    // Redis / Valkey / KeyDB server passwords (#153): `redis-server --requirepass X`, `--masterauth=X`, redis.conf
+    // `requirepass X` / `masterauth X` and sentinel.conf `sentinel auth-pass <master> X` alone on their line
+    /((?:^|[ \t])--(?:requirepass|masterauth)(?:[ \t]+|=)['"]?)([^\s'"<{][^\s'"]*)/gm,
+    /^([ \t]*(?:requirepass|masterauth|sentinel[ \t]+auth-pass[ \t]+[^\s'"]+|sentinel[ \t]+sentinel-pass)[ \t]+['"]?)([^\s'"]+)(?=['"]?[ \t]*(?:#[^\r\n]*)?$)/gm,
     // secret stores whose value flag is secret only there (#51)
     /(\bgh[ \t]+secret[ \t]+set\b(?:(?!\bgh[ \t]+secret[ \t]+set\b)[^\r\n|;&]|\\\r?\n)*?[ \t](?:--body|-b)(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
     /(\baz[ \t]+keyvault[ \t]+secret[ \t]+set\b(?:(?!\baz[ \t]+keyvault[ \t]+secret[ \t]+set\b)[^\r\n|;&]|\\\r?\n)*?[ \t]--value(?:[ \t]+|=)['"]?)([^\s'"]+)/g,
@@ -365,12 +379,41 @@
       '(?=[\'"]?[ \\t]*\\|[ \\t]*(?:(?:(?:npx|bunx|pnpm[ \\t]+dlx)[ \\t]+)?' + SECRET_STDIN_STORE + '\\b|' + STDIN_PASSWORD_READER + '))', 'g')
   ];
 
+  // SQL statements that set a password (#155): MySQL/MariaDB/Oracle `IDENTIFIED [WITH plugin] BY 'pw'` (Oracle also
+  // unquoted, then only at the statement's end or before its next clause), `SET PASSWORD [FOR u] = 'pw'`,
+  // `= PASSWORD('pw')` and PostgreSQL `CREATE|ALTER USER|ROLE … [ENCRYPTED] PASSWORD 'pw'` (a stored md5/SCRAM hash
+  // is masked on purpose). Each rule captures the text before the value, the quote (or nothing) and the value.
+  var SQL_PASSWORD_RES = [
+    /(\bIDENTIFIED(?:[ \t]+WITH[ \t]+\w+)?[ \t]+BY[ \t]+(['"]))([^'"\r\n]+)(?=\2)/gi,
+    /(\bIDENTIFIED(?:[ \t]+WITH[ \t]+\w+)?[ \t]+BY[ \t]+)()(?!(?:PASSWORD|VALUES)\b)([^\s'";,()]+)(?=[ \t]*(?:;|$)|[ \t]+(?:DEFAULT|ACCOUNT|PASSWORD|QUOTA|PROFILE|REQUIRE|CONTAINER|REPLACE|RETAIN|WITH)\b)/gim,
+    /(\bSET[ \t]+PASSWORD(?:[ \t]+FOR[ \t]+[^=;\r\n]{1,200}?)?[ \t]*=[ \t]*(['"]))([^'"\r\n]+)(?=\2)/gi,
+    /(=[ \t]*(?:OLD_)?PASSWORD[ \t]*\([ \t]*(['"]))([^'"\r\n]+)(?=\2)/gi,
+    /(\b(?:CREATE|ALTER)[ \t]+(?:USER|ROLE)[ \t](?:(?!\b(?:CREATE|ALTER)[ \t])[^;\r\n])*?(?<!\bBY)[ \t](?:ENCRYPTED[ \t]+)?PASSWORD[ \t]+(['"]))([^'"\r\n]+)(?=\2)/gi
+  ];
+
   // A secret-named variable set with its value as a separate argument (#51): fish `set -gx`, csh `setenv`, `setx`,
   // `aws configure set`, and setProperty / Setenv / putenv("name", "value") calls. The name is checked in the callback.
   var SECRET_ARGUMENT_RES = [
     /((?:^|[\s;&|(])(?:set(?:[ \t]+--?[A-Za-z]+)*|setenv|setx|aws[ \t]+configure[ \t]+set)[ \t]+([A-Za-z_][\w.-]*)[ \t]+['"]?)([^\s'"]+)/gm,
-    /(\b(?:setProperty|[Ss]etenv|putenv|SetEnvironmentVariable)\([ \t]*["']([\w.-]+)["'][ \t]*,[ \t]*["'])([^"'\r\n]+)(?=["'])/g
+    // any call whose first argument is a quoted secret name and whose next one is a quoted value (#154): PHP
+    // define('DB_PASSWORD', '…'), setdefault, config.set, ENV.fetch, setProperty, Setenv, putenv
+    /(\b[A-Za-z_$][\w$]*\([ \t]*["']([\w.-]+)["'][ \t]*,[ \t]*["'])([^"'\r\n]+)(?=["'])/g,
+    // Dockerfile's legacy `ENV NAME value` (#154) and Apache `SetEnv NAME value` (#158)
+    /^([ \t]*(?:ENV|SetEnv)[ \t]+([A-Za-z_][\w.-]*)[ \t]+['"]?)([^\s'"]+)/gm
   ];
+  // A secret-named key, then whitespace, '(' or (after a Ruby symbol) ',' and a quoted value (#158). The key run
+  // starts after a non-key character (not a $VAR) and must reach a quote first, so a long run is scanned once; a
+  // getter's argument names a secret.
+  var SPACED_SECRET_RE = new RegExp('(?<![A-Za-z0-9_.:$@%{-])(?=:?[A-Za-z0-9_.-]*(?:[ \\t]*[(,][ \\t]*|[ \\t]+)["\'])((:?[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|' +
+    'PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|SIGNING[_-]?KEY|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|TOKEN|(?<![A-Za-z])PASS))' +
+    '([ \\t]*\\([ \\t]*|[ \\t]*,[ \\t]*|[ \\t]+))(["\'])([^"\'\\r\\n]{6,})\\4', 'gi');
+  var SECRET_GETTER_RE = /^(?:get|read|load|fetch|find|has|is|check|validate|verify|lookup|require|resolve|delete|remove|show|print|log)(?:[-_A-Z0-9]|$)/;
+  // YAML (#156): a key whose value is a block scalar, and tags whose value names a secret stored elsewhere
+  // (Home Assistant !secret, CloudFormation !Ref)
+  var YAML_BLOCK_KEY_RE = /^([ \t]*(?:-[ \t]+)?)(["']?)([A-Za-z0-9_.-]+)\2[ \t]*:[ \t]*(?:(?:&[^\s"']+|!!?[\w!]*)[ \t]+)*[|>][-+0-9]{0,2}[ \t]*(?:#.*)?\r?$/;
+  var YAML_REFERENCE_TAG_RE = /:[ \t]*!(?:secret|env_var|include|Ref|GetAtt|ImportValue)[ \t]+[^\s]+$/;
+  // WordPress keys and salts in wp-config.php (#154)
+  var WP_SALT_NAME_RE = /^(?:SECURE_AUTH|AUTH|LOGGED_IN|NONCE)_(?:KEY|SALT)$/;
   // Secret stores that take NAME=VALUE pairs (#53): every value is a secret, whatever its name; `vault kv put k=@file`
   // reads a file.
   var SECRET_STORE_SET_RE = /(\b(?:(?:fly|flyctl|doppler|supabase)[ \t]+secrets[ \t]+set|vault[ \t]+kv[ \t]+(?:put|patch))\b)((?:[^\r\n|;&]|\\\r?\n)*)/g;
@@ -382,7 +425,11 @@
     [/(\bopenssl[ \t])((?:[^\r\n|;&]|\\\r?\n)*)/g, /((?:^|[ \t])-[kK][ \t]+['"]?)([^\s'"<{,][^\s'"]*)/g],
     [/(\bssh-keygen[ \t])((?:[^\r\n|;&]|\\\r?\n)*)/g, /((?:^|[ \t])-[NP][ \t]+['"]?)([^\s'"<{,][^\s'"]*)/g],
     [/(\brclone[ \t]+config[ \t]+(?:create|update|password)[ \t]+[^\s|;&]+)((?:[^\r\n|;&]|\\\r?\n)*)/g,
-      /((?:^|[ \t])(?:pass|password2?|passphrase|secret|secret_access_key|session_token|client_secret|token|bearer_token|access_token|key|account_key|app_key|api_key|sas_url)(?:[ \t]+|=)['"]?)([^\s'"{][^\s'"]*)/g]
+      /((?:^|[ \t])(?:pass|password2?|passphrase|secret|secret_access_key|session_token|client_secret|token|bearer_token|access_token|key|account_key|app_key|api_key|sas_url)(?:[ \t]+|=)['"]?)([^\s'"{][^\s'"]*)/g],
+    // Redis ACL users (#153): `user <name> on >password` in redis.conf / users.acl and `ACL SETUSER <name> … >password`;
+    // '<password' removes one, which still names it
+    [/(^[ \t]*user[ \t]+[^\s]+)([^\r\n]*)/gm, /((?:^|[ \t])[<>])([^\s'"<>]+)/g],
+    [/(\bACL[ \t]+SETUSER[ \t]+[^\s]+)((?:[^\r\n|;&]|\\\r?\n)*)/gi, /((?:^|[ \t])[<>])([^\s'"<>]+)/g]
   ];
   var SECRET_NAME_RE = /SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|SIGNING[_-]?KEY|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|(?:TOKEN|(?<![A-Z])PASS)$/i;
 
@@ -776,11 +823,19 @@
       });
     }
 
-    // 1. Multi-line PEM / OpenSSH / PGP Private Key Blocks
+    // 1. Multi-line PEM / OpenSSH / PGP Private Key Blocks (PGP armor ends in `PRIVATE KEY BLOCK-----`, #157)
     applyWholeMatch(
       'PRIVATE_KEY_BLOCK',
-      /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/g
+      /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-----[\s\S]*?-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-----/g
     );
+    // 1'. PuTTY .ppk keys (#157): from `Private-Lines: N` through the base64 body and its Private-MAC, so the public
+    // half stays readable and a preview shows only the `Private-Lines` label
+    if (text.indexOf('PuTTY-User-Key-File-') !== -1) {
+      applyWholeMatch(
+        'PRIVATE_KEY_BLOCK',
+        /Private-Lines:[ \t]*\d+(?:\r?\n[A-Za-z0-9+\/=]+(?![^\r\n]))+(?:\r?\nPrivate-(?:MAC|Hash):[ \t]*[0-9A-Fa-f]+)?/g
+      );
+    }
 
     // 2. Azure Storage / ServiceBus / Cosmos / IoT / SQL Connection Strings
     applyWholeMatch(
@@ -861,9 +916,20 @@
         return prefix + recordMatch('CLI_PASSWORD', password);
       });
     });
+    SQL_PASSWORD_RES.forEach(function (re) {
+      text = text.replace(re, function (full, prefix, quote, password) {
+        // driver parameters (%s, ?, :pw, $1) and a MySQL hash are not passwords
+        if (!isCliPassword(password) || /^(?:%s|\?|:\w+)$/.test(password) || /^\*[0-9A-F]{40}$/i.test(password)) return full;
+        return prefix + recordMatch('CLI_PASSWORD', password);
+      });
+    });
     SECRET_ARGUMENT_RES.forEach(function (re) {
       text = text.replace(re, function (full, prefix, name, value) {
-        if (!SECRET_NAME_RE.test(name) || !isCliPassword(value) || isSkippableEnvValue(value)) return full;
+        if (!(SECRET_NAME_RE.test(name) || WP_SALT_NAME_RE.test(name)) || !isCliPassword(value) || isSkippableEnvValue(value)) return full;
+        // a call's label or sample text: t('password', 'Enter your password'), 'put your unique phrase here'
+        if (name.toLowerCase() === value.toLowerCase() || (/^[A-Za-z][a-z]*(?: [a-z]+)+$/.test(value) && /\b(?:your|here|password)\b/.test(value))) {
+          return full;
+        }
         // An unquoted lower-case word is prose ("set API_KEY before running"), not a secret
         if (/^[a-z]+$/.test(value) && !/["']$/.test(prefix)) return full;
         return prefix + recordMatch('ENV_SECRET', value);
@@ -981,10 +1047,10 @@
 
     // Any key ending in TOKEN (DISCORD_TOKEN, token:) or the word PASS (DB_PASS) counts too, but only as the
     // last part of the key, so max_tokens, tokenizer, TOKEN_TYPE, BYPASS_MODE and PASSPORT stay untouched.
-    // 11a. Quoted secret assignments
+    // 11a. Quoted secret assignments, also the compound `??=` / `||=` (#154) and Make / Go `?=` / `:=` (#158)
     // In 11a and 11b a lookahead first checks that the key run reaches '=' or ':', so a long run that never does
     // fails once instead of retrying every secret word inside it (#52).
-    var quotedEnvRe = /(?<![A-Za-z0-9_.-])(["']?(?=[A-Za-z0-9_.-]*["']?[ \t]*[=:])[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*["']?[ \t]*(?:=|:)[ \t]*)(["'])([^"'\r\n]{6,})\2/gi;
+    var quotedEnvRe = /(?<![A-Za-z0-9_.-])(["']?(?=[A-Za-z0-9_.-]*["']?[ \t]*(?:\?\?|\|\||\?)?[=:])[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*(?:\?\?|\|\||\?)?[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*(?:\?\?|\|\||\?)?[=:]))[A-Za-z0-9_.-]*["']?[ \t]*(?:\?\?=|\|\|=|[?:]?=|:)[ \t]*(?:(?:&[^\s"']+|!!?[\w!]*)[ \t]+)*)(["'])([^"'\r\n]{6,})\2/gi;
     text = text.replace(quotedEnvRe, function (full, assignmentPrefix, quoteChar, secretVal) {
       if (isSkippableEnvValue(secretVal)) return full;
       // `"password:"; send "…"`: the quote after the colon closes the string the key opened in, so no value follows (#57)
@@ -992,14 +1058,53 @@
       return assignmentPrefix + quoteChar + recordMatch('ENV_SECRET', secretVal) + quoteChar;
     });
 
-    // 11b. Unquoted .env / YAML / INI secret assignments
+    // 11b. Unquoted .env / YAML / INI secret assignments, also Make's `?=`, `:=` and `+=` (#158)
     // The key may also follow ';' (Server=db;Password=...), ',' (mount -o user=a,password=..., #59) or a quote
     // ("X-API-Key: ..."), not just a line start or a space.
-    var unquotedEnvRe = /(^|[ \t;,"']|--from-literal=)((?=[A-Za-z0-9_.-]*[ \t]*[=:])[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*[=:]))[A-Za-z0-9_.-]*[ \t]*(?:=|:)[ \t]*)([^\s"'#;,\r\n}{[\]]{6,})/gim;
+    var unquotedEnvRe = /(^|[ \t;,"']|--from-literal=)((?=[A-Za-z0-9_.-]*[ \t]*(?:\?\?|\|\||[?+])?[=:])[A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|CLIENT[_-]?SECRET|SIGNING[_-]?KEY|WEBHOOK[_-]?SECRET|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|BOT[_-]?TOKEN|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|BEARER[_-]?TOKEN|TOKEN(?=["']?[ \t]*(?:\?\?|\|\||[?+])?[=:])|(?<![A-Za-z])PASS(?=["']?[ \t]*(?:\?\?|\|\||[?+])?[=:]))[A-Za-z0-9_.-]*[ \t]*(?:\?\?=|\|\|=|[?:+]?=|:)[ \t]*(?:(?:&[^\s"']+|!!?[\w!]*)[ \t]+)*)([^\s"'#;,\r\n}{[\]]{6,})/gim;
     text = text.replace(unquotedEnvRe, function (full, lead, assignmentPrefix, secretVal) {
       if (isSkippableEnvValue(secretVal) || isUnquotedCodeValue(assignmentPrefix, secretVal)) return full;
+      // YAML: an anchor or alias alone is not the value, and a reference tag names a secret kept elsewhere (#156)
+      if (/:[ \t]*$/.test(assignmentPrefix) && /^[&*]/.test(secretVal)) return full;
+      if (YAML_REFERENCE_TAG_RE.test(assignmentPrefix + secretVal)) return full;
+      // Go: `token := &cfg` / `*flagToken` take an address or dereference a pointer (#158)
+      if (/:=[ \t]*$/.test(assignmentPrefix) && /^[&*]/.test(secretVal)) return full;
       return lead + assignmentPrefix + recordMatch('ENV_SECRET', secretVal);
     });
+
+    // 11a'. A quoted value given to a secret-named key with no '=' or ':' (#158): Groovy/Gradle
+    // `storePassword "…"` and `storePassword("…")`, nginx `proxy_set_header X-Api-Key "…";`, Capistrano
+    // `set :password, "…"`. Only a quoted value on the same line counts.
+    text = text.replace(SPACED_SECRET_RE, function (full, prefix, key, separator, quoteChar, secretVal) {
+      // letters and spaces only is a label or prose (`f.label :password, "Password"`, `password "is required"`)
+      // and SQL `IDENTIFIED BY PASSWORD '*<hash>'` names a stored MySQL hash (#155)
+      if (isSkippableEnvValue(secretVal) || /^[A-Za-z][A-Za-z' ]*[.!?:]?$/.test(secretVal) || /^\*[0-9A-F]{40}$/i.test(secretVal)) return full;
+      if (separator.indexOf(',') >= 0 && key.charAt(0) !== ':') return full;
+      var name = key.split('.').pop();
+      if (/^[A-Z0-9_-]+$/.test(name)) name = name.toLowerCase();
+      if (SECRET_GETTER_RE.test(name.charAt(0).toLowerCase() + name.slice(1))) return full;
+      return prefix + quoteChar + recordMatch('ENV_SECRET', secretVal) + quoteChar;
+    });
+
+    // 11b'. A YAML secret written as a block scalar (`password: |`, `api_token: >-`, #156): every following line
+    // indented deeper than the key is part of the value and is masked on its own, so the layout stays.
+    if (/:[ \t]*(?:[&!][^\s]*[ \t]+)*[|>]/.test(text)) {
+      var yamlLines = text.split('\n');
+      for (var li = 0; li < yamlLines.length; li++) {
+        var keyLine = YAML_BLOCK_KEY_RE.exec(yamlLines[li]);
+        if (!keyLine || !SECRET_NAME_RE.test(keyLine[3])) continue;
+        while (li + 1 < yamlLines.length) {
+          var blockLine = yamlLines[li + 1];
+          var indent = /^[ \t]*/.exec(blockLine)[0].length;
+          var content = blockLine.slice(indent).replace(/\r$/, '');
+          if (content && indent <= keyLine[1].length) break;
+          li++;
+          if (!content || isSkippableEnvValue(content)) continue;
+          yamlLines[li] = blockLine.slice(0, indent) + recordMatch('ENV_SECRET', content) + blockLine.slice(indent + content.length);
+        }
+      }
+      text = yamlLines.join('\n');
+    }
 
     // 11c. URL query parameters (?api_key=...&q=1): the value stops at '&', so the rest of the query is kept.
     var queryParamRe = /([?&][A-Za-z0-9_.-]*(?:SECRET|PASSWORD|PASSPHRASE|PASSWD|PWD|API[_-]?KEY|PRIVATE[_-]?KEY|ACCESS[_-]?KEY|AUTH[_-]?TOKEN|SIGNING[_-]?KEY|SESSION[_-]?SECRET|ENCRYPTION[_-]?KEY|MASTER[_-]?KEY|REFRESH[_-]?TOKEN|ACCESS[_-]?TOKEN|API[_-]?TOKEN|TOKEN|SIG|SIGNATURE)=)([^&#\s"'<>]{6,})/gi;
@@ -1221,6 +1326,30 @@
    * [Pro Feature] Scans workspace files or git diff chunks for potential secret leaks
    * and outputs a masked Markdown security audit report (never exposing full raw secrets).
    */
+  /**
+   * Line scanners never see a multi-line private key whole (#157): find key blocks in the joined lines first, so a
+   * scanner reports each block once on its first line and skips the lines it spans.
+   */
+  SessionVault.prototype.findKeyBlocks = function (lines) {
+    var blocks = { starts: {}, covered: {} };
+    var text = lines.join('\n');
+    if (!/PRIVATE KEY|PuTTY-User-Key-File-/.test(text)) return blocks;
+    var probe = new SessionVault();
+    var placeholders = probe.sanitize(text).placeholdersUsed;
+    for (var i = 0; i < placeholders.length; i++) {
+      if (probe.tokenMeta[placeholders[i]].category !== 'PRIVATE_KEY_BLOCK') continue;
+      var value = probe.tokenToSecret[placeholders[i]];
+      var token = this.intern('PRIVATE_KEY_BLOCK', value);
+      for (var at = text.indexOf(value); at !== -1; at = text.indexOf(value, at + value.length)) {
+        var first = text.slice(0, at).split('\n').length - 1;
+        var last = first + value.split('\n').length - 1;
+        (blocks.starts[first] = blocks.starts[first] || []).push(token);
+        for (var line = first; line <= last; line++) blocks.covered[line] = true;
+      }
+    }
+    return blocks;
+  };
+
   SessionVault.prototype.buildSecretAuditReport = function (targets, options) {
     options = options || {};
     if (!this.isPro(options.licenseKey)) {
@@ -1246,19 +1375,21 @@
     for (var i = 0; i < items.length; i++) {
       var item = items[i] || {};
       var filePath = String(item.path || 'unknown');
-      var lines = String(item.content || '').split(/\r?\n/);
       var lineNumbers = Array.isArray(item.lineNumbers) ? item.lineNumbers : null;
-
-      for (var lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-        var rawLine = lines[lineIdx];
-        if (!rawLine || rawLine.length > 4000) continue;
+      var scanLines = String(item.content || '').split(/\r?\n/).map(function (rawLine) {
         // For git diff input, skip removed lines starting with '-' (but not '---') if diffMode === 'addedOnly'
-        if (options.diffAddedOnly && rawLine.charAt(0) === '-' && rawLine.slice(0, 3) !== '---') {
-          continue;
-        }
+        if (options.diffAddedOnly && rawLine.charAt(0) === '-' && rawLine.slice(0, 3) !== '---') return '';
         // ...and read added lines without their '+' marker (but keep '+++' file headers as they are)
-        var scanLine = options.diffAddedOnly && rawLine.charAt(0) === '+' && rawLine.slice(0, 3) !== '+++' ? rawLine.slice(1) : rawLine;
-        var lineRes = scanVault.sanitize(scanLine, options);
+        return options.diffAddedOnly && rawLine.charAt(0) === '+' && rawLine.slice(0, 3) !== '+++' ? rawLine.slice(1) : rawLine;
+      });
+      var keyBlocks = scanVault.findKeyBlocks(scanLines);
+
+      for (var lineIdx = 0; lineIdx < scanLines.length; lineIdx++) {
+        var scanLine = scanLines[lineIdx];
+        var lineRes;
+        if (keyBlocks.starts[lineIdx]) lineRes = { totalRedactions: 1, placeholdersUsed: keyBlocks.starts[lineIdx] };
+        else if (keyBlocks.covered[lineIdx] || !scanLine || scanLine.length > 4000) continue;
+        else lineRes = scanVault.sanitize(scanLine, options);
         if (lineRes.totalRedactions > 0) {
           for (var p = 0; p < lineRes.placeholdersUsed.length; p++) {
             var ph = lineRes.placeholdersUsed[p];
@@ -1509,7 +1640,7 @@
   }
 
   var PasteShieldCore = {
-    VERSION: '1.2.25',
+    VERSION: '1.2.29',
     ALLOWED_PREFIXES: ALLOWED_PREFIXES,
     CATEGORY_SEVERITY: CATEGORY_SEVERITY,
     FREE_NAMES_TO_MASK: FREE_NAMES_TO_MASK,
