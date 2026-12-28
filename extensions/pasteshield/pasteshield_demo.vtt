@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.555 --> 00:00:03.935
+Do you paste code into ChatGPT or Claude?
+
+00:00:03.935 --> 00:00:05.771
+Your API keys go with it.
+
+00:00:06.228 --> 00:00:12.488
+This .env file holds an OpenAI key, a GitHub token and a database password.
+
+00:00:12.488 --> 00:00:15.503
+Paste it into a chat, and all three leave your computer.
+
+00:00:16.005 --> 00:00:17.365
+With the free PasteShield extension,
+
+00:00:17.365 --> 00:00:21.105
+they turn into placeholders as you paste.
+
+00:00:21.105 --> 00:00:22.984
+That is all the AI gets.
+
+00:00:23.485 --> 00:00:24.945
+Send it as usual.
+
+00:00:24.945 --> 00:00:27.185
+When the answer uses a placeholder,
+
+00:00:27.185 --> 00:00:30.845
+you see the real value, on your screen only.
+
+00:00:30.845 --> 00:00:34.296
+Copy the code, and the real values come along.
+
+00:00:35.624 --> 00:00:37.204
+Type a key by hand?
+
+00:00:37.204 --> 00:00:41.021
+Press Enter once to mask it, and again to send.
+
+00:00:42.662 --> 00:00:48.297
+It works on ChatGPT, Claude, Gemini, Copilot, Perplexity and more.
+
+00:00:49.155 --> 00:00:50.975
+In VS Code and Cursor,
+
+00:00:50.975 --> 00:00:54.363
+one shortcut copies your code with the secrets masked.
+
+00:00:56.141 --> 00:00:59.378
+Another one puts the real values back into the answer.
+
+00:01:01.759 --> 00:01:03.459
+Everything runs on your computer.
+
+00:01:03.459 --> 00:01:07.019
+No account, no cloud, no telemetry.
+
+00:01:07.019 --> 00:01:10.666
+Get PasteShield free for Chrome, Edge and VS Code.
