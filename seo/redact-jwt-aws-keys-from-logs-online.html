@@ -48,7 +48,7 @@
           "name": "Does redacting inside JSON payloads keep the JSON valid and parseable?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes! PasteShield substitutes the secret token inside quotes (e.g. \"token\": \"<JWT_TOKEN_1>\") so JSON formatters, linters, and LLMs still parse the structure cleanly."
+            "text": "Yes! PasteShield substitutes the secret token inside quotes (e.g. \"token\": \"<BEARER_JWT_1>\") so JSON formatters, linters, and LLMs still parse the structure cleanly."
           }
         },
         {
@@ -64,7 +64,7 @@
           "name": "Can I install this directly inside VS Code or Cursor so I don't even switch tabs?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes — PasteShield is available as a lightweight, zero-dependency extension for VS Code and Cursor with instant keyboard shortcuts."
+            "text": "Yes. The free PasteShield extension for VS Code and Cursor copies your selection masked with Ctrl+Alt+C (Cmd+Alt+C on a Mac) and puts the real values back with Ctrl+Alt+R (Cmd+Alt+R)."
           }
         }
       ]
@@ -105,10 +105,10 @@
     <header class="hero-box">
       <span class="kicker">Incident Response · AWS AKIA / STS · Bearer JWT · PEM Private Keys</span>
       <h1>Redact JWTs, AWS Keys &amp; Auth Headers from Logs — 100% Client-Side</h1>
-      <p class="lead">Sharing production CloudWatch, Datadog, Nginx, or Kubernetes pod logs in a GitHub Issue, vendor support ticket, Slack channel, or LLM prompt? One stray <code>Authorization: Bearer eyJhbG...</code> or <code>AKIA...</code> session key can hijack live accounts. Scrub multi-thousand-line logs locally in milliseconds.</p>
+      <p class="lead">Sharing production CloudWatch, Datadog, Nginx, or Kubernetes pod logs in a GitHub Issue, vendor support ticket, Slack channel, or LLM prompt? One stray <code>Authorization: Bearer eyJhbG...</code> or <code>AKIA...</code> session key can hijack live accounts. Scrub the log on your own machine first, then check the result and share it.</p>
       <div class="cta-row">
         <a class="cta-btn" href="../extensions/pasteshield/">Open Offline Log &amp; JWT Redactor →</a>
-        
+        <a class="cta-btn-secondary" href="https://marketplace.visualstudio.com/items?itemName=craftleaf-studio.pasteshield-ai-secret-sanitizer&amp;utm_source=craftleaf&amp;utm_medium=guide&amp;utm_campaign=redact-jwt">Install free for VS Code →</a>
       </div>
       <div class="cta-sub">🔒 100% Client-Side Browser Privacy · Detects JWTs, AWS/GCP/Azure Keys, Slack/GitHub Webhooks, DB Strings &amp; Private Keys in RAM</div>
       <div class="zh-callout">中文提示：线上故障排查 (On-Call / Incident Response) 往工单、GitHub Issue、外包供应商群或 AI 粘贴报错日志与 <code>Copy as cURL</code> 前必过一遍！纯本地识别脱敏 <code>Bearer eyJ...</code> JWT 令牌、AWS <code>AKIA</code> 密钥、Azure 连接串及私钥块，保持合法 JSON 结构不破坏上下文。</div>
@@ -119,7 +119,7 @@
       <div style="overflow-x:auto;">
         <table class="spec-table">
           <thead><tr><th>Credential Class</th><th>Signature / Entropy Pattern</th><th>Sanitized Output Token</th></tr></thead>
-          <tbody><tr><td>JSON Web Tokens (JWT / OIDC)</td><td><code>eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+</code></td><td><code>&lt;JWT_TOKEN_1&gt;</code></td></tr><tr><td>AWS IAM &amp; STS Access Keys</td><td><code>AKIA[0-9A-Z]{16}</code> / <code>ASIA[0-9A-Z]{16}</code> + 40-char Secret</td><td><code>&lt;AWS_ACCESS_KEY_1&gt;</code> / <code>&lt;AWS_SECRET_1&gt;</code></td></tr><tr><td>Azure Storage / SAS &amp; Connection Strings</td><td><code>AccountKey=...;</code> / <code>sv=2022-...&amp;sig=...</code></td><td><code>&lt;AZURE_CREDENTIAL_1&gt;</code></td></tr><tr><td>PEM / SSH Private Key Blocks</td><td><code>-----BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY-----</code></td><td><code>&lt;PRIVATE_KEY_BLOCK_1&gt;</code></td></tr><tr><td>RFC1918 &amp; Internal Corp Hostnames</td><td><code>10.x.x.x</code>, <code>172.16-31.x.x</code>, <code>*.internal.corp</code></td><td><code>&lt;INTERNAL_IP_1&gt;</code> / <code>&lt;CORP_HOST_1&gt;</code></td></tr></tbody>
+          <tbody><tr><td>JSON Web Tokens (JWT / OIDC)</td><td><code>eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+</code></td><td><code>&lt;BEARER_JWT_1&gt;</code></td></tr><tr><td>AWS IAM &amp; STS Access Keys</td><td><code>AKIA[0-9A-Z]{16}</code> / <code>ASIA[0-9A-Z]{16}</code> + 40-char Secret</td><td><code>&lt;AWS_ACCESS_KEY_1&gt;</code> / <code>&lt;ENV_SECRET_1&gt;</code></td></tr><tr><td>Azure Storage / SAS &amp; Connection Strings</td><td><code>AccountKey=...;</code> / <code>sv=2022-...&amp;sig=...</code></td><td><code>&lt;AZURE_CONN_STR_1&gt;</code> / <code>sig=&lt;ENV_SECRET_1&gt;</code></td></tr><tr><td>PEM / SSH Private Key Blocks</td><td><code>-----BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY-----</code></td><td><code>&lt;PRIVATE_KEY_BLOCK_1&gt;</code></td></tr><tr><td>Private (RFC 1918) IP Addresses</td><td><code>10.x.x.x</code>, <code>172.16-31.x.x</code>, <code>192.168.x.x</code></td><td><code>&lt;INTERNAL_IP_1&gt;</code> (company hostnames need a Pro domain rule)</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -144,12 +144,12 @@
     <section class="section-card">
       <h2>Why JWTs in &#x27;har&#x27; Files &amp; Debug Logs Are Live Session Bombs</h2>
       <div class="checklist-box">
-        <ul class="checklist-list"><li>JWT Payloads Are Base64Url — NOT Encrypted! Anyone reading an unredacted <code>eyJ...</code> token in a Jira/GitHub comment can base64-decode user emails, tenant UUIDs, and role claims in 2 seconds — and replay the bearer token until <code>exp</code>!</li><li>HAR File &amp; cURL Warning: Browser &#x27;Copy as cURL&#x27; and exported <code>.har</code> captures embed <code>Cookie:</code>, <code>x-api-key:</code>, and <code>Authorization:</code> headers verbatim. Always run <code>Copy as cURL</code> snippets through PasteShield before sending to third-party support or AI!</li><li>Consistent Request-Correlation: Distinct JWTs become <code>&lt;JWT_TOKEN_1&gt;</code> and <code>&lt;JWT_TOKEN_2&gt;</code>, so you can still trace multi-user race conditions across 500 log lines!</li></ul>
+        <ul class="checklist-list"><li>JWT Payloads Are Base64Url — NOT Encrypted! Anyone reading an unredacted <code>eyJ...</code> token in a Jira/GitHub comment can base64-decode user emails, tenant UUIDs, and role claims in 2 seconds — and replay the bearer token until <code>exp</code>!</li><li>HAR File &amp; cURL Warning: Browser &#x27;Copy as cURL&#x27; and exported <code>.har</code> captures embed <code>Cookie:</code>, <code>x-api-key:</code>, and <code>Authorization:</code> headers verbatim. Always run <code>Copy as cURL</code> snippets through PasteShield before sending to third-party support or AI!</li><li>Consistent Request-Correlation: Distinct JWTs become <code>&lt;BEARER_JWT_1&gt;</code> and <code>&lt;BEARER_JWT_2&gt;</code>, so you can still trace multi-user race conditions across 500 log lines!</li></ul>
       </div>
     </section>
     <section class="section-card">
       <h2>Sanitize Stack Traces &amp; cURL Reproductions Before Sharing</h2>
-      <ol class="steps-list"><li>Open the Offline Log Redactor Playground above in any modern browser.</li><li>Paste raw Kubernetes logs, <code>Copy as cURL</code> commands, or JSON webhook payloads into the input pane.</li><li>Verify the Vault Counter pill showing how many JWTs, cloud keys, and internal IPs were caught and indexed.</li><li>Copy the scrubbed output safely into GitHub Issues, Zendesk vendor tickets, Slack channels, or AI chat assistants!</li></ol>
+      <ol class="steps-list"><li>Open the Offline Log Redactor Playground above in any modern browser.</li><li>Paste raw Kubernetes logs, <code>Copy as cURL</code> commands, or JSON webhook payloads into the input pane.</li><li>Verify the Vault Counter pill showing how many JWTs, cloud keys, and internal IPs were caught and indexed.</li><li>Read the scrubbed output for anything it missed, then copy it into GitHub Issues, Zendesk vendor tickets, Slack channels, or AI chat assistants.</li></ol>
     </section>
 
     <section class="section-card">
@@ -161,7 +161,7 @@
 
     <section class="section-card">
       <h2>Frequently Asked Questions</h2>
-      <div class="faq-item"><h3 class="faq-q">Does redacting inside JSON payloads keep the JSON valid and parseable?</h3><p class="faq-a">Yes! PasteShield substitutes the secret token inside quotes (e.g. <code>&quot;token&quot;: &quot;&lt;JWT_TOKEN_1&gt;&quot;</code>) so JSON formatters, linters, and LLMs still parse the structure cleanly.</p></div><div class="faq-item"><h3 class="faq-q">Why shouldn&#x27;t I paste even an &#x27;expired&#x27; JWT into public issues or AI prompts?</h3><p class="faq-a">Even expired JWT headers and payloads expose internal user IDs, email addresses, org/tenant IDs, issuer URLs, and key IDs (<code>kid</code>) in plaintext Base64Url.</p></div><div class="faq-item"><h3 class="faq-q">Can I install this directly inside VS Code or Cursor so I don&#x27;t even switch tabs?</h3><p class="faq-a">Yes — PasteShield is available as a lightweight, zero-dependency extension for VS Code and Cursor with instant keyboard shortcuts.</p></div>
+      <div class="faq-item"><h3 class="faq-q">Does redacting inside JSON payloads keep the JSON valid and parseable?</h3><p class="faq-a">Yes! PasteShield substitutes the secret token inside quotes (e.g. <code>&quot;token&quot;: &quot;&lt;BEARER_JWT_1&gt;&quot;</code>) so JSON formatters, linters, and LLMs still parse the structure cleanly.</p></div><div class="faq-item"><h3 class="faq-q">Why shouldn&#x27;t I paste even an &#x27;expired&#x27; JWT into public issues or AI prompts?</h3><p class="faq-a">Even expired JWT headers and payloads expose internal user IDs, email addresses, org/tenant IDs, issuer URLs, and key IDs (<code>kid</code>) in plaintext Base64Url.</p></div><div class="faq-item"><h3 class="faq-q">Can I install this directly inside VS Code or Cursor so I don&#x27;t even switch tabs?</h3><p class="faq-a">Yes. The free PasteShield extension for VS Code and Cursor copies your selection masked with <code>Ctrl+Alt+C</code> (<code>Cmd+Alt+C</code> on a Mac) and puts the real values back with <code>Ctrl+Alt+R</code> (<code>Cmd+Alt+R</code>).</p></div>
     </section>
 
     <div class="bottom-cta-banner">

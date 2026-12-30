@@ -48,7 +48,7 @@
           "name": "Does PasteShield send my code or .env keys to any server?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Never. Both the browser sandbox and the VS Code / Cursor extension run 100% locally in JavaScript with zero telemetry, zero analytics, and zero outbound network permissions."
+            "text": "No. The browser sandbox and the VS Code / Cursor extension mask text on your own computer and send no telemetry. The extension makes one kind of request: if you enter a Pro licence key, it checks that key with Gumroad. Your code and secrets are not part of it."
           }
         },
         {
@@ -103,15 +103,15 @@
 
   <main class="wrap">
     <header class="hero-box">
-      <span class="kicker">PasteShield · VS Code &amp; Cursor · 100% Offline Reversible Masking</span>
+      <span class="kicker">PasteShield · VS Code &amp; Cursor · Reversible Masking on Your Machine</span>
       <h1>How to Sanitize .env API Keys &amp; DB URIs Before Prompting ChatGPT or Claude</h1>
-      <p class="lead">Every day, developers accidentally paste <code>.env</code> configs, <code>docker-compose.yml</code> passwords, or <code>curl</code> headers into ChatGPT, Claude, or DeepSeek while debugging — triggering emergency key rotations and SOC2 incidents. PasteShield masks secrets locally into readable <code>&lt;STRIPE_SECRET_1&gt;</code> placeholders AND restores real values in 1 click!</p>
+      <p class="lead">Every day, developers accidentally paste <code>.env</code> configs, <code>docker-compose.yml</code> passwords, or <code>curl</code> headers into ChatGPT, Claude, or DeepSeek while debugging — triggering emergency key rotations and SOC2 incidents. PasteShield masks secrets locally as readable placeholders such as <code>&lt;OPENAI_KEY_1&gt;</code> and restores the real values in 1 click.</p>
       <div class="cta-row">
         <a class="cta-btn" href="../extensions/pasteshield/">Try Live Offline Secret Sanitizer Sandbox →</a>
-        
+        <a class="cta-btn-secondary" href="https://marketplace.visualstudio.com/items?itemName=craftleaf-studio.pasteshield-ai-secret-sanitizer&amp;utm_source=craftleaf&amp;utm_medium=guide&amp;utm_campaign=sanitize-env">Install free for VS Code →</a>
       </div>
-      <div class="cta-sub">🔒 100% Client-Side Browser Privacy · Zero Network Calls · Live Browser Playground + Free VS Code &amp; Cursor (.vsix / OpenVSX) Extension</div>
-      <div class="zh-callout">中文提示：程序员向 ChatGPT / Claude / DeepSeek 提问排错前，先把密钥换成占位符。可以先用网页里虚构的示例试一遍，发送前请检查脱敏结果。纯本地毫秒级识别 <code>.env</code>、OpenAI/Stripe/AWS/阿里云密钥、数据库连接串与内网 IP，替换为语义化占位符 <code>&lt;OPENAI_KEY_1&gt;</code>，拿到 AI 修改后的代码还能在本地一键无损还原真实配置！</div>
+      <div class="cta-sub">🔒 100% Client-Side Browser Privacy · Nothing You Paste Is Uploaded · Live Browser Playground + Free VS Code &amp; Cursor Extension</div>
+      <div class="zh-callout">中文提示：程序员向 ChatGPT / Claude / DeepSeek 提问排错前，先把密钥换成占位符。可以先用网页里虚构的示例试一遍，发送前请检查脱敏结果。在本地识别 <code>.env</code>、OpenAI/Stripe/AWS/阿里云密钥、数据库连接串与内网 IP，替换为语义化占位符 <code>&lt;OPENAI_KEY_1&gt;</code>，拿到 AI 修改后的代码还能在本地一键无损还原真实配置！</div>
     </header>
 
     <section class="section-card">
@@ -119,19 +119,19 @@
       <div style="overflow-x:auto;">
         <table class="spec-table">
           <thead><tr><th>Secret Pattern Found in Code</th><th>Naive Manual Scrub (Breaks AI Context!)</th><th>PasteShield Deterministic Token</th></tr></thead>
-          <tbody><tr><td><code>sk-proj-8f92aBcD...</code> (OpenAI)</td><td><code>REDACTED</code> (AI confuses multiple keys!)</td><td><code>&lt;OPENAI_API_KEY_1&gt;</code> (preserves distinct identity)</td></tr><tr><td><code>postgres://admin:Sup3rS3cr3t@10.24.1.9:5432/prod</code></td><td>Deletes whole URI -&gt; AI writes broken code</td><td><code>postgres://&lt;DB_CREDENTIALS_1&gt;@&lt;INTERNAL_IP_1&gt;:5432/prod</code></td></tr><tr><td><code>sk_live_51N9xK...</code> + <code>whsec_9a8b...</code></td><td>Easy to miss webhook secret on line 84</td><td><code>&lt;STRIPE_KEY_1&gt;</code> + <code>&lt;WEBHOOK_SECRET_1&gt;</code></td></tr><tr><td><code>ghp_x89LmN...</code> / <code>glpat-...</code></td><td>Committed in chat history forever</td><td><code>&lt;GITHUB_PAT_1&gt;</code> -&gt; Restored locally in 1 click!</td></tr></tbody>
+          <tbody><tr><td><code>sk-proj-8f92aBcD...</code> (OpenAI)</td><td><code>REDACTED</code> (AI confuses multiple keys!)</td><td><code>&lt;OPENAI_KEY_1&gt;</code> (each key keeps its own number)</td></tr><tr><td><code>postgres://admin:Sup3rS3cr3t@10.24.1.9:5432/prod</code></td><td>Deletes whole URI -&gt; AI writes broken code</td><td><code>&lt;DB_URI_1&gt;</code> (the whole connection string, password and host included)</td></tr><tr><td><code>sk_live_51N9xK...</code> + <code>whsec_9a8b...</code></td><td>Easy to miss webhook secret on line 84</td><td><code>&lt;ENV_SECRET_1&gt;</code> + <code>&lt;ENV_SECRET_2&gt;</code></td></tr><tr><td><code>ghp_x89LmN...</code> / <code>glpat-...</code></td><td>Committed in chat history forever</td><td><code>&lt;GITHUB_TOKEN_1&gt;</code> / <code>&lt;ENV_SECRET_1&gt;</code> -&gt; restored locally in 1 click</td></tr></tbody>
         </table>
       </div>
     </section>
     <section class="section-card">
       <h2>3-Step Mask, Ask and Restore Workflow (In VS Code, Cursor, or Browser)</h2>
       <div class="checklist-box">
-        <ul class="checklist-list"><li>1. <strong>Copy Sanitized (<code>Cmd+Alt+C</code> in VS Code/Cursor or Live Web Sandbox)</strong>: PasteShield scans <code>.env</code>, YAML, JSON, stack traces, and TypeScript locally in &lt;5 ms, maps secrets in an ephemeral in-memory vault, and copies clean placeholder code.</li><li>2. <strong>Check the Masked Text, Then Ask Any LLM</strong>: ChatGPT, Claude, or Copilot understands <code>&lt;AWS_ACCESS_KEY_1&gt;</code> and <code>&lt;INTERNAL_HOST_1&gt;</code> structurally and writes working refactored code referencing those exact tokens!</li><li>3. <strong>1-Click Restore (<code>Cmd+Alt+R</code>)</strong>: Paste the AI&#x27;s reply back — PasteShield swaps <code>&lt;AWS_ACCESS_KEY_1&gt;</code> back to your real local credential purely inside local RAM (vault clears automatically when closed).</li></ul>
+        <ul class="checklist-list"><li>1. <strong>Copy Sanitized (<code>Cmd+Alt+C</code> in VS Code/Cursor or Live Web Sandbox)</strong>: PasteShield scans <code>.env</code>, YAML, JSON, stack traces, and TypeScript locally, maps secrets in an ephemeral in-memory vault, and copies clean placeholder code.</li><li>2. <strong>Check the Masked Text, Then Ask Any LLM</strong>: ChatGPT, Claude, or Copilot understands <code>&lt;AWS_ACCESS_KEY_1&gt;</code> and <code>&lt;INTERNAL_IP_1&gt;</code> structurally and writes working refactored code referencing those exact tokens!</li><li>3. <strong>1-Click Restore (<code>Cmd+Alt+R</code>)</strong>: Paste the AI&#x27;s reply back — PasteShield swaps <code>&lt;AWS_ACCESS_KEY_1&gt;</code> back to your real local credential purely inside local RAM (vault clears automatically when closed).</li></ul>
       </div>
     </section>
     <section class="section-card">
       <h2>Try It First with a Made-Up <code>.env</code> (Disconnect Wi-Fi to Verify!)</h2>
-      <ol class="steps-list"><li>Click &#x27;Try Live Offline Secret Sanitizer Sandbox&#x27; above — inspect the Network tab or turn off Wi-Fi to verify zero bytes ever leave your machine.</li><li>Keep the made-up <code>.env</code> that is already in Column 1, or pick another example. Never use real credentials for a demo.</li><li>Read the masked prompt in Column 2 and the simulated AI reply in Column 3, then click Restore to put the made-up values back. PasteShield can miss a secret, so check the masked text before you send your own.</li><li>Want shortcut integration directly inside your IDE? Install the free <strong>PasteShield</strong> extension in VS Code or Cursor (OpenVSX).</li></ol>
+      <ol class="steps-list"><li>Click &#x27;Try Live Offline Secret Sanitizer Sandbox&#x27; above. Watch the Network tab or turn off Wi-Fi: it keeps working, because what you paste is not sent anywhere.</li><li>Keep the made-up <code>.env</code> that is already in Column 1, or pick another example. Never use real credentials for a demo.</li><li>Read the masked prompt in Column 2 and the simulated AI reply in Column 3, then click Restore to put the made-up values back. PasteShield can miss a secret, so check the masked text before you send your own.</li><li>Want shortcut integration directly inside your IDE? Install the free <strong>PasteShield</strong> extension in VS Code or Cursor (OpenVSX).</li></ol>
     </section>
 
     <section class="section-card">
@@ -143,7 +143,7 @@
 
     <section class="section-card">
       <h2>Frequently Asked Questions</h2>
-      <div class="faq-item"><h3 class="faq-q">Does PasteShield send my code or .env keys to any server?</h3><p class="faq-a">Never. Both the browser sandbox and the VS Code / Cursor extension run 100% locally in JavaScript with zero telemetry, zero analytics, and zero outbound network permissions.</p></div><div class="faq-item"><h3 class="faq-q">If the same API key or internal IP appears 6 times in my config, does the AI know they are the same value?</h3><p class="faq-a">Yes! PasteShield uses deterministic session indexing: all 6 occurrences of Server A&#x27;s IP map to <code>&lt;INTERNAL_IP_1&gt;</code> while Server B maps to <code>&lt;INTERNAL_IP_2&gt;</code>, preserving architectural relationships for accurate AI debugging.</p></div><div class="faq-item"><h3 class="faq-q">What does PasteShield Pro ($9 lifetime) add over the free core?</h3><p class="faq-a">All core secret, JWT, cloud key, DB URI, and IP redaction + 1-click restoration are 100% free; Pro ($9 one-time or included in the $19 Studio All-Access Pass) unlocks custom company regex packs (internal project codewords, custom prefixes) and multi-file safe context export.</p></div>
+      <div class="faq-item"><h3 class="faq-q">Does PasteShield send my code or .env keys to any server?</h3><p class="faq-a">No. The browser sandbox and the VS Code / Cursor extension mask text on your own computer and send no telemetry. The extension makes one kind of request: if you enter a Pro licence key, it checks that key with Gumroad. Your code and secrets are not part of it.</p></div><div class="faq-item"><h3 class="faq-q">If the same API key or internal IP appears 6 times in my config, does the AI know they are the same value?</h3><p class="faq-a">Yes! PasteShield uses deterministic session indexing: all 6 occurrences of Server A&#x27;s IP map to <code>&lt;INTERNAL_IP_1&gt;</code> while Server B maps to <code>&lt;INTERNAL_IP_2&gt;</code>, preserving architectural relationships for accurate AI debugging.</p></div><div class="faq-item"><h3 class="faq-q">What does PasteShield Pro ($9 lifetime) add over the free core?</h3><p class="faq-a">All core secret, JWT, cloud key, DB URI, and IP redaction + 1-click restoration are 100% free; Pro ($9 one-time or included in the $19 Studio All-Access Pass) unlocks custom company regex packs (internal project codewords, custom prefixes) and multi-file safe context export.</p></div>
     </section>
 
     <div class="bottom-cta-banner">
