@@ -211,12 +211,36 @@
     return TEMPLATES[k] ? k : 'freelance';
   }
 
-  function roundMoney(n) {
-    return Math.round((Number(n) || 0) * 100) / 100;
+  function shiftDecimal(n, places) {
+    var p = String(n).split('e');
+    return Number(p[0] + 'e' + ((Number(p[1]) || 0) + places));
   }
 
   /**
-   * Pure deterministic invoice math engine (unit-tested in JSC)
+   * Rounds the decimal value people see, half away from zero. 15 significant digits drop binary noise first, so
+   * 1.45 * 10% (0.14499999999999999 in floating point) is the half-cent 0.145 and rounds to 0.15.
+   */
+  function roundDecimal(n, places) {
+    var v = Number(n);
+    if (!isFinite(v) || v === 0) return 0;
+    var abs = Math.round(shiftDecimal(Number(Math.abs(v).toPrecision(15)), places));
+    return abs === 0 ? 0 : (v < 0 ? -1 : 1) * shiftDecimal(abs, -places);
+  }
+
+  function roundCurrency(amount, currencyCode) {
+    return roundDecimal(amount, (CURRENCIES[currencyCode] || CURRENCIES.USD).decimals);
+  }
+
+  function amountsKey(data) {
+    return JSON.stringify([
+      data.currency, data.discountType, Number(data.discountValue) || 0, Number(data.taxRate) || 0,
+      (data.items || []).map(function (it) { return [Number(it.qty) || 0, Number(it.rate) || 0]; })
+    ]);
+  }
+
+  /**
+   * Pure deterministic invoice math engine (unit-tested in JSC). Every amount is rounded to the currency's own
+   * decimals as it is computed, so the printed lines add up to the printed subtotal and total.
    */
   // The user's calendar date, not UTC: toISOString() is a day off in the US evening and the Chinese morning (#33).
   function localIsoDate(daysAhead) {
@@ -227,33 +251,47 @@
 
   function calculateTotals(data) {
     var items = (data && data.items) || [];
+    var round = function (n) { return roundCurrency(n, data && data.currency); };
     var subtotal = 0;
     var lineAmounts = [];
     for (var i = 0; i < items.length; i++) {
-      var q = Number(items[i].qty) || 0;
-      var r = Number(items[i].rate) || 0;
-      var amt = roundMoney(q * r);
+      var amt = round((Number(items[i].qty) || 0) * (Number(items[i].rate) || 0));
       lineAmounts.push(amt);
-      subtotal = roundMoney(subtotal + amt);
+      subtotal = round(subtotal + amt);
     }
+    var lineSum = subtotal;
 
     var discVal = Math.max(0, Number(data && data.discountValue) || 0);
     var discountAmount = 0;
     if ((data && data.discountType) === 'fixed') {
-      discountAmount = Math.min(subtotal, roundMoney(discVal));
+      discountAmount = Math.min(subtotal, round(discVal));
     } else {
-      discountAmount = roundMoney(subtotal * Math.min(100, discVal) / 100);
+      discountAmount = round(subtotal * Math.min(100, discVal) / 100);
     }
 
-    var taxableBase = Math.max(0, roundMoney(subtotal - discountAmount));
+    var taxableBase = Math.max(0, round(subtotal - discountAmount));
     var taxRate = Math.max(0, Number(data && data.taxRate) || 0);
-    var taxAmount = roundMoney(taxableBase * (taxRate / 100));
-    var total = roundMoney(taxableBase + taxAmount);
-    var paid = Math.max(0, roundMoney(Number(data && data.amountPaid) || 0));
-    var balanceDue = Math.max(0, roundMoney(total - paid));
+    var taxAmount = round(taxableBase * taxRate / 100);
+    var total = round(taxableBase + taxAmount);
+    var paid = Math.max(0, round(Number(data && data.amountPaid) || 0));
+
+    var issued = data && data.issuedTotals;
+    if (issued && issued.key === amountsKey(data)) {
+      subtotal = round(issued.subtotal);
+      discountAmount = round(issued.discount);
+      taxableBase = Math.max(0, round(subtotal - discountAmount));
+      taxAmount = round(issued.tax);
+      total = round(issued.total);
+    } else {
+      issued = null;
+    }
+    var balanceDue = issued && Number(issued.amountPaid) === paid
+      ? round(issued.balanceDue)
+      : Math.max(0, round(total - paid));
 
     return {
       lineAmounts: lineAmounts,
+      roundingAdjustment: round(subtotal - lineSum),
       subtotal: subtotal,
       discountAmount: discountAmount,
       taxableBase: taxableBase,
@@ -264,10 +302,29 @@
     };
   }
 
+  /**
+   * The document of a ledger entry. An invoice archived under the old rounding keeps the amounts it was issued
+   * with until its items, currency, discount or tax change; the ledger entry itself is never rewritten.
+   */
+  function docFromLedgerEntry(entry) {
+    var doc = JSON.parse(JSON.stringify(entry.snapshot));
+    var now = calculateTotals(doc);
+    var differs = [['subtotal', 'subtotal'], ['discount', 'discountAmount'], ['tax', 'taxAmount'], ['total', 'total'], ['balanceDue', 'balanceDue']]
+      .some(function (f) {
+        return typeof entry[f[0]] === 'number' && roundCurrency(entry[f[0]], doc.currency) !== now[f[1]];
+      });
+    if (differs && typeof entry.total === 'number') {
+      doc.issuedTotals = {
+        key: amountsKey(doc), subtotal: entry.subtotal, discount: entry.discount, tax: entry.tax,
+        total: entry.total, amountPaid: entry.amountPaid, balanceDue: entry.balanceDue
+      };
+    }
+    return doc;
+  }
+
   function formatMoney(amount, currencyCode) {
     var cur = CURRENCIES[currencyCode] || CURRENCIES.USD;
-    var val = Number(amount) || 0;
-    var fixed = cur.decimals === 0 ? String(Math.round(val)) : val.toFixed(cur.decimals);
+    var fixed = roundDecimal(amount, cur.decimals).toFixed(cur.decimals);
     var parts = fixed.split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return cur.symbol + parts.join('.');
@@ -286,8 +343,7 @@
   }
 
   function toMinorUnits(amount, currencyCode) {
-    var scale = minorScaleForCurrency(currencyCode);
-    return Math.round(parseNumericAmount(amount) * scale);
+    return Math.round(roundCurrency(parseNumericAmount(amount), String(currencyCode || 'USD').toUpperCase()) * minorScaleForCurrency(currencyCode));
   }
 
   function fromMinorUnits(minor, currencyCode) {
@@ -376,7 +432,7 @@
       var cur = String((colCur >= 0 ? cells[colCur] : 'USD') || 'USD').trim().toUpperCase();
       var totalVal = colTotal >= 0 ? parseNumericAmount(cells[colTotal]) : 0;
       var paidVal = colPaid >= 0 ? parseNumericAmount(cells[colPaid]) : 0;
-      var balVal = colBal >= 0 ? parseNumericAmount(cells[colBal]) : Math.max(0, roundMoney(totalVal - paidVal));
+      var balVal = colBal >= 0 ? parseNumericAmount(cells[colBal]) : Math.max(0, roundCurrency(totalVal - paidVal, cur));
       entries.push({
         id: 'csv_row_' + r,
         invNumber: invNo,
@@ -2184,7 +2240,7 @@
     var rateRaw = cfg.overageRateUsd !== undefined && cfg.overageRateUsd !== '' ? cfg.overageRateUsd : 120;
     var rp = retParseNonNeg(rateRaw);
     if (!rp.ok) holds.push({ code: 'INVALID_OVERAGE_RATE', ref: String(rateRaw), detail: 'Overage rate must be a non-negative amount.' });
-    var overageRateCents = rp.ok ? Math.round(rp.value * 100) : 0;
+    var overageRateCents = rp.ok ? Math.round(roundDecimal(rp.value, 2) * 100) : 0;
     if (!rows.length) holds.push({ code: 'NO_MONTH_ROWS', ref: '-', detail: 'Enter at least one monthly retainer row.' });
 
     var seen = {};
@@ -2232,7 +2288,7 @@
         draws.push(buckets[b].sourceMonth + ':' + retFmtHours(take) + 'h');
       }
       var ovMins = toDraw;
-      var ovCents = Math.round((ovMins / 60) * overageRateCents);
+      var ovCents = Math.round(ovMins * overageRateCents / 60);
       totOvM += ovMins;
       totOvC += ovCents;
 
@@ -2718,6 +2774,7 @@
       colRate: 'Unit Rate',
       colAmt: 'Amount',
       subtotal: 'Subtotal',
+      rounding: 'Rounding adjustment',
       discount: 'Discount',
       total: 'Total',
       paid: 'Amount Paid',
@@ -2743,6 +2800,7 @@
       colRate: '单价',
       colAmt: '小计金额',
       subtotal: '项目小计',
+      rounding: '尾差调整',
       discount: '优惠折扣',
       total: '应收总计',
       paid: '已付抵扣',
@@ -2768,6 +2826,7 @@
       colRate: 'Rate / 单价',
       colAmt: 'Amount / 金额',
       subtotal: 'Subtotal / 小计',
+      rounding: 'Rounding / 尾差调整',
       discount: 'Discount / 折扣',
       total: 'Total / 总计',
       paid: 'Paid / 已付',
@@ -2785,6 +2844,7 @@
     resolveTemplateKey: resolveTemplateKey,
     localIsoDate: localIsoDate,
     calculateTotals: calculateTotals,
+    docFromLedgerEntry: docFromLedgerEntry,
     formatMoney: formatMoney,
     toMinorUnits: toMinorUnits,
     fromMinorUnits: fromMinorUnits,
@@ -3085,7 +3145,7 @@
       qtyInp.value = it.qty;
       qtyInp.addEventListener('input', function (e) {
         state.doc.items[idx].qty = Number(e.target.value) || 0;
-        amtChip.textContent = formatMoney(roundMoney(state.doc.items[idx].qty * state.doc.items[idx].rate), state.doc.currency);
+        amtChip.textContent = formatMoney(state.doc.items[idx].qty * state.doc.items[idx].rate, state.doc.currency);
         updateInvoicePreview();
       });
 
@@ -3099,7 +3159,7 @@
       rateInp.value = it.rate;
       rateInp.addEventListener('input', function (e) {
         state.doc.items[idx].rate = Number(e.target.value) || 0;
-        amtChip.textContent = formatMoney(roundMoney(state.doc.items[idx].qty * state.doc.items[idx].rate), state.doc.currency);
+        amtChip.textContent = formatMoney(state.doc.items[idx].qty * state.doc.items[idx].rate, state.doc.currency);
         updateInvoicePreview();
       });
 
@@ -3907,6 +3967,9 @@
     }
 
     var totalsRowsHtml = '<div class="inv-tot-row"><span>' + escapeHtml(labels.subtotal) + '</span><span>' + formatMoney(totals.subtotal, d.currency) + '</span></div>';
+    if (totals.roundingAdjustment !== 0) {
+      totalsRowsHtml = '<div class="inv-tot-row"><span>' + escapeHtml(labels.rounding) + '</span><span>' + (totals.roundingAdjustment < 0 ? '-' : '') + formatMoney(Math.abs(totals.roundingAdjustment), d.currency) + '</span></div>' + totalsRowsHtml;
+    }
     if (totals.discountAmount > 0) {
       var discSuffix = d.discountType === 'percent' ? ' (' + d.discountValue + '%)' : '';
       totalsRowsHtml += '<div class="inv-tot-row"><span>' + escapeHtml(labels.discount + discSuffix) + '</span><span>-' + formatMoney(totals.discountAmount, d.currency) + '</span></div>';
@@ -4492,7 +4555,7 @@
         loadB.addEventListener('click', function () {
           if (!isPro()) { openUnlockModal(); return; }
           if (entry.snapshot) {
-            state.doc = JSON.parse(JSON.stringify(entry.snapshot));
+            state.doc = docFromLedgerEntry(entry);
             syncInputsFromDoc();
             updateInvoicePreview();
           }
