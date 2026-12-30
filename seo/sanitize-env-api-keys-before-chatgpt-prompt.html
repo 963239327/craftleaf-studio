@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sanitize .env API Keys &amp; Secrets Before Pasting to ChatGPT or Claude</title>
-  <meta name="description" content="Never leak OpenAI, Anthropic, Stripe, AWS, or Postgres .env credentials into AI prompts! Replace secrets locally with reversible &lt;OPENAI_KEY_1&gt; tokens and restore AI code in 1 click." />
+  <meta name="description" content="Mask OpenAI, Anthropic, Stripe, AWS and Postgres .env credentials before you ask an AI. Keys become reversible &lt;OPENAI_KEY_1&gt; placeholders on your machine, and 1 click restores them in the reply." />
   <link rel="canonical" href="https://963239327.github.io/craftleaf-studio/seo/sanitize-env-api-keys-before-chatgpt-prompt.html" />
   <meta property="og:title" content="Sanitize .env API Keys &amp; Secrets Before Pasting to ChatGPT or Claude" />
-  <meta property="og:description" content="Never leak OpenAI, Anthropic, Stripe, AWS, or Postgres .env credentials into AI prompts! Replace secrets locally with reversible &lt;OPENAI_KEY_1&gt; tokens and restore AI code in 1 click." />
+  <meta property="og:description" content="Mask OpenAI, Anthropic, Stripe, AWS and Postgres .env credentials before you ask an AI. Keys become reversible &lt;OPENAI_KEY_1&gt; placeholders on your machine, and 1 click restores them in the reply." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://963239327.github.io/craftleaf-studio/seo/sanitize-env-api-keys-before-chatgpt-prompt.html" />
   <meta property="og:image" content="https://963239327.github.io/craftleaf-studio/assets/og-card-1200x630.png" />
@@ -111,7 +111,7 @@
         
       </div>
       <div class="cta-sub">🔒 100% Client-Side Browser Privacy · Zero Network Calls · Live Browser Playground + Free VS Code &amp; Cursor (.vsix / OpenVSX) Extension</div>
-      <div class="zh-callout">中文提示：程序员向 ChatGPT / Claude / DeepSeek 提问排错前的「防泄密安全阀」！纯本地毫秒级识别 <code>.env</code>、OpenAI/Stripe/AWS/阿里云密钥、数据库连接串与内网 IP，替换为语义化占位符 <code>&lt;OPENAI_KEY_1&gt;</code>，拿到 AI 修改后的代码还能在本地一键无损还原真实配置！</div>
+      <div class="zh-callout">中文提示：程序员向 ChatGPT / Claude / DeepSeek 提问排错前，先把密钥换成占位符。可以先用网页里虚构的示例试一遍，发送前请检查脱敏结果。纯本地毫秒级识别 <code>.env</code>、OpenAI/Stripe/AWS/阿里云密钥、数据库连接串与内网 IP，替换为语义化占位符 <code>&lt;OPENAI_KEY_1&gt;</code>，拿到 AI 修改后的代码还能在本地一键无损还原真实配置！</div>
     </header>
 
     <section class="section-card">
@@ -124,14 +124,14 @@
       </div>
     </section>
     <section class="section-card">
-      <h2>3-Step Zero-Leak AI Debugging Workflow (In VS Code, Cursor, or Browser)</h2>
+      <h2>3-Step Mask, Ask and Restore Workflow (In VS Code, Cursor, or Browser)</h2>
       <div class="checklist-box">
-        <ul class="checklist-list"><li>1. <strong>Copy Sanitised (<code>Cmd+Shift+C</code> in VS Code/Cursor or Live Web Sandbox)</strong>: PasteShield scans <code>.env</code>, YAML, JSON, stack traces, and TypeScript locally in &lt;5 ms, maps secrets in an ephemeral in-memory vault, and copies clean placeholder code.</li><li>2. <strong>Prompt Any External LLM Safely</strong>: ChatGPT, Claude, or Copilot understands <code>&lt;AWS_ACCESS_KEY_1&gt;</code> and <code>&lt;INTERNAL_HOST_1&gt;</code> structurally and writes working refactored code referencing those exact tokens!</li><li>3. <strong>1-Click Restore (<code>Cmd+Shift+V</code>)</strong>: Paste the AI&#x27;s reply back — PasteShield swaps <code>&lt;AWS_ACCESS_KEY_1&gt;</code> back to your real local credential purely inside local RAM (vault clears automatically when closed).</li></ul>
+        <ul class="checklist-list"><li>1. <strong>Copy Sanitized (<code>Cmd+Alt+C</code> in VS Code/Cursor or Live Web Sandbox)</strong>: PasteShield scans <code>.env</code>, YAML, JSON, stack traces, and TypeScript locally in &lt;5 ms, maps secrets in an ephemeral in-memory vault, and copies clean placeholder code.</li><li>2. <strong>Check the Masked Text, Then Ask Any LLM</strong>: ChatGPT, Claude, or Copilot understands <code>&lt;AWS_ACCESS_KEY_1&gt;</code> and <code>&lt;INTERNAL_HOST_1&gt;</code> structurally and writes working refactored code referencing those exact tokens!</li><li>3. <strong>1-Click Restore (<code>Cmd+Alt+R</code>)</strong>: Paste the AI&#x27;s reply back — PasteShield swaps <code>&lt;AWS_ACCESS_KEY_1&gt;</code> back to your real local credential purely inside local RAM (vault clears automatically when closed).</li></ul>
       </div>
     </section>
     <section class="section-card">
-      <h2>Test Your <code>.env</code> or Config Snippet Right Now (Disconnect Wi-Fi to Verify!)</h2>
-      <ol class="steps-list"><li>Click &#x27;Try Live Offline Secret Sanitizer Sandbox&#x27; above — inspect the Network tab or turn off Wi-Fi to verify zero bytes ever leave your machine.</li><li>Paste your <code>.env</code>, <code>appsettings.json</code>, Kubernetes Secret manifest, or failing <code>curl</code> command into Column 1.</li><li>Copy the green sanitized prompt from Column 2 into ChatGPT / Claude, then paste the AI&#x27;s refactored config into Column 3 to restore real values instantaneously!</li><li>Want shortcut integration directly inside your IDE? Install the free <strong>PasteShield</strong> extension in VS Code or Cursor (OpenVSX).</li></ol>
+      <h2>Try It First with a Made-Up <code>.env</code> (Disconnect Wi-Fi to Verify!)</h2>
+      <ol class="steps-list"><li>Click &#x27;Try Live Offline Secret Sanitizer Sandbox&#x27; above — inspect the Network tab or turn off Wi-Fi to verify zero bytes ever leave your machine.</li><li>Keep the made-up <code>.env</code> that is already in Column 1, or pick another example. Never use real credentials for a demo.</li><li>Read the masked prompt in Column 2 and the simulated AI reply in Column 3, then click Restore to put the made-up values back. PasteShield can miss a secret, so check the masked text before you send your own.</li><li>Want shortcut integration directly inside your IDE? Install the free <strong>PasteShield</strong> extension in VS Code or Cursor (OpenVSX).</li></ol>
     </section>
 
     <section class="section-card">

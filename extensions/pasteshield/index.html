@@ -641,8 +641,8 @@
     </div>
 
     <h1>
-      <span data-lang="en">Never Leak Secrets to AI Again — <span class="grad">Sanitize &amp; Restore in 1 Click.</span></span>
-      <span data-lang="zh">告别向大模型误粘真实密钥 —— <span class="grad">一键脱敏提问，一键无损还原代码。</span></span>
+      <span data-lang="en">Mask Your Keys Before You Ask AI — <span class="grad">Restore Them Locally in the Reply.</span></span>
+      <span data-lang="zh">问 AI 之前先把密钥换成占位符 —— <span class="grad">拿到回复后，在本地一键还原。</span></span>
     </h1>
 
     <p class="lead" data-lang="en">
@@ -661,13 +661,13 @@
         <span data-lang="en">🧩 Install on VS Code Marketplace →</span>
         <span data-lang="zh">🧩 VS Code 官方市场一键安装 →</span>
       </a>
+      <a class="btn btn-secondary" href="#playground">
+        <span data-lang="en">🧪 Try it here with a made-up .env ↓</span>
+        <span data-lang="zh">🧪 先用虚构的 .env 试一遍 ↓</span>
+      </a>
       <a data-store-link class="btn btn-secondary" href="https://open-vsx.org/extension/craftleaf-studio/pasteshield-ai-secret-sanitizer" target="_blank" rel="noopener">
         <span data-lang="en">⚡ Cursor / Windsurf / Open VSX (Verified)</span>
         <span data-lang="zh">⚡ Cursor / Open VSX 官方认证源</span>
-      </a>
-      <a class="btn btn-secondary" href="#playground">
-        <span data-lang="en">🧪 Try Live Browser Playground ↓</span>
-        <span data-lang="zh">🧪 在线实时脱敏沙盒 ↓</span>
       </a>
     </div>
     <p style="margin:-8px auto 16px;font-size:13px;color:var(--muted);">
@@ -745,24 +745,24 @@
         <span data-lang="en">Interactive PasteShield Playground (Runs 100% in Your Browser)</span>
         <span data-lang="zh">PasteShield 实时双向脱敏演练场（纯浏览器本地执行，断网可用）</span>
       </h2>
-      <p data-lang="en">Paste any <code>.env</code>, stack trace, or config below — test deterministic redaction AND 1-click AI code reply restoration right here.</p>
-      <p data-lang="zh">在下方粘贴任意 <code>.env</code> 配置或报错日志，亲测「语义占位符脱敏 → 模拟 AI 回复代码 → 一键本地还原真实密钥」完整闭环。</p>
+      <p data-lang="en">Start with the made-up <code>.env</code> below: read the masked prompt, look at the simulated AI reply, then click <em>Restore</em>. PasteShield can miss a secret, so check the masked text before you send your own, and never use real credentials for a demo.</p>
+      <p data-lang="zh">先用下面虚构的 <code>.env</code> 走一遍：看脱敏后的提示词，看模拟的 AI 回复，再点「还原」。PasteShield 也可能漏掉某些密钥：发送自己的内容前请先检查脱敏结果，演示时不要用真实凭据。</p>
     </div>
 
     <div class="playground-shell">
       <div class="preset-bar">
         <div class="preset-btns">
           <button class="chip-btn active" type="button" data-preset="dotenv">
-            <span data-lang="en">Preset 1: Production .env + Cloud Keys</span>
-            <span data-lang="zh">示例 1：生产 .env 与多云密钥</span>
+            <span data-lang="en">Example 1: Made-up .env + Cloud Keys</span>
+            <span data-lang="zh">示例 1：虚构的 .env 与云密钥</span>
           </button>
           <button class="chip-btn" type="button" data-preset="logs">
-            <span data-lang="en">Preset 2: Crash Log + JWT + SSH Key</span>
-            <span data-lang="zh">示例 2：崩溃日志 + JWT + 私钥块</span>
+            <span data-lang="en">Example 2: Made-up Crash Log + JWT + SSH Key</span>
+            <span data-lang="zh">示例 2：虚构的崩溃日志 + JWT + 私钥块</span>
           </button>
           <button class="chip-btn" type="button" data-preset="corp">
-            <span data-lang="en">Preset 3: Pro Company Domain &amp; Ticket</span>
-            <span data-lang="zh">示例 3：Pro 企业内网域名与工单号</span>
+            <span data-lang="en">Example 3: Made-up Company Domain &amp; Ticket (Pro)</span>
+            <span data-lang="zh">示例 3：虚构的企业内网域名与工单号（Pro）</span>
           </button>
         </div>
         <div class="vault-counter" id="vaultBadge">🛡️ Vault: 0 secrets in RAM</div>
@@ -795,10 +795,10 @@
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="sanitizedOutputLabel">
-              <span data-lang="en">2. Safe Prompt for ChatGPT / Claude</span>
-              <span data-lang="zh">2. 可安全发给 AI 的脱敏提示词</span>
+              <span data-lang="en">2. Masked Prompt: Check It Before Sending</span>
+              <span data-lang="zh">2. 脱敏后的提示词：发送前请检查</span>
             </h3>
-            <span class="step-badge sb-2">0 SECRETS</span>
+            <span class="step-badge sb-2">MASKED</span>
           </div>
           <textarea class="code-area" id="sanitizedOutputArea" aria-labelledby="sanitizedOutputLabel" spellcheck="false" readonly></textarea>
           <div class="pg-actions">
@@ -922,7 +922,7 @@
       <div class="shot-card">
         <img src="./screenshot_1_before_after.png" alt="PasteShield Reversible Before and After Sanitization in VS Code" loading="lazy">
         <div class="cap">
-          <span data-lang="en"><strong>Reversible 3-Step Workflow:</strong> Press <code>Cmd+Alt+C</code> to copy sanitized prompts, ask any LLM safely, and press <code>Cmd+Alt+R</code> to restore real credentials in 1ms.</span>
+          <span data-lang="en"><strong>Reversible 3-Step Workflow:</strong> Press <code>Cmd+Alt+C</code> to copy sanitized prompts, check the masked text, ask any LLM, and press <code>Cmd+Alt+R</code> to restore real credentials in 1ms.</span>
           <span data-lang="zh"><strong>三步可逆闭环：</strong>按 <code>Cmd+Alt+C</code> 复制脱敏片段提问大模型，拿到重构代码后按 <code>Cmd+Alt+R</code> 瞬间还原真实配置。</span>
         </div>
       </div>
@@ -1218,7 +1218,7 @@
 
       var PRESETS = {
         dotenv: [
-          '# Billing Microservice — Production .env',
+          '# Billing Microservice — made-up .env, every key is fake',
           'OPENAI_API_KEY=sk-proj-9a8b7c6d5e4f3g2h1i0j9k8l7m6n5o4p3q2r',
           'OPENAI_FALLBACK_KEY=sk-proj-9a8b7c6d5e4f3g2h1i0j9k8l7m6n5o4p3q2r',
           'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE',
