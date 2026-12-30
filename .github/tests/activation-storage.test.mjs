@@ -107,3 +107,17 @@ test('a saved key unlocks again on the next visit, and a revoked one is removed'
   assert.equal(revoked.CraftLeafSDK.isUnlocked('invoicePro'), false);
   assert.equal(storage.map.has(SAVED), false);
 });
+
+// craftleaf-studio#25
+test('every product sold with a key unlocks again after a reload', async () => {
+  const { products } = load(makeStorage()).CRAFTLEAF_MONETIZATION;
+  const slots = Object.keys(products).filter((slot) => products[slot].gumroadPermalink);
+  assert.ok(slots.includes('techInterviewPrep') && slots.includes('allAccessPass'));
+  for (const slot of slots) {
+    const storage = makeStorage();
+    assert.equal((await load(storage).CraftLeafSDK.verifyLicense(slot, KEY)).valid, true, slot);
+    const next = load(storage).CraftLeafSDK;
+    await next.reverifyStoredLicenses();
+    assert.equal(next.isUnlocked(slot), true, slot);
+  }
+});

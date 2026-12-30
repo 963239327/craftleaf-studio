@@ -222,7 +222,7 @@
     }
     var cfg = getConfig();
     var products = cfg.products || {};
-    var slots = ['allAccessPass', 'idPhotoPro', 'invoicePro', 'cardsheetPro', 'cleanPrintPro', 'pasteShieldPro'];
+    var slots = Object.keys(products);
     var checked = 0;
     var unlockedCount = 0;
 
