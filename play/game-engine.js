@@ -2650,7 +2650,7 @@
         { t: 4, lbl: '4°', sub: c.starsHalf + '★', cls: 'z-low' },
         { t: 5, lbl: '5°⭐', sub: c.starsGold + '★+1🧂', cls: 'z-gold' },
         { t: 6, lbl: '6°⭐⭐', sub: c.starsGold + '★+2🧂', cls: 'z-gold' },
-        { t: 7, lbl: '7°🔥', sub: c.starsPerf + t('★+Keep 1', '★+1材'), cls: 'z-perf' },
+        { t: 7, lbl: '7°🔥', sub: c.starsPerf + t('★ +Keep\u00a01', '★+1材'), cls: 'z-perf' },
         { t: 8, lbl: '💥8°+', sub: t('1★+1🧂', '爆1★+1🧂'), cls: 'z-bust' }
       ];
 
@@ -2727,7 +2727,7 @@
               '<div>' +
                 '<strong>🔥 ' + t('Cooking: ' + c.nameEn, '正在掌勺：《' + c.nameZh + '》') + '</strong>' +
                 '<div class="wok-dish-sub">' + t(c.dishBonusEn, c.dishBonusZh) +
-                  (w.startedAtBell ? ' · <b>🛎️ +1★</b>' : '') + '</div>' +
+                  (w.startedAtBell ? ' · <b>🛎️ 5°/6° +3★, 7° +2★</b>' : '') + '</div>' +
               '</div>' +
             '</div>' +
             lastRollBadge +
