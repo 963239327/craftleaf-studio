@@ -204,7 +204,7 @@
   <script src="../assets/monetization-sdk.js"></script>
   <script>
     if (window.CraftLeafSDK) {
-      var lang = (localStorage.getItem('craftleaf_lang') === 'zh') ? 'zh' : 'en';
+      var lang = 'en'; try { if (localStorage.getItem('craftleaf_lang') === 'zh') lang = 'zh'; } catch (_e) {}
       window.CraftLeafSDK.renderAffiliateBar(document.getElementById('seoAffiliateMount'), 'print-craft', lang);
     }
     (function() {

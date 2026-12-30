@@ -122,6 +122,8 @@
       lblHaveKey: 'Already have a Gumroad License Key?',
       btnActivateKey: 'Activate Pro',
       btnPrintFree1Sheet: 'Or Print Free Single Front Sheet (Page 1 Only)',
+      keySessionOnly: 'Pro unlocked for this visit. This browser is not saving site data, so keep your key and enter it again next time.',
+      keyNoSdk: 'Activation did not load. Reload the page and try again.',
       keySuccess: '✅ License verified! All Pro batch, duplex calibration & 3D features are permanently unlocked.',
       keyInvalid: '❌ Invalid license key checksum. Check format XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX.',
       freeBadgeNote: 'Free Tier: 1 Front Sheet unlimited prints · Pro ($9): Unlimited Batch + Duplex Calibration + 3D Tuckbox'
@@ -239,6 +241,8 @@
       lblHaveKey: '已获取 Gumroad License Key 许可证密钥？在此粘贴立即解锁：',
       btnActivateKey: '立即激活专业版',
       btnPrintFree1Sheet: '先免费打印单页正面（仅导出第 1 页正面）',
+      keySessionOnly: 'Pro 已在本次打开期间激活。此浏览器无法保存本站数据，请保留激活码，下次打开时重新输入。',
+      keyNoSdk: '激活组件未能加载，请刷新页面后重试。',
       keySuccess: '✅ 激活码校验通过！批量多页、双面毫米校准与 3D 立牌卡盒导出已永久解锁。',
       keyInvalid: '❌ 激活码格式或校验和无效，请核对 XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX。',
       freeBadgeNote: '免费版：单页正面高清拼版与共线裁切线永久免费 · Pro版：解锁无限批量分页 + 双面偏移校准 + 3D立牌卡盒'
@@ -1137,10 +1141,12 @@
     if ($('freeFallbackPrintBtn')) {
       $('freeFallbackPrintBtn').style.display = (showFreeSingleSheetFallback && state.workspaceTab === 'cards') ? 'inline-flex' : 'none';
     }
-    if ($('licenseStatusMsg')) {
-      $('licenseStatusMsg').textContent = isProUnlocked() ? t('keySuccess') : '';
+    function showUnlockedState() {
+      $('licenseStatusMsg').textContent = isProUnlocked() ? t(window.CraftLeafSDK && CraftLeafSDK.hasUnsavedLicense() ? 'keySessionOnly' : 'keySuccess') : '';
       $('licenseStatusMsg').style.color = '#059669';
     }
+    if (window.CraftLeafSDK) CraftLeafSDK.renderStorageNotice($('modalBuyProLink').parentNode, state.lang, showUnlockedState);
+    showUnlockedState();
     modal.classList.add('open');
     setTimeout(function () {
       if ($('licenseKeyInput')) $('licenseKeyInput').focus();
@@ -2246,14 +2252,18 @@
     });
     $('activateKeyBtn').addEventListener('click', function () {
       var raw = $('licenseKeyInput').value;
-      if (!window.CraftLeafSDK) return;
+      if (!window.CraftLeafSDK) {
+        $('licenseStatusMsg').textContent = t('keyNoSdk');
+        $('licenseStatusMsg').style.color = '#dc2626';
+        return;
+      }
       CraftLeafSDK.verifyLicense(PRODUCT_ID, raw, { keyPrefix: KEY_PREFIX }).then(function (res) {
         var msgEl = $('licenseStatusMsg');
         if (res && res.valid) {
-          msgEl.textContent = t('keySuccess');
+          msgEl.textContent = t(res.persisted ? 'keySuccess' : 'keySessionOnly');
           msgEl.style.color = '#059669';
           renderAll();
-          setTimeout(closeProModal, 1100);
+          if (res.persisted) setTimeout(closeProModal, 1100);
         } else if (res && res.reason === 'network_error') {
           msgEl.textContent = state.lang === 'zh' ? '网络不可用，请联网后验证 Gumroad 密钥。' : 'Network offline — reconnect to verify Gumroad key.';
           msgEl.style.color = '#dc2626';

@@ -36,6 +36,8 @@
   // Strictly private in-memory verification map — never exported, never serialized as proof.
   var verifiedSessionSlots = Object.create(null);
   var bootReverifyPromise = null;
+  // Keys verified in this visit that storage refused, so a retry can save them. Never exported.
+  var unsavedLicenseKeys = Object.create(null);
 
   function getConfig() {
     return root.CRAFTLEAF_MONETIZATION || {
@@ -68,33 +70,63 @@
     }
   }
 
+  // With site data blocked, reading window.localStorage itself throws, so even a typeof check must be guarded.
+  function getStorage() {
+    try {
+      return (typeof localStorage !== 'undefined' && localStorage) || null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  // Probes with a value longer than a licence record, so a nearly full storage counts as unavailable.
+  function canSaveLicense() {
+    var store = getStorage();
+    if (!store) return false;
+    var probe = CACHE_PREFIX + 'probe';
+    try {
+      store.setItem(probe, new Array(513).join('x'));
+      return true;
+    } catch (_e) {
+      return false;
+    } finally {
+      try { store.removeItem(probe); } catch (_e2) {}
+    }
+  }
+
   function purgeLegacyStorage() {
-    if (typeof localStorage === 'undefined' || !localStorage) return;
+    var store = getStorage();
+    if (!store) return;
     try {
       var knownSlots = ['allAccessPass', 'idPhotoPro', 'invoicePro', 'cardsheetPro', 'cleanPrintPro', 'pasteShieldPro'];
       for (var i = 0; i < LEGACY_PREFIXES.length; i++) {
         for (var j = 0; j < knownSlots.length; j++) {
-          localStorage.removeItem(LEGACY_PREFIXES[i] + knownSlots[j]);
+          store.removeItem(LEGACY_PREFIXES[i] + knownSlots[j]);
         }
       }
     } catch (_e) {}
   }
 
   function writeCachedLicenseKey(slot, permalink, trimmedKey) {
-    if (typeof localStorage === 'undefined' || !localStorage) return;
+    var record = JSON.stringify({ slot: slot, permalink: permalink, licenseKey: trimmedKey });
+    var store = getStorage();
     try {
-      localStorage.setItem(CACHE_PREFIX + slot, JSON.stringify({
-        slot: slot,
-        permalink: permalink,
-        licenseKey: trimmedKey
-      }));
+      if (store) {
+        store.setItem(CACHE_PREFIX + slot, record);
+        delete unsavedLicenseKeys[slot];
+        return true;
+      }
     } catch (_e) {}
+    unsavedLicenseKeys[slot] = { permalink: permalink, licenseKey: trimmedKey };
+    return false;
   }
 
   function removeCachedLicenseKey(slot) {
-    if (typeof localStorage === 'undefined' || !localStorage) return;
+    delete unsavedLicenseKeys[slot];
+    var store = getStorage();
+    if (!store) return;
     try {
-      localStorage.removeItem(CACHE_PREFIX + slot);
+      store.removeItem(CACHE_PREFIX + slot);
     } catch (_e) {}
   }
 
@@ -156,9 +188,9 @@
       }
       if (primary.valid) {
         verifiedSessionSlots[productId] = true;
-        writeCachedLicenseKey(productId, permalink, trimmed);
+        var saved = writeCachedLicenseKey(productId, permalink, trimmed);
         emitLicenseUpdated(productId, true);
-        return { valid: true, mode: 'gumroad', slot: productId };
+        return { valid: true, mode: 'gumroad', slot: productId, persisted: saved };
       }
 
       if (permalink !== allAccessPermalink) {
@@ -171,9 +203,9 @@
         }
         if (fallbackAll.valid) {
           verifiedSessionSlots.allAccessPass = true;
-          writeCachedLicenseKey('allAccessPass', allAccessPermalink, trimmed);
+          var savedAll = writeCachedLicenseKey('allAccessPass', allAccessPermalink, trimmed);
           emitLicenseUpdated('allAccessPass', true);
-          return { valid: true, mode: 'gumroad', slot: 'allAccessPass' };
+          return { valid: true, mode: 'gumroad', slot: 'allAccessPass', persisted: savedAll };
         }
       }
       return { valid: false, reason: 'invalid' };
@@ -184,7 +216,8 @@
 
   async function reverifyStoredLicenses() {
     purgeLegacyStorage();
-    if (typeof localStorage === 'undefined' || !localStorage || typeof fetch !== 'function') {
+    var store = getStorage();
+    if (!store || typeof fetch !== 'function') {
       return { checked: 0, unlocked: 0 };
     }
     var cfg = getConfig();
@@ -196,7 +229,7 @@
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
       var raw = null;
-      try { raw = localStorage.getItem(CACHE_PREFIX + slot); } catch (_e) { raw = null; }
+      try { raw = store.getItem(CACHE_PREFIX + slot); } catch (_e) { raw = null; }
       if (!raw) continue;
 
       var parsed = null;
@@ -238,6 +271,60 @@
   function isUnlocked(productId) {
     if (!productId) return false;
     return Boolean(verifiedSessionSlots[productId] || verifiedSessionSlots.allAccessPass);
+  }
+
+  function hasUnsavedLicense() {
+    return Object.keys(unsavedLicenseKeys).length > 0;
+  }
+
+  // Saves the keys verified in this visit once storage works again. True when nothing is left unsaved.
+  function retrySaveLicenses() {
+    if (!canSaveLicense()) return false;
+    return Object.keys(unsavedLicenseKeys).every(function (slot) {
+      var rec = unsavedLicenseKeys[slot];
+      return writeCachedLicenseKey(slot, rec.permalink, rec.licenseKey);
+    });
+  }
+
+  /**
+   * Says above a dialog's buy buttons that this browser cannot remember a licence key, with a Try again button.
+   * Call on every open: it replaces an earlier notice and shows nothing while keys can be saved.
+   */
+  function renderStorageNotice(beforeEl, lang, onSaved) {
+    if (!beforeEl || !beforeEl.parentNode || typeof document === 'undefined') return;
+    var parent = beforeEl.parentNode;
+    var old = parent.querySelector('[data-craftleaf-storage-notice]');
+    if (old) parent.removeChild(old);
+    var alreadySaved = !hasUnsavedLicense() && Object.keys(verifiedSessionSlots).some(function (slot) { return verifiedSessionSlots[slot]; });
+    if (alreadySaved || retrySaveLicenses()) return;
+
+    var isZh = lang === 'zh';
+    var box = document.createElement('div');
+    box.setAttribute('data-craftleaf-storage-notice', '');
+    box.style.cssText = 'margin:12px 0;padding:10px 12px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5;';
+    var text = document.createElement('div');
+    text.setAttribute('role', 'status');
+    text.textContent = isZh
+      ? '此浏览器无法保存本站数据（被禁用或空间已满）。Pro 仍可激活，但只在本次打开期间有效，下次打开需要重新输入激活码。如需记住激活码，请先允许本站保存数据或清理空间，再点“重试”。'
+      : 'This browser is not saving data for this site (blocked or full). Pro still activates, but only until you close or reload this page; you would enter your key again next time. To have it remembered, allow site data or free up space, then try again.';
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = isZh ? '重试' : 'Try again';
+    retry.style.cssText = 'margin-top:8px;min-height:44px;padding:8px 16px;border:1px solid #b45309;border-radius:8px;background:#ffffff;color:#78350f;font:inherit;font-weight:600;cursor:pointer;';
+    retry.addEventListener('click', function () {
+      if (retrySaveLicenses()) {
+        text.textContent = isZh ? '现在可以保存了，激活码会被记住。' : 'Saving works now. Your key will be remembered.';
+        box.removeChild(retry);
+        if (onSaved) onSaved();
+      } else {
+        text.textContent = isZh
+          ? '仍然无法保存。请在浏览器设置中允许本站保存数据（或清理空间），然后刷新页面再试。'
+          : 'Still not saving. Allow site data for this site in your browser settings (or free up space), then reload this page.';
+      }
+    });
+    box.appendChild(text);
+    box.appendChild(retry);
+    parent.insertBefore(box, beforeEl);
   }
 
   function buildAmazonUrl(rawUrl, assocTag) {
@@ -361,7 +448,7 @@
   }
 
   function captureIncomingUtm() {
-    if (typeof location === 'undefined' || !location.search || typeof sessionStorage === 'undefined' || !sessionStorage) return;
+    if (typeof location === 'undefined' || !location.search) return;
     try {
       var sp = parseQueryMap(location.search);
       var src = sp.utm_source;
@@ -388,9 +475,7 @@
       var params = parseQueryMap(qPart);
 
       var stored = null;
-      if (typeof sessionStorage !== 'undefined' && sessionStorage) {
-        try { stored = JSON.parse(sessionStorage.getItem(UTM_SESSION_KEY) || 'null'); } catch (_e) {}
-      }
+      try { stored = JSON.parse(sessionStorage.getItem(UTM_SESSION_KEY) || 'null'); } catch (_e) {}
       if (!params.utm_source) params.utm_source = (stored && stored.utm_source) || 'craftleaf-portal';
       if (!params.utm_medium) params.utm_medium = (stored && stored.utm_medium) || 'web';
       if (stored && stored.utm_campaign && !params.utm_campaign) params.utm_campaign = stored.utm_campaign;
@@ -682,6 +767,10 @@
     reverifyStoredLicenses: reverifyStoredLicenses,
     getBootVerification: function () { return bootReverifyPromise; },
     isUnlocked: isUnlocked,
+    canSaveLicense: canSaveLicense,
+    hasUnsavedLicense: hasUnsavedLicense,
+    retrySaveLicenses: retrySaveLicenses,
+    renderStorageNotice: renderStorageNotice,
     getConfig: getConfig,
     renderAffiliateBar: renderAffiliateBar,
     openTipModal: openTipModal,

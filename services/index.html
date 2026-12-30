@@ -2058,7 +2058,7 @@ var DepositAppendixCore = (function () {
       msgEl.style.color = '#93c5fd';
       var res = await window.CraftLeafSDK.verifyLicense(slot, raw);
       if (res && res.valid) {
-        msgEl.textContent = '✓ 激活成功！预览水印已移除，现在可无限次导出无水印高清矢量 PDF 与 1080×1080 促销方图！';
+        msgEl.textContent = '✓ 激活成功！预览水印已移除，现在可无限次导出无水印高清矢量 PDF 与 1080×1080 促销方图！' + (res.persisted ? '' : ' 此浏览器无法保存本站数据，下次打开需重新输入激活码。');
         msgEl.style.color = '#6ee7b7';
         renderMenuSheet();
         renderSocialStudio();

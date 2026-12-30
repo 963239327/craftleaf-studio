@@ -228,6 +228,8 @@
       verifyBtn: 'Activate',
       keyPlaceholder: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
       msgInvalid: 'Invalid or refunded Gumroad License Key (expected XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX).',
+      msgSessionOnly: 'Pro unlocked for this visit. This browser is not saving site data, so keep your key and enter it again next time.',
+      msgNoSdk: 'Activation did not load. Reload the page and try again.',
       msgSuccess: 'Pro Unlocked! Watermarks removed — enjoy unlimited 4×6" & A4 print sheets.',
       guideTop: 'CROWN / TOP OF HAIR',
       guideEye: 'EYE LINE',
@@ -305,6 +307,8 @@
       verifyBtn: '立即激活',
       keyPlaceholder: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
       msgInvalid: 'Gumroad 密钥无效或已退款，请核对订单回执上的 License Key (XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX)。',
+      msgSessionOnly: 'Pro 已在本次打开期间激活。此浏览器无法保存本站数据，请保留激活码，下次打开时重新输入。',
+      msgNoSdk: '激活组件未能加载，请刷新页面后重试。',
       msgSuccess: 'Pro 激活成功！拼版预览水印已全部移除，可无限导出高清冲印版。',
       guideTop: '头顶发际最高点区',
       guideEye: '双眼水平线区',
@@ -1381,6 +1385,9 @@
     $('proModal').classList.add('open');
     $('licenseMsg').textContent = '';
     $('licenseMsg').className = 'modal-msg';
+    if (root.CraftLeafSDK) {
+      root.CraftLeafSDK.renderStorageNotice($('buyProCta').parentNode, state.lang, function () { $('licenseMsg').textContent = ''; });
+    }
     setTimeout(function () {
       $('licenseKeyInput').focus();
     }, 50);
@@ -1501,7 +1508,8 @@
         state.presetKey = resolvePresetKey(params.get('preset'));
         state.bgColor = PRESETS[state.presetKey].bgDefault;
       }
-      var savedLang = localStorage.getItem('craftleaf_lang');
+      var savedLang = null;
+      try { savedLang = localStorage.getItem('craftleaf_lang'); } catch (_e2) {}
       if (params.get('lang') === 'zh' || params.get('lang') === 'en') {
         state.lang = params.get('lang');
       } else if (savedLang === 'zh' || savedLang === 'en') {
@@ -1806,14 +1814,18 @@
       var raw = $('licenseKeyInput').value;
       var msgEl = $('licenseMsg');
       var dict = I18N[state.lang];
-      if (!root.CraftLeafSDK) return;
+      if (!root.CraftLeafSDK) {
+        msgEl.textContent = dict.msgNoSdk;
+        msgEl.className = 'modal-msg err';
+        return;
+      }
       var res = await root.CraftLeafSDK.verifyLicense('idPhotoPro', raw);
       if (res && res.valid) {
-        msgEl.textContent = dict.msgSuccess;
+        msgEl.textContent = res.persisted ? dict.msgSuccess : dict.msgSessionOnly;
         msgEl.className = 'modal-msg ok';
         updateProUI();
         refreshAllCanvases();
-        setTimeout(closeUnlockModal, 1100);
+        if (res.persisted) setTimeout(closeUnlockModal, 1100);
       } else if (res && res.reason === 'network_error') {
         msgEl.textContent = state.lang === 'zh' ? '网络连接失败，请联网后验证 Gumroad 许可证密钥。' : 'Network unreachable — please connect to verify your Gumroad license key.';
         msgEl.className = 'modal-msg err';

@@ -620,6 +620,7 @@
         var res = await window.CraftLeafSDK.verifyLicense('techInterviewPrep', rawKey);
         if (res && res.valid) {
           msg.textContent = uiZh ? '✅ 激活成功！已解锁全部 3 套主题与去页脚白标导出。' : '✅ Pro License Verified! All 3 themes & white-label export unlocked.';
+          if (!res.persisted) msg.textContent += uiZh ? ' 此浏览器无法保存本站数据，下次打开需重新输入激活码。' : ' This browser is not saving site data, so enter your key again next time.';
           refreshPreviewAndLint();
         } else if (res && res.reason === 'network_error') {
           msg.textContent = uiZh ? '⚠️ 网络连接异常，请联网完成一次性 Gumroad 密钥核验。' : '⚠️ Network error — connect briefly to complete Gumroad license verification.';

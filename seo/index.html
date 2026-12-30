@@ -444,7 +444,7 @@
   <script>
     (function () {
       if (window.CraftLeafSDK) {
-        var lang = (localStorage.getItem('craftleaf_lang') === 'zh') ? 'zh' : 'en';
+        var lang = 'en'; try { if (localStorage.getItem('craftleaf_lang') === 'zh') lang = 'zh'; } catch (_e) {}
         window.CraftLeafSDK.renderAffiliateBar(document.getElementById('seoHubAffiliateMount'), '', lang);
       }
       var input = document.getElementById('hubFilterInput');

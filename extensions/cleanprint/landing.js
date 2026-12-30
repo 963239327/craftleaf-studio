@@ -120,7 +120,8 @@
     var initialLang = 'en';
     try {
       var query = /[?&]lang=(zh|en)\b/.exec(root.location ? root.location.search : '');
-      var saved = localStorage.getItem('cleanprint_web_lang');
+      var saved = null;
+      try { saved = localStorage.getItem('cleanprint_web_lang'); } catch (_e2) {}
       if (query) initialLang = query[1];
       else if (saved === 'zh' || saved === 'en') initialLang = saved;
       else if (typeof navigator !== 'undefined' && /^zh/i.test(navigator.language || '')) initialLang = 'zh';
