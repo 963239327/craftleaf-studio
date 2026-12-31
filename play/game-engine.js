@@ -2524,7 +2524,7 @@
             '<span class="dish-cuisine-tag">' + cuisine.icon + '</span>' +
           '</div>' +
           '<div class="dish-card-mid">' +
-            '<div class="dish-art" data-inspect-btn="' + c.id + '" title="' + t('Click to zoom card details', '点击放大查看卡牌详情') + '">' + SVG_ICONS[c.art] + '</div>' +
+            '<button type="button" class="dish-art" data-inspect-btn="' + c.id + '" aria-label="' + escapeAttr(t('Card details: ', '卡牌详情：') + c.code + ' ' + t(c.nameEn, c.nameZh)) + '" title="' + t('Click to zoom card details', '点击放大查看卡牌详情') + '">' + SVG_ICONS[c.art] + '</button>' +
             '<div class="dish-meta">' +
               '<div class="dish-recipe-row">' + formatRecipeBadges(c.recipe) +
                 (cookInfo.canCook ? '<span class="ready-dot" title="Ready">✓</span>' : '') +
@@ -2559,10 +2559,10 @@
       } else {
         gearsHtml = p.gears.map(function (gid) {
           var gc = CARD_BY_ID[gid];
-          return '<div class="gear-mini-pill" data-inspect-btn="' + gid + '">' +
+          return '<button type="button" class="gear-mini-pill" data-inspect-btn="' + gid + '" aria-label="' + escapeAttr(t('Gear details: ', '厨具详情：') + t(gc.gearNameEn, gc.gearNameZh) + ' ' + t(gc.gearTagEn, gc.gearTagZh)) + '">' +
             '<span>⚙️ ' + t(gc.gearNameEn, gc.gearNameZh) + '</span>' +
             '<b>' + t(gc.gearTagEn, gc.gearTagZh) + '</b>' +
-          '</div>';
+          '</button>';
         }).join('');
       }
 
