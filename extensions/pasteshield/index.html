@@ -413,6 +413,17 @@
     }
 
     /* Screenshots */
+    .demo-video {
+      display: block;
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      margin: 0 auto;
+      background: #0b1020;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .demo-note { color: var(--muted); font-size: 14px; text-align: center; margin-top: 10px; }
     .browser-ext {
       display: grid;
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -690,6 +701,30 @@
       <button class="copy-mini" id="copyExtCmdBtn" type="button">Copy</button>
     </div>
   </header>
+
+  <!-- DEMO: filmed by scripts/promo-video.mjs of pasteshield-secret-sanitizer (#176); nothing loads before Play but the poster -->
+  <section class="section container" id="demo">
+    <div class="section-hdr">
+      <h2>
+        <span data-lang="en">See It Work in Under Two Minutes</span>
+        <span data-lang="zh">不到两分钟看懂怎么用</span>
+      </h2>
+    </div>
+    <div data-lang="en">
+      <video class="demo-video" controls preload="none" playsinline width="1920" height="1080" poster="./pasteshield_demo.jpg" aria-label="PasteShield demo: secrets pasted into an AI chat become placeholders, and the answer shows the real values on your screen only">
+        <source src="./pasteshield_demo.mp4" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="./pasteshield_demo.vtt">
+      </video>
+      <p class="demo-note">Filmed with the real extensions on a demo chat page. Every key is fake, and the narrator is a synthetic (AI) voice.</p>
+    </div>
+    <div data-lang="zh">
+      <video class="demo-video" controls preload="none" playsinline width="1920" height="1080" poster="./pasteshield_demo_zh.jpg" aria-label="PasteShield 演示：粘贴进 AI 聊天的密钥变成占位符，AI 回复里的真实值只显示在你自己的屏幕上">
+        <source src="./pasteshield_demo_zh.mp4" type="video/mp4">
+        <track kind="subtitles" srclang="zh-CN" label="中文" src="./pasteshield_demo_zh.vtt">
+      </video>
+      <p class="demo-note">用真实插件在演示聊天页上录制，密钥都是假的；英文旁白是 AI 合成语音，画面带中文字幕。</p>
+    </div>
+  </section>
 
   <!-- BROWSER EXTENSION: one primary button picked by browser (pasteshield-secret-sanitizer#98) -->
   <section class="section container" id="browser-extension">
@@ -1496,6 +1531,7 @@
         currentLang = currentLang === 'en' ? 'zh' : 'en';
         document.body.classList.toggle('lang-zh', currentLang === 'zh');
         document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        document.querySelectorAll('.demo-video').forEach(function (v) { v.pause(); }); // the other language's film would go on talking unseen
         syncMonetizationLinks();
         renderVaultInspector();
       });
