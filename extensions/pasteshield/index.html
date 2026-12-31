@@ -289,6 +289,8 @@
       padding: 3px 8px;
       border-radius: 5px;
       text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .sb-1 { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
     .sb-2 { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
@@ -687,7 +689,7 @@
 
     <div class="quick-cmd">
       <span>ext install craftleaf-studio.pasteshield-ai-secret-sanitizer</span>
-      <button class="copy-mini" id="copyExtCmdBtn" type="button">Copy</button>
+      <button class="copy-mini" id="copyExtCmdBtn" type="button"><span data-lang="en">Copy</span><span data-lang="zh">复制</span></button>
     </div>
   </header>
 
@@ -776,7 +778,7 @@
               <span data-lang="en">1. Raw Snippet / .env / Log</span>
               <span data-lang="zh">1. 原始代码 / .env / 日志</span>
             </h3>
-            <span class="step-badge sb-1">LOCAL ONLY</span>
+            <span class="step-badge sb-1"><span data-lang="en">LOCAL ONLY</span><span data-lang="zh">仅限本地</span></span>
           </div>
           <textarea class="code-area" id="rawInputArea" aria-labelledby="rawInputLabel" spellcheck="false"></textarea>
           <div class="pg-actions">
@@ -798,7 +800,7 @@
               <span data-lang="en">2. Masked Prompt: Check It Before Sending</span>
               <span data-lang="zh">2. 脱敏后的提示词：发送前请检查</span>
             </h3>
-            <span class="step-badge sb-2">MASKED</span>
+            <span class="step-badge sb-2"><span data-lang="en">MASKED</span><span data-lang="zh">已打码</span></span>
           </div>
           <textarea class="code-area" id="sanitizedOutputArea" aria-labelledby="sanitizedOutputLabel" spellcheck="false" readonly></textarea>
           <div class="pg-actions">
@@ -820,7 +822,7 @@
               <span data-lang="en">3. AI Reply → 1-Click Local Restore</span>
               <span data-lang="zh">3. AI 代码回复 → 一键本地还原</span>
             </h3>
-            <span class="step-badge sb-3">REVERSIBLE</span>
+            <span class="step-badge sb-3"><span data-lang="en">REVERSIBLE</span><span data-lang="zh">可还原</span></span>
           </div>
           <textarea class="code-area" id="restoreTestArea" aria-labelledby="restoreTestLabel" spellcheck="false"></textarea>
           <div class="pg-actions">
@@ -963,28 +965,28 @@
             <span data-lang="zh">📄 1 页原理示例 PDF</span>
           </a>
         </div>
-        <div class="vault-counter" id="mcStatusBadge">🔗 3/3 Join Keys Matched · 8 Leading-Zero Cells Preserved</div>
+        <div class="vault-counter" id="mcStatusBadge"><span data-lang="en">🔗 3/3 Join Keys Matched · 9 Leading-Zero Cells Preserved</span><span data-lang="zh">🔗 3/3 个关联键匹配 · 保留 9 个带前导零的单元格</span></div>
       </div>
 
       <div class="pg-grid">
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="mcCustOutLabel"><span data-lang="en">1. customers_masked.csv</span><span data-lang="zh">1. customers_masked.csv（客户脱敏表）</span></h3>
-            <span class="step-badge sb-2">0 PII</span>
+            <span class="step-badge sb-2"><span data-lang="en">0 PII</span><span data-lang="zh">0 个人信息</span></span>
           </div>
           <textarea class="code-area" id="mcCustOut" aria-labelledby="mcCustOutLabel" readonly spellcheck="false" style="min-height:145px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="mcOrdOutLabel"><span data-lang="en">2. orders_masked.csv (Same Join Token)</span><span data-lang="zh">2. orders_masked.csv（外键 Token 完全一致）</span></h3>
-            <span class="step-badge sb-2">JOIN SAFE</span>
+            <span class="step-badge sb-2"><span data-lang="en">JOIN SAFE</span><span data-lang="zh">可关联</span></span>
           </div>
           <textarea class="code-area" id="mcOrdOut" aria-labelledby="mcOrdOutLabel" readonly spellcheck="false" style="min-height:145px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="mcRestoreOutLabel"><span data-lang="en">3. Local AI Cohort Output → Restored CSV</span><span data-lang="zh">3. AI 返回汇总表 → 本地还原真实 ID 与姓名</span></h3>
-            <span class="step-badge sb-3">LOCAL KEY</span>
+            <span class="step-badge sb-3"><span data-lang="en">LOCAL KEY</span><span data-lang="zh">本地密钥表</span></span>
           </div>
           <textarea class="code-area" id="mcRestoreOut" aria-labelledby="mcRestoreOutLabel" readonly spellcheck="false" style="min-height:145px;"></textarea>
         </div>
@@ -1020,28 +1022,28 @@
             <span data-lang="zh">📄 1 页 HAR 脱敏原理示例 PDF</span>
           </a>
         </div>
-        <div class="vault-counter" id="harStatusBadge">🛡️ 16 Secrets Scrubbed · 5 Static Assets Pruned (-85.6%)</div>
+        <div class="vault-counter" id="harStatusBadge"><span data-lang="en">🛡️ 16 Secrets Scrubbed · 5 Static Assets Pruned (-85.6%)</span><span data-lang="zh">🛡️ 已清除 16 处密钥 · 删去 5 个静态资源（-85.6%）</span></div>
       </div>
 
       <div class="pg-grid">
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="harChromeLeakOutLabel"><span data-lang="en">1. Chrome "Export HAR (sanitized)" Leaks</span><span data-lang="zh">1. Chrome 默认脱敏导出仍残留风险</span></h3>
-            <span class="step-badge sb-1">3 LEAKS</span>
+            <span class="step-badge sb-1"><span data-lang="en">3 LEAKS</span><span data-lang="zh">3 处泄漏</span></span>
           </div>
           <textarea class="code-area" id="harChromeLeakOut" aria-labelledby="harChromeLeakOutLabel" readonly spellcheck="false" style="min-height:160px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="harDigestOutLabel"><span data-lang="en">2. PasteShield Clean LLM API Digest (.md)</span><span data-lang="zh">2. PasteShield 精简 AI 排障摘要 (.md)</span></h3>
-            <span class="step-badge sb-2">MASKED</span>
+            <span class="step-badge sb-2"><span data-lang="en">MASKED</span><span data-lang="zh">已打码</span></span>
           </div>
           <textarea class="code-area" id="harDigestOut" aria-labelledby="harDigestOutLabel" readonly spellcheck="false" style="min-height:160px;"></textarea>
         </div>
         <div class="pg-col">
           <div class="pg-col-hdr">
             <h3 id="harManifestOutLabel"><span data-lang="en">3. Redaction Manifest (Consistent Tokens)</span><span data-lang="zh">3. 脱敏清单（跨请求 Token 一致）</span></h3>
-            <span class="step-badge sb-3">LOCAL RAM</span>
+            <span class="step-badge sb-3"><span data-lang="en">LOCAL RAM</span><span data-lang="zh">本地内存</span></span>
           </div>
           <textarea class="code-area" id="harManifestOut" aria-labelledby="harManifestOutLabel" readonly spellcheck="false" style="min-height:160px;"></textarea>
         </div>
@@ -1115,17 +1117,17 @@
     <div class="pricing-grid">
       <div class="price-card">
         <div>
-          <h3>Free Community</h3>
+          <h3><span data-lang="en">Free Community</span><span data-lang="zh">Free Community 免费版</span></h3>
           <div class="price-tag">$0</div>
           <div class="price-sub">
             <span data-lang="en">Free forever · MIT Open Core</span>
             <span data-lang="zh">永久免费 · 零门槛使用</span>
           </div>
           <ul class="feat-list">
-            <li>✓ Built-in Secret &amp; PII Detectors</li>
-            <li>✓ Deterministic <code>&lt;OPENAI_KEY_1&gt;</code> Placeholders</li>
-            <li>✓ <strong>1-Hotkey Paste &amp; Auto-Unmask AI Reply</strong> (<code>Cmd+Alt+V</code>)</li>
-            <li>✓ <strong>Live Masked Hover Preview</strong> over <code>&lt;CATEGORY_N&gt;</code> tokens</li>
+            <li><span data-lang="en">✓ Built-in Secret &amp; PII Detectors</span><span data-lang="zh">✓ 内置密钥与个人信息识别</span></li>
+            <li><span data-lang="en">✓ Deterministic <code>&lt;OPENAI_KEY_1&gt;</code> Placeholders</span><span data-lang="zh">✓ 稳定的 <code>&lt;OPENAI_KEY_1&gt;</code> 占位符：同一个值始终对应同一个编号</span></li>
+            <li><span data-lang="en">✓ <strong>1-Hotkey Paste &amp; Auto-Unmask AI Reply</strong> (<code>Cmd+Alt+V</code>)</span><span data-lang="zh">✓ <strong>一个快捷键粘贴 AI 回复，并自动还原真实值</strong>（<code>Cmd+Alt+V</code>）</span></li>
+            <li><span data-lang="en">✓ <strong>Live Masked Hover Preview</strong> over <code>&lt;CATEGORY_N&gt;</code> tokens</span><span data-lang="zh">✓ <strong>悬停预览</strong>：鼠标停在 <code>&lt;CATEGORY_N&gt;</code> 占位符上，即可查看打码后的值</span></li>
           </ul>
         </div>
         <a class="btn btn-secondary" href="#install">
@@ -1136,20 +1138,20 @@
 
       <div class="price-card featured">
         <div>
-          <h3>PasteShield Pro &amp; Team Pack</h3>
-          <div class="price-tag" id="proPriceDisplay">$9 <span style="font-size:15px;font-weight:600;color:#94a3b8;">Solo · $29 5-Seat Team</span></div>
+          <h3><span data-lang="en">PasteShield Pro &amp; Team Pack</span><span data-lang="zh">PasteShield Pro 与团队包</span></h3>
+          <div class="price-tag" id="proPriceDisplay">$9 <span style="font-size:15px;font-weight:600;color:#94a3b8;"><span data-lang="en">Solo · $29 5-Seat Team</span><span data-lang="zh">个人版 · $29 5 人团队版</span></span></div>
           <div class="price-sub">
             <span data-lang="en">One-time payment · Lifetime Gumroad License Key · Works in VS Code, Cursor, CLI, Official MCP, Web &amp; the Chrome and Edge extension</span>
             <span data-lang="zh">一次买断 · Gumroad 激活密钥 · 通用于 VS Code / Cursor / CLI / 官方 MCP / 网页版 / Chrome 与 Edge 插件</span>
           </div>
           <ul class="feat-list">
-            <li>✓ Everything in Free Community</li>
-            <li>✓ <strong>Custom Regex &amp; Company Domain Rules</strong> (<code>*.corp.internal</code> → <code>&lt;COMPANY_DOMAIN_1&gt;</code>), also in the browser extension for AI chat pages</li>
-            <li>✓ <strong>Team <code>.pasteshield.json</code> Policy &amp; Git <code>pre-commit</code> Secret Gate</strong></li>
-            <li>✓ <strong>Export Multi-File Sanitized AI Markdown Context Pack</strong> across tabs/folders</li>
-            <li>✓ <strong>Offline Multi-Table CSV Pseudonymizer Studio</strong> (consistent cross-file join keys, leading-zero guard &amp; local AI table unmasker)</li>
-            <li>✓ <strong>Offline HAR Sanitizer &amp; Static-Asset Slimmer Studio</strong> (scrubs <code>X-API-Key</code>, query &amp; JSON tokens, prunes base64 bloat, exports clean <code>.har</code> + LLM trace)</li>
-            <li>✓ Instant Gumroad License Key Unlock (100% of code &amp; secrets remain in local RAM)</li>
+            <li><span data-lang="en">✓ Everything in Free Community</span><span data-lang="zh">✓ 包含免费版的全部功能</span></li>
+            <li><span data-lang="en">✓ <strong>Custom Regex &amp; Company Domain Rules</strong> (<code>*.corp.internal</code> → <code>&lt;COMPANY_DOMAIN_1&gt;</code>), also in the browser extension for AI chat pages</span><span data-lang="zh">✓ <strong>自定义正则与企业域名规则</strong>（<code>*.corp.internal</code> → <code>&lt;COMPANY_DOMAIN_1&gt;</code>），在 AI 聊天网页的浏览器插件里同样生效</span></li>
+            <li><span data-lang="en">✓ <strong>Team <code>.pasteshield.json</code> Policy &amp; Git <code>pre-commit</code> Secret Gate</strong></span><span data-lang="zh">✓ <strong>团队 <code>.pasteshield.json</code> 策略与 Git <code>pre-commit</code> 密钥拦截</strong></span></li>
+            <li><span data-lang="en">✓ <strong>Export Multi-File Sanitized AI Markdown Context Pack</strong> across tabs/folders</span><span data-lang="zh">✓ <strong>把多个标签页或文件夹脱敏后导出为一份 AI Markdown 上下文包</strong></span></li>
+            <li><span data-lang="en">✓ <strong>Offline Multi-Table CSV Pseudonymizer Studio</strong> (consistent cross-file join keys, leading-zero guard &amp; local AI table unmasker)</span><span data-lang="zh">✓ <strong>离线多表 CSV 假名化工具</strong>（跨文件关联键保持一致、保留前导零、在本地还原 AI 返回的表格）</span></li>
+            <li><span data-lang="en">✓ <strong>Offline HAR Sanitizer &amp; Static-Asset Slimmer Studio</strong> (scrubs <code>X-API-Key</code>, query &amp; JSON tokens, prunes base64 bloat, exports clean <code>.har</code> + LLM trace)</span><span data-lang="zh">✓ <strong>离线 HAR 脱敏与静态资源瘦身工具</strong>（清除 <code>X-API-Key</code>、查询参数和 JSON 里的令牌，删去 base64 冗余内容，导出干净的 <code>.har</code> 和给 AI 看的请求记录）</span></li>
+            <li><span data-lang="en">✓ Instant Gumroad License Key Unlock (100% of code &amp; secrets remain in local RAM)</span><span data-lang="zh">✓ 输入 Gumroad 授权码立即解锁（代码与密钥 100% 只留在本地内存）</span></li>
           </ul>
         </div>
         <div style="display:flex;flex-direction:column;gap:9px;">
@@ -1560,9 +1562,12 @@
           'customer_id,name,total_paid_usd,orders_count\n' +
           tok1 + ',NAME_001,204.50,2\n' +
           tok2 + ',NAME_002,42.75,1\n';
-        document.getElementById('mcStatusBadge').textContent =
-          '🔗 ' + lastMc.joinIntegrity.groups[0].sharedKeysAcrossTables + '/3 Join Keys Matched · ' +
-          lastMc.joinIntegrity.leadingZeroCellsPreserved + ' Leading-Zero Cells Preserved';
+        var matched = lastMc.joinIntegrity.groups[0].sharedKeysAcrossTables;
+        var zeros = lastMc.joinIntegrity.leadingZeroCellsPreserved;
+        document.querySelector('#mcStatusBadge [data-lang="en"]').textContent =
+          '🔗 ' + matched + '/3 Join Keys Matched · ' + zeros + ' Leading-Zero Cells Preserved';
+        document.querySelector('#mcStatusBadge [data-lang="zh"]').textContent =
+          '🔗 ' + matched + '/3 个关联键匹配 · 保留 ' + zeros + ' 个带前导零的单元格';
       }
 
       function renderRestoredPreview() {
@@ -1616,9 +1621,12 @@
           res.manifest.map(function (m) {
             return '[#' + m.entryIndex + ' ' + m.method + '] ' + m.location + '.' + m.field + ' -> ' + m.token;
           }).join('\n');
-        document.getElementById('harStatusBadge').textContent =
+        document.querySelector('#harStatusBadge [data-lang="en"]').textContent =
           '🛡️ ' + res.stats.totalRedactions + ' Secrets Scrubbed · ' +
           res.stats.prunedStaticEntries + ' Static Assets Pruned (-' + res.stats.harReductionPct + '%)';
+        document.querySelector('#harStatusBadge [data-lang="zh"]').textContent =
+          '🛡️ 已清除 ' + res.stats.totalRedactions + ' 处密钥 · 删去 ' +
+          res.stats.prunedStaticEntries + ' 个静态资源（-' + res.stats.harReductionPct + '%）';
       }
       var btn = document.getElementById('harRunScrubBtn');
       if (btn) btn.addEventListener('click', renderHarDemo);
