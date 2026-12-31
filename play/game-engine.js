@@ -942,6 +942,12 @@
   /* ==========================================================================
    * 6. APPLY ACTION (Central Validated Reducer)
    * ========================================================================== */
+  // Heat moves only by the change in the roll, so cooling used since that roll still counts (BoardGames#168)
+  function changeLastRoll(w, delta) {
+    w.temp = Math.max(2, w.temp + delta - w.lastRoll.delta);
+    w.lastRoll.delta = delta;
+  }
+
   function finishWokCooking(state, outcome) {
     // outcome: 'plate' | 'bust'
     var w = state.wok;
@@ -1444,7 +1450,7 @@
           temp: startTemp,
           usedGears: usedGears,
           borrowedOpponentGear: borrowedOpponentGear,
-          lastRoll: { type: 'blazing', face: firstFace, delta: firstFace, prevTemp: 1 },
+          lastRoll: { type: 'blazing', face: firstFace, delta: firstFace },
           rolls: [{ labelEn: '1st Blazing', labelZh: '首投猛火', face: firstFace, delta: firstFace, tempAfter: startTemp }]
         };
 
@@ -1478,7 +1484,7 @@
         var bFace = state.rng.rollD6();
         var prevT = w.temp;
         w.temp = prevT + bFace;
-        w.lastRoll = { type: 'blazing', face: bFace, delta: bFace, prevTemp: prevT };
+        w.lastRoll = { type: 'blazing', face: bFace, delta: bFace };
         w.rolls.push({ labelEn: 'Blazing', labelZh: '猛火追投', face: bFace, delta: bFace, tempAfter: w.temp });
         addLog(
           state,
@@ -1495,7 +1501,7 @@
         var sDelta = sFace <= 3 ? 1 : 2;
         var prevSim = w.temp;
         w.temp = prevSim + sDelta;
-        w.lastRoll = { type: 'simmer', face: sFace, delta: sDelta, prevTemp: prevSim };
+        w.lastRoll = { type: 'simmer', face: sFace, delta: sDelta };
         w.rolls.push({ labelEn: 'Simmer (-1🧂)', labelZh: '小火骰(-1🧂)', face: sFace, delta: sDelta, tempAfter: w.temp });
         addLog(
           state,
@@ -1545,16 +1551,13 @@
           var kFace = state.rng.rollD6();
           var kDelta = kFace <= 3 ? 1 : 2;
           w.temp = oldT + kDelta;
-          w.lastRoll = { type: 'simmer', face: kFace, delta: kDelta, prevTemp: oldT };
+          w.lastRoll = { type: 'simmer', face: kFace, delta: kDelta };
         } else if (gid === 4 && w.lastRoll) {
           w.usedGears[4] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
-          var baseT = w.lastRoll.prevTemp;
-          var rType = w.lastRoll.type;
           var rFace = state.rng.rollD6();
-          var rDelta = rType === 'simmer' ? (rFace <= 3 ? 1 : 2) : rFace;
-          w.temp = baseT + rDelta;
-          w.lastRoll = { type: rType, face: rFace, delta: rDelta, prevTemp: baseT };
+          changeLastRoll(w, w.lastRoll.type === 'simmer' ? (rFace <= 3 ? 1 : 2) : rFace);
+          w.lastRoll.face = rFace;
         } else if (gid === 6 && (w.temp === 4 || w.temp === 6)) {
           w.usedGears[6] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
@@ -1563,8 +1566,7 @@
         } else if (gid === 7 && w.lastRoll && (w.lastRoll.face === 1 || w.lastRoll.face === 6) && w.lastRoll.delta !== 2) {
           w.usedGears[7] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
-          w.temp = w.lastRoll.prevTemp + 2;
-          w.lastRoll.delta = 2;
+          changeLastRoll(w, 2);
         } else if (gid === 8 && w.lastRoll && w.temp >= 3) {
           var coolAmt = action.amount === 2 ? 2 : 1;
           w.usedGears[8] = true;
@@ -1578,9 +1580,7 @@
           var adj = action.adj === -1 ? -1 : 1;
           w.usedGears[12] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
-          var adjDelta = w.lastRoll.delta + adj;
-          w.temp = Math.max(2, w.lastRoll.prevTemp + adjDelta);
-          w.lastRoll.delta = adjDelta;
+          changeLastRoll(w, w.lastRoll.delta + adj);
         } else {
           return state;
         }
@@ -2014,7 +2014,7 @@
           if (ice9) return ice9;
         }
         var c7 = findGear(7);
-        if (c7 && w.lastRoll && w.lastRoll.prevTemp + 2 <= 7) return c7;
+        if (c7 && w.temp - w.lastRoll.delta + 2 <= 7) return c7;
         var ice8 = hasType('WOK_USE_ICE');
         if (ice8 && w.temp - 2 <= 7) return ice8;
         var c8Any = findGear(8, function (a) { return w.temp - a.amount <= 7; });
@@ -2353,14 +2353,14 @@
       }
       if (state.phase === 'PREP_OPTIONAL') {
         return t(
-          '② Step 2/3 (Optional Prep): Click "① Prep" on 1 hand card to trade it for tokens, or click "Skip Prep →".',
-          '② 第2步（可选弃牌备菜）：点手牌【①备菜】换取食材筹码，或点【跳过备菜 →】直接进主行动。'
+          '② Step 2/3 (Optional): On 1 hand card, click "① Prep" to trade it for tokens or "② Gear" to equip it, or skip to Step 3.',
+          '② 第2步（可选）：点手牌【① 备菜】换取食材筹码，或点【② 厨具】装备，也可跳过直接进第 3 步。'
         );
       }
       if (state.phase === 'MAIN_ACTION') {
         return t(
-          '③ Step 3/3 (Main Action): Cook a ready dish (Hand or Open Menu!), Equip Gear (≤2), or Restock!',
-          '③ 第3步（主行动三选一）：直接【🔥开火烹饪】手牌或中央公开菜单名菜、【⚙️装厨具】或【🧺补给】！'
+          '③ Step 3/3 (Main Action): Cook a ready dish (Hand or Open Menu!) or Restock!',
+          '③ 第3步（主行动二选一）：直接【🔥开火烹饪】手牌或中央公开菜单名菜，或【🧺补给】！'
         );
       }
       if (state.phase === 'WOK_COOKING') {
@@ -2781,7 +2781,7 @@
       var p = state.players[viewIdx];
 
       var handCardsHtml = p.hand.length === 0
-        ? '<div class="empty-hand-card">' + t('Hand Empty (0/2) — Move to ①②③⑤⑧ or Restock to draw!', '手牌为空（0/2）—— 停在摸牌档口或选休整补给摸牌！') + '</div>'
+        ? '<div class="empty-hand-card">' + t('Hand Empty (0/2) — Move to any seat except ④, or Restock, to draw!', '手牌为空（0/2）—— 停在摸牌档口或选休整补给摸牌！') + '</div>'
         : p.hand.map(function (cid) { return renderDishCard(cid, 'hand'); }).join('');
 
       // Contextual phase action dock
