@@ -2901,6 +2901,7 @@
   // =========================================================================
   var CRM_LS_KEY = 'craftleaf_invoice_crm_v1';
   var DRAFT_LS_KEY = 'craftleaf_invoice_draft_v1';
+  var HELD_LS_KEY = 'craftleaf_invoice_draft_prev_v1';
 
   var crmData = {
     clients: [
@@ -3087,10 +3088,91 @@
     });
   }
 
-  function saveDraft() {
+  // #31: an untouched sample is never saved, and the invoice that a template, a
+  // reopened entry or imported hours replaced is held until the user takes it back.
+  var defaultDoc = JSON.parse(JSON.stringify(state.doc));
+  var pristineDoc = null; // JSON of the sample on screen while nobody has edited it
+  var heldDoc = null;
+  var heldStored = false;
+
+  function isUserDoc(doc) {
+    if (['invNumber', 'logoDataUrl', 'accentColor'].some(function (k) { return doc[k] !== defaultDoc[k]; })) return true;
+    return !Object.keys(TEMPLATES).some(function (k) {
+      var t = TEMPLATES[k];
+      return ['docType', 'docLang', 'currency', 'taxLabel', 'taxRate', 'discountType', 'discountValue', 'terms', 'senderName', 'senderDetails', 'clientName', 'clientDetails', 'paymentInfo', 'notes'].every(function (f) { return doc[f] === t[f]; }) &&
+        doc.amountPaid === (t.amountPaidOverride || 0) &&
+        doc.items.length === t.items.length &&
+        t.items.every(function (it, i) { return doc.items[i].desc === it.desc && doc.items[i].qty === it.qty && doc.items[i].rate === it.rate; });
+    });
+  }
+
+  function readStoredDoc(key) {
     try {
-      localStorage.setItem(DRAFT_LS_KEY, JSON.stringify(state.doc));
+      var parsed = JSON.parse(localStorage.getItem(key) || 'null');
+      if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) return Object.assign({}, defaultDoc, parsed);
     } catch (_e) {}
+    return null;
+  }
+
+  function holdDoc(doc) {
+    if (!isUserDoc(doc)) return;
+    heldDoc = JSON.parse(JSON.stringify(doc));
+    heldStored = false;
+  }
+
+  function storeHeldDoc() {
+    try {
+      localStorage.setItem(HELD_LS_KEY, JSON.stringify(heldDoc));
+      return true;
+    } catch (_e) { return false; }
+  }
+
+  function saveDraft() {
+    var raw = JSON.stringify(state.doc);
+    if (raw === pristineDoc) return;
+    pristineDoc = null;
+    // The stored draft may be the only copy of the held invoice: keep that one first.
+    if (heldDoc && !heldStored) heldStored = storeHeldDoc();
+    if (heldDoc && !heldStored) return;
+    try {
+      localStorage.setItem(DRAFT_LS_KEY, raw);
+    } catch (_e) {}
+  }
+
+  function restoreHeldDoc() {
+    var back = heldDoc;
+    if (!back) return;
+    heldDoc = null;
+    holdDoc(state.doc);
+    if (!heldDoc) {
+      try { localStorage.removeItem(HELD_LS_KEY); } catch (_e) {}
+    }
+    state.doc = back;
+    pristineDoc = null;
+    state.previewMode = 'invoice';
+    syncInputsFromDoc();
+    updateInvoicePreview();
+  }
+
+  function discardHeldDoc() {
+    try {
+      localStorage.removeItem(HELD_LS_KEY);
+      if (pristineDoc) localStorage.removeItem(DRAFT_LS_KEY);
+    } catch (_e) {}
+    heldDoc = null;
+    renderHeldDocBar();
+  }
+
+  function renderHeldDocBar() {
+    var bar = $('heldDocBar');
+    if (!bar) return;
+    bar.style.display = heldDoc ? '' : 'none';
+    if (!heldDoc) return;
+    var zh = state.lang === 'zh';
+    var who = [heldDoc.invNumber, heldDoc.clientName].filter(Boolean).join(' · ');
+    $('heldDocText').textContent = zh ? '你之前填写的发票已保留：' + who : 'Your earlier invoice is kept: ' + who;
+    $('heldDocRestoreBtn').textContent = zh ? '换回之前的发票' : 'Bring it back';
+    $('heldDocDiscardBtn').textContent = zh ? '删除它' : 'Delete it';
   }
 
   function syncInputsFromDoc() {
@@ -4060,6 +4142,7 @@
       '</div>';
 
     saveDraft();
+    renderHeldDocBar();
   }
 
   function syncStatementControls() {
@@ -4559,6 +4642,7 @@
         loadB.addEventListener('click', function () {
           if (!isPro()) { openUnlockModal(); return; }
           if (entry.snapshot) {
+            holdDoc(state.doc);
             state.doc = docFromLedgerEntry(entry);
             syncInputsFromDoc();
             updateInvoicePreview();
@@ -4875,17 +4959,16 @@
 
     applyTemplateToDoc(state.templateKey);
 
-    // Restore user draft if no explicit ?template= deep-link override
-    if (!hasUrlTemplate) {
-      try {
-        var rawDraft = localStorage.getItem(DRAFT_LS_KEY);
-        if (rawDraft) {
-          var parsed = JSON.parse(rawDraft);
-          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
-            state.doc = Object.assign(state.doc, parsed);
-          }
-        }
-      } catch (_e2) {}
+    pristineDoc = JSON.stringify(state.doc);
+
+    heldDoc = readStoredDoc(HELD_LS_KEY);
+    heldStored = !!heldDoc;
+    var savedDoc = readStoredDoc(DRAFT_LS_KEY);
+    if (savedDoc && !hasUrlTemplate) {
+      state.doc = savedDoc;
+      pristineDoc = null;
+    } else if (savedDoc) {
+      holdDoc(savedDoc);
     }
 
     // Bind events
@@ -4896,10 +4979,17 @@
     });
 
     $('templateSelect').addEventListener('change', function (e) {
+      holdDoc(state.doc);
       applyTemplateToDoc(e.target.value);
+      pristineDoc = JSON.stringify(state.doc);
       syncInputsFromDoc();
       updateInvoicePreview();
     });
+
+    if ($('heldDocBar')) {
+      $('heldDocRestoreBtn').addEventListener('click', restoreHeldDoc);
+      $('heldDocDiscardBtn').addEventListener('click', discardHeldDoc);
+    }
 
     $('paperSelect').addEventListener('change', function (e) {
       state.paper = e.target.value === 'letter' ? 'letter' : 'a4';
@@ -5213,6 +5303,7 @@
           return;
         }
         var defaultRate = (state.doc.items[0] && Number(state.doc.items[0].rate)) || 150;
+        holdDoc(state.doc);
         state.doc.clientName = res.clientName;
         state.doc.items = res.unbilledRows.map(function (r) {
           return {
