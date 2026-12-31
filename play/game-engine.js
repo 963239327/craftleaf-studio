@@ -435,6 +435,12 @@
     return pIdx === 0 ? '🔴 Crimson Chef (P1)' : '🔵 Cordon Chef (P2)';
   }
 
+  // "🔴 You win" but "🔵 Sous-Chef AI wins": pick the wording that agrees with the English label
+  function chefSaysEn(state, pIdx, youWords, otherWords) {
+    var isYou = state.mode === '1p' && pIdx === 0;
+    return chefLabelEn(state, pIdx) + ' ' + (isYou ? youWords : otherWords);
+  }
+
   function chefLabelZh(state, pIdx) {
     if (state.mode === '1p') return pIdx === 0 ? '🔴 你(赤焰)' : '🔵 AI副厨';
     return pIdx === 0 ? '🔴 P1赤焰大厨' : '🔵 P2蓝带主厨';
@@ -559,7 +565,7 @@
     if (opp.seat === seatIdx) {
       addLog(
         state,
-        '💥 Bump at Seat ' + RONDEL_SEATS[seatIdx].num + '! ' + chefLabelEn(state, oppIdx) + ' gets a free bonus draw.',
+        '💥 Bump at Seat ' + RONDEL_SEATS[seatIdx].num + '! ' + chefSaysEn(state, oppIdx, 'get', 'gets') + ' a free bonus draw.',
         '💥 同格挤位（' + RONDEL_SEATS[seatIdx].num + '）！' + chefLabelZh(state, oppIdx) + ' 获得免费摸 1 张牌。',
         'accent'
       );
@@ -635,7 +641,7 @@
 
     var winBannerEn = state.winner === 'tie'
       ? '🏆 Game Over! ' + state.winReasonEn
-      : '🏆 ' + chefLabelEn(state, state.winner) + ' wins! (' + state.winReasonEn + ')';
+      : '🏆 ' + chefSaysEn(state, state.winner, 'win', 'wins') + '! (' + state.winReasonEn + ')';
     var winBannerZh = state.winner === 'tie'
       ? '🏆 对局结束！' + state.winReasonZh
       : '🏆 ' + chefLabelZh(state, state.winner) + ' 获胜！（' + state.winReasonZh + '）';
@@ -724,7 +730,7 @@
         mover.seat = (mover.seat + 1) % 8;
         addLog(
           state,
-          '🚶 Kamameshi bonus: ' + chefLabelEn(state, eff.player) + ' advances 1↻ step to ' + RONDEL_SEATS[mover.seat].num + ' ' + RONDEL_SEATS[mover.seat].nameEn + ' (no stop/jostle trigger).',
+          '🚶 Kamameshi bonus: ' + chefSaysEn(state, eff.player, 'advance', 'advances') + ' 1↻ step to ' + RONDEL_SEATS[mover.seat].num + ' ' + RONDEL_SEATS[mover.seat].nameEn + ' (no stop/jostle trigger).',
           '🚶 松茸釜饭特效：' + chefLabelZh(state, eff.player) + ' 顺时针进1步至 ' + RONDEL_SEATS[mover.seat].num + RONDEL_SEATS[mover.seat].nameZh + '（不触发格效与挤位）。',
           'accent'
         );
@@ -936,6 +942,12 @@
   /* ==========================================================================
    * 6. APPLY ACTION (Central Validated Reducer)
    * ========================================================================== */
+  // Heat moves only by the change in the roll, so cooling used since that roll still counts (BoardGames#168)
+  function changeLastRoll(w, delta) {
+    w.temp = Math.max(2, w.temp + delta - w.lastRoll.delta);
+    w.lastRoll.delta = delta;
+  }
+
   function finishWokCooking(state, outcome) {
     // outcome: 'plate' | 'bust'
     var w = state.wok;
@@ -1111,7 +1123,7 @@
           state.prompt = null;
           addLog(
             state,
-            chefLabelEn(state, pr.player) + ' kept their 2-card hand.',
+            chefSaysEn(state, pr.player, 'kept your', 'kept their') + ' 2-card hand.',
             chefLabelZh(state, pr.player) + ' 选择保留当前 2 张手牌。',
             'muted'
           );
@@ -1438,7 +1450,7 @@
           temp: startTemp,
           usedGears: usedGears,
           borrowedOpponentGear: borrowedOpponentGear,
-          lastRoll: { type: 'blazing', face: firstFace, delta: firstFace, prevTemp: 1 },
+          lastRoll: { type: 'blazing', face: firstFace, delta: firstFace },
           rolls: [{ labelEn: '1st Blazing', labelZh: '首投猛火', face: firstFace, delta: firstFace, tempAfter: startTemp }]
         };
 
@@ -1472,7 +1484,7 @@
         var bFace = state.rng.rollD6();
         var prevT = w.temp;
         w.temp = prevT + bFace;
-        w.lastRoll = { type: 'blazing', face: bFace, delta: bFace, prevTemp: prevT };
+        w.lastRoll = { type: 'blazing', face: bFace, delta: bFace };
         w.rolls.push({ labelEn: 'Blazing', labelZh: '猛火追投', face: bFace, delta: bFace, tempAfter: w.temp });
         addLog(
           state,
@@ -1489,7 +1501,7 @@
         var sDelta = sFace <= 3 ? 1 : 2;
         var prevSim = w.temp;
         w.temp = prevSim + sDelta;
-        w.lastRoll = { type: 'simmer', face: sFace, delta: sDelta, prevTemp: prevSim };
+        w.lastRoll = { type: 'simmer', face: sFace, delta: sDelta };
         w.rolls.push({ labelEn: 'Simmer (-1🧂)', labelZh: '小火骰(-1🧂)', face: sFace, delta: sDelta, tempAfter: w.temp });
         addLog(
           state,
@@ -1539,16 +1551,13 @@
           var kFace = state.rng.rollD6();
           var kDelta = kFace <= 3 ? 1 : 2;
           w.temp = oldT + kDelta;
-          w.lastRoll = { type: 'simmer', face: kFace, delta: kDelta, prevTemp: oldT };
+          w.lastRoll = { type: 'simmer', face: kFace, delta: kDelta };
         } else if (gid === 4 && w.lastRoll) {
           w.usedGears[4] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
-          var baseT = w.lastRoll.prevTemp;
-          var rType = w.lastRoll.type;
           var rFace = state.rng.rollD6();
-          var rDelta = rType === 'simmer' ? (rFace <= 3 ? 1 : 2) : rFace;
-          w.temp = baseT + rDelta;
-          w.lastRoll = { type: rType, face: rFace, delta: rDelta, prevTemp: baseT };
+          changeLastRoll(w, w.lastRoll.type === 'simmer' ? (rFace <= 3 ? 1 : 2) : rFace);
+          w.lastRoll.face = rFace;
         } else if (gid === 6 && (w.temp === 4 || w.temp === 6)) {
           w.usedGears[6] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
@@ -1557,8 +1566,7 @@
         } else if (gid === 7 && w.lastRoll && (w.lastRoll.face === 1 || w.lastRoll.face === 6) && w.lastRoll.delta !== 2) {
           w.usedGears[7] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
-          w.temp = w.lastRoll.prevTemp + 2;
-          w.lastRoll.delta = 2;
+          changeLastRoll(w, 2);
         } else if (gid === 8 && w.lastRoll && w.temp >= 3) {
           var coolAmt = action.amount === 2 ? 2 : 1;
           w.usedGears[8] = true;
@@ -1572,9 +1580,7 @@
           var adj = action.adj === -1 ? -1 : 1;
           w.usedGears[12] = true;
           if (borrowsIt) w.borrowedOpponentGear = true;
-          var adjDelta = w.lastRoll.delta + adj;
-          w.temp = Math.max(2, w.lastRoll.prevTemp + adjDelta);
-          w.lastRoll.delta = adjDelta;
+          changeLastRoll(w, w.lastRoll.delta + adj);
         } else {
           return state;
         }
@@ -2008,7 +2014,7 @@
           if (ice9) return ice9;
         }
         var c7 = findGear(7);
-        if (c7 && w.lastRoll && w.lastRoll.prevTemp + 2 <= 7) return c7;
+        if (c7 && w.temp - w.lastRoll.delta + 2 <= 7) return c7;
         var ice8 = hasType('WOK_USE_ICE');
         if (ice8 && w.temp - 2 <= 7) return ice8;
         var c8Any = findGear(8, function (a) { return w.temp - a.amount <= 7; });
@@ -2206,8 +2212,8 @@
    * ========================================================================== */
   var TRILOGY_SVGS = {
     starChef: '<svg viewBox="0 0 160 110" width="100%" height="100%"><rect x="2" y="2" width="156" height="106" rx="12" fill="#fffbeb" stroke="#78350f" stroke-width="3"/><rect x="10" y="10" width="140" height="22" rx="6" fill="#e11d48"/><text x="80" y="25" text-anchor="middle" fill="#fff" font-size="10.2" font-weight="800">STAR CHEF SHOWDOWN</text><circle cx="44" cy="65" r="23" fill="#ffe4e6" stroke="#1c1917" stroke-width="2"/><path d="M28 63 C30 77, 58 77, 60 63 Z" fill="#475569" stroke="#1c1917" stroke-width="2"/><rect x="76" y="42" width="72" height="18" rx="4" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/><text x="112" y="54" text-anchor="middle" fill="#78350f" font-size="7.8" font-weight="800">5°–7° WOK HEI!</text><rect x="76" y="66" width="72" height="28" rx="4" fill="#fff" stroke="#1c1917" stroke-width="1.5"/><text x="112" y="79" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">8-Seat Rondel</text><text x="112" y="90" text-anchor="middle" fill="#be123c" font-size="8.2" font-weight="700">3-Sheet PnP</text></svg>',
-    woodland: '<svg viewBox="0 0 160 110" width="100%" height="100%"><rect x="2" y="2" width="156" height="106" rx="12" fill="#f0fdf4" stroke="#14532d" stroke-width="3"/><rect x="10" y="10" width="140" height="22" rx="6" fill="#15803d"/><text x="80" y="25" text-anchor="middle" fill="#fff" font-size="10.2" font-weight="800">WOODLAND SEASONS</text><circle cx="44" cy="65" r="23" fill="#dcfce7" stroke="#14532d" stroke-width="2"/><polygon points="44,44 29,69 59,69" fill="#16a34a" stroke="#14532d" stroke-width="1.8"/><rect x="41" y="69" width="6" height="10" fill="#78350f"/><rect x="76" y="42" width="72" height="18" rx="4" fill="#fef9c3" stroke="#15803d" stroke-width="1.5"/><text x="112" y="54" text-anchor="middle" fill="#14532d" font-size="7.4" font-weight="800">4 SEASONS WHEEL</text><rect x="76" y="66" width="72" height="28" rx="4" fill="#fff" stroke="#14532d" stroke-width="1.5"/><text x="112" y="79" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">Cozy Critters</text><text x="112" y="90" text-anchor="middle" fill="#15803d" font-size="8.2" font-weight="700">3-Sheet PnP</text></svg>',
-    cloudspire: '<svg viewBox="0 0 160 110" width="100%" height="100%"><rect x="2" y="2" width="156" height="106" rx="12" fill="#faf5ff" stroke="#4c1d95" stroke-width="3"/><rect x="10" y="10" width="140" height="22" rx="6" fill="#6d28d9"/><text x="80" y="25" text-anchor="middle" fill="#fff" font-size="10.2" font-weight="800">CLOUDSPIRE ALCHEMY</text><circle cx="44" cy="65" r="23" fill="#ede9fe" stroke="#4c1d95" stroke-width="2"/><path d="M38 47 L50 47 L48 57 L57 75 L31 75 L40 57 Z" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.8"/><rect x="76" y="42" width="72" height="18" rx="4" fill="#e0e7ff" stroke="#4c1d95" stroke-width="1.5"/><text x="112" y="54" text-anchor="middle" fill="#4c1d95" font-size="7.4" font-weight="800">MANA TRANSMUTE</text><rect x="76" y="66" width="72" height="28" rx="4" fill="#fff" stroke="#4c1d95" stroke-width="1.5"/><text x="112" y="79" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">Sky-Tower Duel</text><text x="112" y="90" text-anchor="middle" fill="#6d28d9" font-size="8.2" font-weight="700">3-Sheet PnP</text></svg>'
+    woodland: '<svg viewBox="0 0 160 110" width="100%" height="100%"><rect x="2" y="2" width="156" height="106" rx="12" fill="#f0fdf4" stroke="#14532d" stroke-width="3"/><rect x="10" y="10" width="140" height="22" rx="6" fill="#15803d"/><text x="80" y="25" text-anchor="middle" fill="#fff" font-size="10.2" font-weight="800">WOODLAND SEASONS</text><circle cx="44" cy="65" r="23" fill="#dcfce7" stroke="#14532d" stroke-width="2"/><polygon points="44,44 29,69 59,69" fill="#16a34a" stroke="#14532d" stroke-width="1.8"/><rect x="41" y="69" width="6" height="10" fill="#78350f"/><rect x="76" y="42" width="72" height="18" rx="4" fill="#fef9c3" stroke="#15803d" stroke-width="1.5"/><text x="112" y="54" text-anchor="middle" fill="#14532d" font-size="6.6" font-weight="800">4 SEASONS WHEEL</text><rect x="76" y="66" width="72" height="28" rx="4" fill="#fff" stroke="#14532d" stroke-width="1.5"/><text x="112" y="79" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">Cozy Critters</text><text x="112" y="90" text-anchor="middle" fill="#15803d" font-size="8.2" font-weight="700">3-Sheet PnP</text></svg>',
+    cloudspire: '<svg viewBox="0 0 160 110" width="100%" height="100%"><rect x="2" y="2" width="156" height="106" rx="12" fill="#faf5ff" stroke="#4c1d95" stroke-width="3"/><rect x="10" y="10" width="140" height="22" rx="6" fill="#6d28d9"/><text x="80" y="25" text-anchor="middle" fill="#fff" font-size="10.2" font-weight="800">CLOUDSPIRE ALCHEMY</text><circle cx="44" cy="65" r="23" fill="#ede9fe" stroke="#4c1d95" stroke-width="2"/><path d="M38 47 L50 47 L48 57 L57 75 L31 75 L40 57 Z" fill="#8b5cf6" stroke="#4c1d95" stroke-width="1.8"/><rect x="76" y="42" width="72" height="18" rx="4" fill="#e0e7ff" stroke="#4c1d95" stroke-width="1.5"/><text x="112" y="54" text-anchor="middle" fill="#4c1d95" font-size="6.6" font-weight="800">MANA TRANSMUTE</text><rect x="76" y="66" width="72" height="28" rx="4" fill="#fff" stroke="#4c1d95" stroke-width="1.5"/><text x="112" y="79" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">Sky-Tower Duel</text><text x="112" y="90" text-anchor="middle" fill="#6d28d9" font-size="8.2" font-weight="700">3-Sheet PnP</text></svg>'
   };
 
   /* ==========================================================================
@@ -2347,14 +2353,14 @@
       }
       if (state.phase === 'PREP_OPTIONAL') {
         return t(
-          '② Step 2/3 (Optional Prep): Click "① Prep" on 1 hand card to trade it for tokens, or click "Skip Prep →".',
-          '② 第2步（可选弃牌备菜）：点手牌【①备菜】换取食材筹码，或点【跳过备菜 →】直接进主行动。'
+          '② Step 2/3 (Optional): On 1 hand card, click "① Prep" to trade it for tokens or "② Gear" to equip it, or skip to Step 3.',
+          '② 第2步（可选）：点手牌【① 备菜】换取食材筹码，或点【② 厨具】装备，也可跳过直接进第 3 步。'
         );
       }
       if (state.phase === 'MAIN_ACTION') {
         return t(
-          '③ Step 3/3 (Main Action): Cook a ready dish (Hand or Open Menu!), Equip Gear (≤2), or Restock!',
-          '③ 第3步（主行动三选一）：直接【🔥开火烹饪】手牌或中央公开菜单名菜、【⚙️装厨具】或【🧺补给】！'
+          '③ Step 3/3 (Main Action): Cook a ready dish (Hand or Open Menu!) or Restock!',
+          '③ 第3步（主行动二选一）：直接【🔥开火烹饪】手牌或中央公开菜单名菜，或【🧺补给】！'
         );
       }
       if (state.phase === 'WOK_COOKING') {
@@ -2518,7 +2524,7 @@
             '<span class="dish-cuisine-tag">' + cuisine.icon + '</span>' +
           '</div>' +
           '<div class="dish-card-mid">' +
-            '<div class="dish-art" data-inspect-btn="' + c.id + '" title="' + t('Click to zoom card details', '点击放大查看卡牌详情') + '">' + SVG_ICONS[c.art] + '</div>' +
+            '<button type="button" class="dish-art" data-inspect-btn="' + c.id + '" aria-label="' + escapeAttr(t('Card details: ', '卡牌详情：') + c.code + ' ' + t(c.nameEn, c.nameZh)) + '" title="' + t('Click to zoom card details', '点击放大查看卡牌详情') + '">' + SVG_ICONS[c.art] + '</button>' +
             '<div class="dish-meta">' +
               '<div class="dish-recipe-row">' + formatRecipeBadges(c.recipe) +
                 (cookInfo.canCook ? '<span class="ready-dot" title="Ready">✓</span>' : '') +
@@ -2553,10 +2559,10 @@
       } else {
         gearsHtml = p.gears.map(function (gid) {
           var gc = CARD_BY_ID[gid];
-          return '<div class="gear-mini-pill" data-inspect-btn="' + gid + '">' +
+          return '<button type="button" class="gear-mini-pill" data-inspect-btn="' + gid + '" aria-label="' + escapeAttr(t('Gear details: ', '厨具详情：') + t(gc.gearNameEn, gc.gearNameZh) + ' ' + t(gc.gearTagEn, gc.gearTagZh)) + '">' +
             '<span>⚙️ ' + t(gc.gearNameEn, gc.gearNameZh) + '</span>' +
             '<b>' + t(gc.gearTagEn, gc.gearTagZh) + '</b>' +
-          '</div>';
+          '</button>';
         }).join('');
       }
 
@@ -2775,7 +2781,7 @@
       var p = state.players[viewIdx];
 
       var handCardsHtml = p.hand.length === 0
-        ? '<div class="empty-hand-card">' + t('Hand Empty (0/2) — Move to ①②③⑤⑧ or Restock to draw!', '手牌为空（0/2）—— 停在摸牌档口或选休整补给摸牌！') + '</div>'
+        ? '<div class="empty-hand-card">' + t('Hand Empty (0/2) — Move to any seat except ④, or Restock, to draw!', '手牌为空（0/2）—— 停在摸牌档口或选休整补给摸牌！') + '</div>'
         : p.hand.map(function (cid) { return renderDishCard(cid, 'hand'); }).join('');
 
       // Contextual phase action dock
