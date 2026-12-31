@@ -1099,6 +1099,7 @@
 
   function renderAll() {
     applyI18nToDom();
+    state._lastPages = [];
     if (state.workspaceTab === '3d-studio') {
       render3dStudioStage();
     } else if (state.workspaceTab === 'delta') {
@@ -1106,6 +1107,16 @@
     } else {
       renderCardSheetsStage();
     }
+    updatePngButton();
+  }
+
+  /** Standees print or save as PDF only; more than one page downloads as one ZIP. */
+  function updatePngButton() {
+    var btn = $('exportPngBtn');
+    if (!btn) return;
+    btn.style.display = (state.workspaceTab === '3d-studio' && state.sub3dMode === 'standee') ? 'none' : '';
+    var count = (state._lastPages || []).length;
+    if (count > 1) btn.textContent = t('btnExportPng') + (state.lang === 'zh' ? '（' + count + ' 页，ZIP）' : ' (' + count + ' pages, ZIP)');
   }
 
   function requiresProForCurrentExport() {
@@ -1195,47 +1206,117 @@
     return startY + lines.length * lineHeight;
   }
 
-  /**
-   * Export Crisp 300 DPI PNG Sheet directly from 1:1 mm Canvas Math
-   */
-  function export300DpiPng() {
-    if (requiresProForCurrentExport()) {
-      openProModal(true);
-      return;
+  var pngExportRunning = false;
+
+  /** page-03-back.png: sheets in the order they are shown, so a folder sorts the same way. */
+  function sheetPngName(idx, pages) {
+    var width = Math.max(2, String(pages.length).length);
+    return 'page-' + String(idx + 1).padStart(width, '0') + '-' + pages[idx].side + '.png';
+  }
+
+  function crc32(bytes) {
+    var crc = -1;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var b = 0; b < 8; b++) crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
     }
+    return (crc ^ -1) >>> 0;
+  }
 
-    if (state.workspaceTab === '3d-studio' && state.sub3dMode === 'tuckbox' && state._lastTuckSvg && state._lastTuckGeom) {
-      var geom = state._lastTuckGeom;
-      var svgBlob = new Blob([state._lastTuckSvg], { type: 'image/svg+xml;charset=utf-8' });
-      var url = URL.createObjectURL(svgBlob);
-      var img = new Image();
-      img.onload = function () {
-        var cw = Math.round(geom.sheetWMm * CardSheetCore.PX_PER_MM_300);
-        var ch = Math.round(geom.sheetHMm * CardSheetCore.PX_PER_MM_300);
-        var cv = document.createElement('canvas');
-        cv.width = cw;
-        cv.height = ch;
-        var ctx = cv.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.drawImage(img, 0, 0, cw, ch);
-        URL.revokeObjectURL(url);
-        downloadCanvasPng(cv, 'cardsheet-tuckbox-' + geom.paperId + '-300dpi.png');
-      };
-      img.src = url;
-      return;
+  /** A ZIP without compression (PNGs are already compressed). Names must be ASCII. */
+  function zipStore(files, date) {
+    var time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
+    var day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+    var total = files.reduce(function (sum, f) { return sum + 76 + 2 * f.name.length + f.bytes.length; }, 22);
+    var out = new Uint8Array(total);
+    var view = new DataView(out.buffer);
+    var pos = 0;
+    function u16(v) { view.setUint16(pos, v, true); pos += 2; }
+    function u32(v) { view.setUint32(pos, v, true); pos += 4; }
+    function name(n) { for (var i = 0; i < n.length; i++) out[pos++] = n.charCodeAt(i); }
+    function fields(f) {
+      u16(20); u16(0); u16(0); u16(time); u16(day); u32(f.crc); u32(f.bytes.length); u32(f.bytes.length); u16(f.name.length); u16(0);
     }
+    var entries = files.map(function (f) {
+      var entry = { name: f.name, bytes: f.bytes, crc: crc32(f.bytes), offset: pos };
+      u32(0x04034b50); fields(entry); name(f.name);
+      out.set(f.bytes, pos); pos += f.bytes.length;
+      return entry;
+    });
+    var dirStart = pos;
+    entries.forEach(function (e) {
+      u32(0x02014b50); u16(20); fields(e); u16(0); u16(0); u16(0); u32(0); u32(e.offset); name(e.name);
+    });
+    var dirSize = pos - dirStart;
+    u32(0x06054b50); u16(0); u16(0); u16(entries.length); u16(entries.length); u32(dirSize); u32(dirStart); u16(0);
+    return out;
+  }
 
-    if (state.workspaceTab === '3d-studio') {
-      window.print();
-      return;
+  /** Loads each art image once; an image that cannot load is left out and its card is drawn as text. */
+  function loadSheetImages(pages) {
+    var images = {};
+    pages.forEach(function (page) {
+      page.slots.forEach(function (slot) {
+        var src = page.side === 'front' ? slot.card.frontImg : slot.card.backImg;
+        if (src) images[src] = null;
+      });
+    });
+    return Promise.all(Object.keys(images).map(function (src) {
+      return new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { images[src] = img; resolve(); };
+        img.onerror = function () { resolve(); };
+        img.src = src;
+      });
+    })).then(function () { return images; });
+  }
+
+  function canvasPngBytes(canvas) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        // Frees this sheet (about 35 MB) before the next one is drawn.
+        canvas.width = canvas.height = 0;
+        if (!blob) reject(new Error('no PNG'));
+        else blob.arrayBuffer().then(function (buf) { resolve(new Uint8Array(buf)); }, reject);
+      }, 'image/png');
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+
+  function drawCrestBack(ctx, x, y, w, h, pxMm, lowInk) {
+    var edge = (lowInk ? 0.6 : 1.6) * pxMm;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, w, h);
+    if (lowInk) {
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 0.2 * pxMm;
+      ctx.strokeRect(x + edge / 2, y + edge / 2, w - edge, h - edge);
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + edge, y + edge, w - edge * 2, h - edge * 2);
     }
+    var px = Math.max(24, Math.min(w, h) * 0.072) * (state.fontScale / 100.0);
+    ctx.fillStyle = lowInk ? '#0f172a' : '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = Math.round(px * 1.8) + 'px -apple-system, sans-serif';
+    ctx.fillText('✦', x + w / 2, y + h / 2 - px * 1.1);
+    ctx.font = '800 ' + Math.round(px * 0.92) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+    wrapCanvasText(ctx, state.crestText || 'CRAFTLEAF', x + w / 2, y + h / 2 + px * 0.9, w * 0.8, px * 1.2, 3);
+  }
 
-    var grid = state._lastGrid;
-    var pages = state._lastPages || [];
-    if (!grid || !pages.length) return;
-
-    var page = pages[0];
+  /** Draws one sheet (front or back) at 300 DPI. `images` maps an art URL to its loaded image. */
+  function drawSheetCanvas(page, grid, images) {
     var pxMm = CardSheetCore.PX_PER_MM_300;
     var cw = Math.round(grid.paperWMm * pxMm);
     var ch = Math.round(grid.paperHMm * pxMm);
@@ -1247,7 +1328,6 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, cw, ch);
 
-    // Draw each card slot on Page 1
     for (var i = 0; i < page.slots.length; i++) {
       var sl = page.slots[i];
       var card = sl.card;
@@ -1263,9 +1343,13 @@
         ctx.translate(-(tx + tw / 2), -(ty + th / 2));
       }
 
-      var imgEl = page.side === 'front' ? card.frontImgEl : card.backImgEl;
-      if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      var isBack = page.side === 'back';
+      var backStyle = state.workspaceTab === 'delta' ? 'def' : state.backStyle;
+      var imgEl = images[isBack ? card.backImg : card.frontImg];
+      if (imgEl) {
         ctx.drawImage(imgEl, sl.cellXMm * pxMm, sl.cellYMm * pxMm, grid.cellWMm * pxMm, grid.cellHMm * pxMm);
+      } else if (isBack && (backStyle === 'crest' || backStyle === 'low-ink' || (!card.back && state.inputMode === 'image'))) {
+        drawCrestBack(ctx, tx, ty, tw, th, pxMm, backStyle === 'low-ink');
       } else {
         // Vector-crisp canvas flashcard / game card render
         ctx.fillStyle = state.theme === 'parchment' ? '#fffbeb' : '#ffffff';
@@ -1281,12 +1365,13 @@
         var padY = th * 0.08;
         var basePx = Math.max(24, Math.min(tw, th) * 0.072) * (state.fontScale / 100.0);
 
-        if (card.tag) {
+        var tagStr = isBack ? card.front : card.tag;
+        if (tagStr) {
           ctx.fillStyle = '#475569';
           ctx.font = '700 ' + Math.round(basePx * 0.62) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
-          ctx.fillText(card.tag.slice(0, 26), tx + padX, ty + padY);
+          ctx.fillText(tagStr.slice(0, 26), tx + padX, ty + padY);
         }
         if (card.icon) {
           ctx.font = Math.round(basePx * 1.15) + 'px -apple-system, "Apple Color Emoji", sans-serif';
@@ -1298,9 +1383,9 @@
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        var bodyStr = page.side === 'front' ? card.front : (card.back || state.crestText);
-        ctx.font = (page.side === 'front' ? '800 ' : '600 ') + Math.round(basePx) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
-        wrapCanvasText(ctx, bodyStr, tx + tw / 2, ty + th * 0.50, tw - padX * 2.2, basePx * 1.32, 5);
+        var bodyStr = isBack ? (card.back || '—') : card.front;
+        ctx.font = (isBack ? '600 ' : '800 ') + Math.round(basePx) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        wrapCanvasText(ctx, bodyStr, tx + tw / 2, ty + th * 0.50, tw - padX * 2.2, basePx * 1.32, isBack ? 9 : 5);
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 ' + Math.round(basePx * 0.52) + 'px -apple-system, sans-serif';
@@ -1309,6 +1394,22 @@
         ctx.fillText('#' + (card.index + 1) + ' · ' + grid.cardWMm + '×' + grid.cardHMm + 'mm', tx + padX, ty + th - padY * 0.65);
       }
       ctx.restore();
+    }
+
+    // Same light-hold alignment target as the preview and the PDF
+    var target = page.calibrationCrosshair;
+    if (target && (state.includeBacks || state.workspaceTab === 'delta') && grid.originYMm >= 6.5) {
+      var cxPx = target.xMm * pxMm;
+      var cyPx = target.yMm * pxMm;
+      ctx.strokeStyle = page.side === 'back' ? '#6d28d9' : '#0f172a';
+      ctx.lineWidth = Math.max(2, 0.22 * pxMm);
+      ctx.beginPath();
+      ctx.arc(cxPx, cyPx, 1.8 * pxMm, 0, Math.PI * 2);
+      ctx.moveTo(cxPx - 3.2 * pxMm, cyPx);
+      ctx.lineTo(cxPx + 3.2 * pxMm, cyPx);
+      ctx.moveTo(cxPx, cyPx - 2.6 * pxMm);
+      ctx.lineTo(cxPx, cyPx + 2.6 * pxMm);
+      ctx.stroke();
     }
 
     // Draw Guillotine Cut Marks at 300 DPI
@@ -1342,7 +1443,66 @@
       }
     }
 
-    downloadCanvasPng(canvas, 'cardsheet-' + grid.paperId + '-' + grid.presetId + '-300dpi.png');
+    return canvas;
+  }
+
+  /**
+   * Export Crisp 300 DPI PNG Sheet directly from 1:1 mm Canvas Math
+   */
+  function export300DpiPng() {
+    if (requiresProForCurrentExport()) {
+      openProModal(true);
+      return;
+    }
+
+    if (state.workspaceTab === '3d-studio' && state.sub3dMode === 'tuckbox' && state._lastTuckSvg && state._lastTuckGeom) {
+      var geom = state._lastTuckGeom;
+      var svgBlob = new Blob([state._lastTuckSvg], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(svgBlob);
+      var img = new Image();
+      img.onload = function () {
+        var cw = Math.round(geom.sheetWMm * CardSheetCore.PX_PER_MM_300);
+        var ch = Math.round(geom.sheetHMm * CardSheetCore.PX_PER_MM_300);
+        var cv = document.createElement('canvas');
+        cv.width = cw;
+        cv.height = ch;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        downloadCanvasPng(cv, 'cardsheet-tuckbox-' + geom.paperId + '-300dpi.png');
+      };
+      img.src = url;
+      return;
+    }
+
+    if (state.workspaceTab === '3d-studio') return;
+
+    var grid = state._lastGrid;
+    var pages = state._lastPages || [];
+    if (!grid || !pages.length || pngExportRunning) return;
+
+    var baseName = 'cardsheet-' + grid.paperId + '-' + grid.presetId + '-300dpi';
+    pngExportRunning = true;
+    loadSheetImages(pages).then(function (images) {
+      if (pages.length === 1) {
+        downloadCanvasPng(drawSheetCanvas(pages[0], grid, images), baseName + '.png');
+        return null;
+      }
+      var files = [];
+      return pages.reduce(function (chain, page, idx) {
+        return chain.then(function () {
+          return canvasPngBytes(drawSheetCanvas(page, grid, images));
+        }).then(function (bytes) {
+          files.push({ name: sheetPngName(idx, pages), bytes: bytes });
+        });
+      }, Promise.resolve()).then(function () {
+        downloadBlob(new Blob([zipStore(files, new Date())], { type: 'application/zip' }), baseName + '.zip');
+      });
+    }).catch(function () {
+      alert(state.lang === 'zh' ? 'PNG 导出失败，没有下载任何文件。请改用“矢量打印 / 导出 PDF”。' : 'The PNG export failed and nothing was downloaded. Please use Print / Save Vector PDF instead.');
+    }).then(function () { pngExportRunning = false; });
   }
 
   function downloadCanvasPng(canvas, filename) {
