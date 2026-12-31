@@ -435,6 +435,12 @@
     return pIdx === 0 ? '🔴 Crimson Chef (P1)' : '🔵 Cordon Chef (P2)';
   }
 
+  // "🔴 You win" but "🔵 Sous-Chef AI wins": pick the wording that agrees with the English label
+  function chefSaysEn(state, pIdx, youWords, otherWords) {
+    var isYou = state.mode === '1p' && pIdx === 0;
+    return chefLabelEn(state, pIdx) + ' ' + (isYou ? youWords : otherWords);
+  }
+
   function chefLabelZh(state, pIdx) {
     if (state.mode === '1p') return pIdx === 0 ? '🔴 你(赤焰)' : '🔵 AI副厨';
     return pIdx === 0 ? '🔴 P1赤焰大厨' : '🔵 P2蓝带主厨';
@@ -559,7 +565,7 @@
     if (opp.seat === seatIdx) {
       addLog(
         state,
-        '💥 Bump at Seat ' + RONDEL_SEATS[seatIdx].num + '! ' + chefLabelEn(state, oppIdx) + ' gets a free bonus draw.',
+        '💥 Bump at Seat ' + RONDEL_SEATS[seatIdx].num + '! ' + chefSaysEn(state, oppIdx, 'get', 'gets') + ' a free bonus draw.',
         '💥 同格挤位（' + RONDEL_SEATS[seatIdx].num + '）！' + chefLabelZh(state, oppIdx) + ' 获得免费摸 1 张牌。',
         'accent'
       );
@@ -635,7 +641,7 @@
 
     var winBannerEn = state.winner === 'tie'
       ? '🏆 Game Over! ' + state.winReasonEn
-      : '🏆 ' + chefLabelEn(state, state.winner) + ' wins! (' + state.winReasonEn + ')';
+      : '🏆 ' + chefSaysEn(state, state.winner, 'win', 'wins') + '! (' + state.winReasonEn + ')';
     var winBannerZh = state.winner === 'tie'
       ? '🏆 对局结束！' + state.winReasonZh
       : '🏆 ' + chefLabelZh(state, state.winner) + ' 获胜！（' + state.winReasonZh + '）';
@@ -724,7 +730,7 @@
         mover.seat = (mover.seat + 1) % 8;
         addLog(
           state,
-          '🚶 Kamameshi bonus: ' + chefLabelEn(state, eff.player) + ' advances 1↻ step to ' + RONDEL_SEATS[mover.seat].num + ' ' + RONDEL_SEATS[mover.seat].nameEn + ' (no stop/jostle trigger).',
+          '🚶 Kamameshi bonus: ' + chefSaysEn(state, eff.player, 'advance', 'advances') + ' 1↻ step to ' + RONDEL_SEATS[mover.seat].num + ' ' + RONDEL_SEATS[mover.seat].nameEn + ' (no stop/jostle trigger).',
           '🚶 松茸釜饭特效：' + chefLabelZh(state, eff.player) + ' 顺时针进1步至 ' + RONDEL_SEATS[mover.seat].num + RONDEL_SEATS[mover.seat].nameZh + '（不触发格效与挤位）。',
           'accent'
         );
@@ -1111,7 +1117,7 @@
           state.prompt = null;
           addLog(
             state,
-            chefLabelEn(state, pr.player) + ' kept their 2-card hand.',
+            chefSaysEn(state, pr.player, 'kept your', 'kept their') + ' 2-card hand.',
             chefLabelZh(state, pr.player) + ' 选择保留当前 2 张手牌。',
             'muted'
           );
