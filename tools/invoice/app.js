@@ -233,7 +233,7 @@
 
   function amountsKey(data) {
     return JSON.stringify([
-      data.currency, data.discountType, Number(data.discountValue) || 0, Number(data.taxRate) || 0,
+      data.invNumber, data.currency, data.discountType, Number(data.discountValue) || 0, Number(data.taxRate) || 0,
       (data.items || []).map(function (it) { return [Number(it.qty) || 0, Number(it.rate) || 0]; })
     ]);
   }
@@ -285,7 +285,7 @@
     } else {
       issued = null;
     }
-    var balanceDue = issued && Number(issued.amountPaid) === paid
+    var balanceDue = issued && round(issued.amountPaid) === paid
       ? round(issued.balanceDue)
       : Math.max(0, round(total - paid));
 
@@ -304,7 +304,7 @@
 
   /**
    * The document of a ledger entry. An invoice archived under the old rounding keeps the amounts it was issued
-   * with until its items, currency, discount or tax change; the ledger entry itself is never rewritten.
+   * with until its number, items, currency, discount or tax change; the ledger entry itself is never rewritten.
    */
   function docFromLedgerEntry(entry) {
     var doc = JSON.parse(JSON.stringify(entry.snapshot));

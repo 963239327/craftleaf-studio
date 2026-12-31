@@ -68,6 +68,28 @@ test('an invoice archived before the fix reopens with the amounts it was issued 
   assert.deepEqual([edited.subtotal, edited.total, edited.roundingAdjustment], [112, 123, 0]);
 });
 
+test('a fractional yen deposit keeps the balance due it was issued with', () => {
+  const entry = {
+    subtotal: 1015, discount: 0, tax: 0, total: 1015, amountPaid: 507.5, balanceDue: 507.5,
+    snapshot: { currency: 'JPY', discountType: 'percent', discountValue: 0, taxRate: 0, amountPaid: 507.5, items: [{ qty: 1, rate: 1015 }] }
+  };
+  const t = S.calculateTotals(S.docFromLedgerEntry(entry));
+  assert.deepEqual([t.total, t.amountPaid, t.balanceDue], [1015, 508, 508]);
+});
+
+test('changing the discount or tax of an archived invoice uses the new rounding', () => {
+  const doc = S.docFromLedgerEntry(OLD_ENTRY);
+  assert.equal(S.calculateTotals({ ...doc, discountValue: 50 }).total, 56);
+  assert.equal(S.calculateTotals({ ...doc, taxRate: 20 }).total, 122);
+});
+
+test('billing the same work under a new invoice number uses the new rounding', () => {
+  const doc = S.docFromLedgerEntry({ ...OLD_ENTRY, snapshot: { ...OLD_ENTRY.snapshot, invNumber: 'INV-1' } });
+  assert.equal(S.calculateTotals(doc).total, 111);
+  const next = S.calculateTotals({ ...doc, invNumber: 'INV-2' });
+  assert.deepEqual([next.total, next.roundingAdjustment], [112, 0]);
+});
+
 test('an entry the new rounding agrees with reopens unmarked', () => {
   const snapshot = { currency: 'USD', items: [{ qty: 2, rate: 10 }], taxRate: 10, amountPaid: 0 };
   assert.equal(S.docFromLedgerEntry({ subtotal: 20, discount: 0, tax: 2, total: 22, amountPaid: 0, balanceDue: 22, snapshot }).issuedTotals, undefined);
