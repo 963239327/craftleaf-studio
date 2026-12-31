@@ -23,11 +23,14 @@ function visit(disk, search = '', { full = () => false } = {}) {
     document: { readyState: 'complete', documentElement: make(), body: make(), getElementById: $, createElement: make, querySelectorAll: () => [], querySelector: () => null, addEventListener() {} },
   });
   context.window = context;
+  context.CraftLeafSDK = { isUnlocked: () => true };
   vm.runInContext(app, context);
+  const find = (el, text) => (el.textContent === text ? el : el.children.map((c) => find(c, text)).find(Boolean));
   const item = () => $('lineItemsList').children[0].children[0];
   return {
     $, type: (id, v) => $(id).fire('input', v), typeItem: (v) => { item().value = v; item().fire('input'); },
     seen: () => [$('senderNameInput').value, $('clientNameInput').value, item().value],
+    press: (text) => Object.values(els).map((el) => find(el, text)).find(Boolean).fire('click'),
     offered: () => $('heldDocBar').style.display !== 'none',
   };
 }
@@ -96,4 +99,27 @@ test('deleting the kept invoice really removes it', () => {
   link.$('heldDocDiscardBtn').fire('click');
   assert.ok(!link.offered());
   assert.ok(!JSON.stringify(disk).includes('Maple'));
+});
+
+test('opening a ledger invoice keeps the one being written', () => {
+  const snapshot = { currency: 'USD', senderName: 'Maple', clientName: 'Ledger Client', invNumber: 'INV-7', items: [{ desc: 'Old work', qty: 1, rate: 10 }] };
+  const disk = { craftleaf_invoice_crm_v1: JSON.stringify({ clients: [], catalog: [], ledger: [{ id: 'L1', invNumber: 'INV-7', clientName: 'Ledger Client', currency: 'USD', total: 10, balanceDue: 10, status: 'SENT', issueDate: '2026-12-01', dueDate: '2026-12-15', snapshot }] }) };
+  const page = visit(disk);
+  write(page);
+  page.$('crmTabLedger').fire('click');
+  page.press('Load');
+  assert.equal(page.seen()[1], 'Ledger Client');
+  const later = visit(disk);
+  later.$('heldDocRestoreBtn').fire('click');
+  assert.deepEqual(later.seen(), MINE);
+});
+
+test('copying unbilled hours keeps the invoice being written', () => {
+  const disk = {};
+  const page = visit(disk);
+  write(page);
+  page.$('pushUnbilledToInvoiceBtn').fire('click');
+  assert.notEqual(page.seen()[2], MINE[2]);
+  page.$('heldDocRestoreBtn').fire('click');
+  assert.deepEqual(page.seen(), MINE);
 });
