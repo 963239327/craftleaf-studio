@@ -192,6 +192,14 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
         
     <div class="disclaimer">重要声明：本模拟器与科普说明仅供美国个人信用评分机制学习参考，不构成任何金融、信贷或理财建议（Not Financial Advice）。信用卡审批、利率（APR）与押金退还规则均以各发卡银行官方条款为准。</div>
     <script>
+    // Months are named from the statement's month. A bill must be sent at least 21 days before it is due (Reg Z).
+    function creditPlanDates(stmt, due) {
+      const fromMonthEnd = 4 - stmt;
+      return {
+        prepay: stmt > 3 ? '每月 ' + (stmt - 3) + ' 号' : (fromMonthEnd === 1 ? '上月最后一天' : '上月倒数第 ' + fromMonthEnd + ' 天'),
+        due: (due - stmt >= 21 ? '当月 ' : '下月 ') + due + ' 号'
+      };
+    }
     function calcCred() {
       const lim = Math.max(100, parseFloat(document.getElementById('c_limit').value)||500);
       const spent = Math.max(0, parseFloat(document.getElementById('c_spent').value)||0);
@@ -200,7 +208,7 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
       const rawUtil = (spent / lim) * 100;
       const idealBal = Math.max(5, Math.round(lim * 0.05));
       const prepay = Math.max(0, spent - idealBal);
-      const prepayDay = stmt > 3 ? (stmt - 3) : 1;
+      const dates = creditPlanDates(stmt, due);
       const rawEl = document.getElementById('c_raw_util');
       rawEl.textContent = rawUtil.toFixed(1) + '%';
       rawEl.style.color = rawUtil <= 9 ? '#34d399' : (rawUtil <= 29 ? '#fbbf24' : '#f87171');
@@ -208,9 +216,9 @@ footer { border-top: 1px solid var(--border); margin-top: 44px; padding: 28px 0 
       document.getElementById('c_prepay').textContent = '$' + prepay.toFixed(2);
       document.getElementById('c_target_note').textContent = '让出账日上报余额精准落在 ~$' + Math.min(spent, idealBal).toFixed(0) + ' (' + ((Math.min(spent, idealBal)/lim)*100).toFixed(1) + '%)';
       document.getElementById('c_plan').innerHTML =
-        '1️⃣ <strong>每月 ' + prepayDay + ' 号（账单日前 3 天）</strong>：在银行 App 手动提前还款 <strong>$' + prepay.toFixed(2) + '</strong>；<br>' +
+        '1️⃣ <strong>' + dates.prepay + '（账单日前 3 天）</strong>：在银行 App 手动提前还款 <strong>$' + prepay.toFixed(2) + '</strong>；<br>' +
         '2️⃣ <strong>每月 ' + stmt + ' 号（Statement Closing Date）</strong>：银行生成正式账单约 <strong>$' + Math.min(spent, idealBal).toFixed(2) + '</strong>，并向三大信用局上报极健康的低利用率；<br>' +
-        '3️⃣ <strong>下月 ' + due + ' 号（Payment Due Date）</strong>：开启 <em>Autopay Statement Balance</em> 自动扣完剩余的 <strong>$' + Math.min(spent, idealBal).toFixed(2) + '</strong> —— <strong>全年利息 $0.00，信用分稳步起飞！</strong>';
+        '3️⃣ <strong>' + dates.due + '（Payment Due Date，以账单上印的日期为准）</strong>：开启 <em>Autopay Statement Balance</em> 自动扣完剩余的 <strong>$' + Math.min(spent, idealBal).toFixed(2) + '</strong> —— <strong>全年利息 $0.00，信用分稳步起飞！</strong>';
     }
     window.addEventListener('DOMContentLoaded', () => {
       calcCred();
