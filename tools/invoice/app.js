@@ -218,6 +218,13 @@
   /**
    * Pure deterministic invoice math engine (unit-tested in JSC)
    */
+  // The user's calendar date, not UTC: toISOString() is a day off in the US evening and the Chinese morning (#33).
+  function localIsoDate(daysAhead) {
+    var d = new Date();
+    d.setDate(d.getDate() + (daysAhead || 0));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
   function calculateTotals(data) {
     var items = (data && data.items) || [];
     var subtotal = 0;
@@ -1085,7 +1092,7 @@
     if (evalRes.unbilledRows.length === 0) {
       return { ok: false, reason: 'NO_UNBILLED_ROWS', updatedRegister: (registerEntries || []).slice() };
     }
-    var confirmedDate = String(opts.confirmedDate || new Date().toISOString().slice(0, 10)).trim();
+    var confirmedDate = String(opts.confirmedDate || localIsoDate()).trim();
     var nextReg = (Array.isArray(registerEntries) ? registerEntries : []).map(function (r) {
       return {
         entryId: r.entryId,
@@ -2776,6 +2783,7 @@
     CURRENCIES: CURRENCIES,
     TEMPLATES: TEMPLATES,
     resolveTemplateKey: resolveTemplateKey,
+    localIsoDate: localIsoDate,
     calculateTotals: calculateTotals,
     formatMoney: formatMoney,
     toMinorUnits: toMinorUnits,
@@ -2912,8 +2920,8 @@
   // =========================================================================
   // Browser App State & Live Preview Rendering
   // =========================================================================
-  var todayIso = new Date().toISOString().slice(0, 10);
-  var dueIso = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  var todayIso = localIsoDate();
+  var dueIso = localIsoDate(14);
 
   var state = {
     lang: 'en',

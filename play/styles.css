@@ -428,6 +428,10 @@ button, a {
 }
 
 .gear-mini-pill {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -823,6 +827,10 @@ button, a {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   cursor: zoom-in;
 }
 

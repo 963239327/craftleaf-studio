@@ -18,6 +18,8 @@
   var CACHE_PREFIX = 'craftleaf_gumroad_key_v3_';
   var LEGACY_PREFIXES = ['craftleaf_license_', 'craftleaf_license_v2_'];
   var UTM_SESSION_KEY = 'craftleaf_utm_v1';
+  // Listings and posts counted by name (craftleaf-studio#27). Any other ?ref= / utm_source value is never sent.
+  var KNOWN_REFS = ['1c7', 'ruanyf', 'bluesky', 'threads', 'ysg'];
   var GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
   var GUMROAD_PRODUCT_IDS = {
     'craftleaf-all-access': '_ozQI3vwerYovvH_VYeHYw==',
@@ -583,19 +585,34 @@
     return endpoint;
   }
 
-  function trackEvent(eventCode, title) {
+  function sendEvent(path, title) {
     var endpoint = resolveGoatCounterEndpoint();
-    if (!endpoint || !eventCode) return;
+    if (!endpoint) return;
     try {
-      var safeCode = String(eventCode).replace(/[^a-zA-Z0-9/_-]+/g, '-').slice(0, 80);
-      var q = '?p=' + encodeURIComponent('buy-click/' + safeCode) +
+      var q = '?p=' + encodeURIComponent(path) +
         '&e=true' +
-        '&t=' + encodeURIComponent(String(title || safeCode).slice(0, 120)) +
+        '&t=' + encodeURIComponent(String(title).slice(0, 120)) +
         '&rnd=' + String(Date.now());
       var beacon = new Image(1, 1);
       beacon.decoding = 'async';
       beacon.src = endpoint + q;
     } catch (_e) {}
+  }
+
+  function trackEvent(eventCode, title) {
+    if (!eventCode) return;
+    var safeCode = String(eventCode).replace(/[^a-zA-Z0-9/_-]+/g, '-').slice(0, 80);
+    sendEvent('buy-click/' + safeCode, title || safeCode);
+  }
+
+  function knownRef(search) {
+    var params = parseQueryMap(search);
+    var names = [params.ref, params.utm_source];
+    for (var i = 0; i < names.length; i++) {
+      var at = KNOWN_REFS.indexOf(String(names[i] || '').toLowerCase());
+      if (at !== -1) return KNOWN_REFS[at];
+    }
+    return '';
   }
 
   // One URL per page (#152): /x/index.html is counted as /x/, the URL the canonical tag and sitemap use.
@@ -615,6 +632,8 @@
       beacon.decoding = 'async';
       beacon.src = endpoint + q;
     } catch (_e) {}
+    var ref = knownRef(location.search);
+    if (ref) sendEvent('ref/' + ref + '/' + currentPageSlug(), ref);
   }
 
   // Purge any legacy v1/v2 records immediately & trigger background Gumroad re-verification
