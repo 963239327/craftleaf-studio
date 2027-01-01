@@ -1157,11 +1157,11 @@
         <div style="display:flex;flex-direction:column;gap:9px;">
           <a class="btn btn-primary" id="buyProCheckoutBtn" href="https://stardustdemo.gumroad.com/l/pasteshield-pro">
             <span data-lang="en">Get Solo Pro Key ($9) →</span>
-            <span data-lang="zh">获取个人版 Pro 密钥 ($9) →</span>
+            <span data-lang="zh" id="buyProZhLabel">获取个人版 Pro 密钥（$9，美元付款）→</span>
           </a>
           <a class="btn btn-secondary" id="buyTeamCheckoutBtn" href="https://stardustdemo.gumroad.com/l/pasteshield-pro?option=Gd9HmsGpCHtfxz4g5tQLCw==" target="_blank" rel="noopener" style="font-size:13px;padding:9px 14px;border-color:#f59e0b;color:#fcd34d;">
             <span data-lang="en">🏢 Get 5-Seat Team Policy Pack ($29 · Expensable) →</span>
-            <span data-lang="zh">🏢 获取 5 人工程团队策略包 ($29 · 含 .pasteshield.json) →</span>
+            <span data-lang="zh">🏢 获取 5 人工程团队策略包（$29，美元付款 · 含 .pasteshield.json）→</span>
           </a>
           <a class="btn btn-secondary" id="buyAllAccessBtn" href="../../#all-access" style="font-size:13px;padding:9px 14px;">
             <span data-lang="en">Or get Studio All-Access Pass ($19 — unlocks all 8 CraftLeaf Pro tools)</span>
@@ -1265,11 +1265,15 @@
         var heroProBtn = document.getElementById('heroProBtn');
         var buyAllBtn = document.getElementById('buyAllAccessBtn');
         var priceEl = document.getElementById('proPriceDisplay');
+        var buyProZhLabel = document.getElementById('buyProZhLabel');
 
-        if (proCfg.priceUsd && proCfg.priceCny && priceEl) {
-          priceEl.innerHTML = proCfg.priceUsd + ' <span style="font-size:16px;font-weight:600;color:#94a3b8;">/ ' + proCfg.priceCny + '</span>';
+        // Without a CNY checkout the page quotes USD only, and Chinese visitors pay on Gumroad too (pasteshield-secret-sanitizer#199).
+        var cnyProUrl = String(proCfg.checkoutUrlZh || '').trim();
+        if (cnyProUrl && proCfg.priceUsd && proCfg.priceCny) {
+          if (priceEl) priceEl.innerHTML = proCfg.priceUsd + ' <span style="font-size:16px;font-weight:600;color:#94a3b8;">/ ' + proCfg.priceCny + '</span>';
+          if (buyProZhLabel) buyProZhLabel.textContent = '获取个人版 Pro 密钥（' + proCfg.priceCny + '）→';
         }
-        var rawProUrl = currentLang === 'zh' ? String(proCfg.checkoutUrlZh || '').trim() : String(proCfg.checkoutUrlEn || '').trim();
+        var rawProUrl = (currentLang === 'zh' && cnyProUrl) || String(proCfg.checkoutUrlEn || '').trim();
         if (rawProUrl.indexOf('/extensions/pasteshield/#pro') !== -1) {
           rawProUrl = '';
         }
