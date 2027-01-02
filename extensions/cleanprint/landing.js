@@ -64,7 +64,7 @@
     var proMeta = (cfg.products && cfg.products.cleanPrintPro) || {};
     var bundleMeta = (cfg.products && cfg.products.allAccessPass) || {};
 
-    // CNY only with a Chinese checkout (cleanprint#13); without one, Chinese views show the USD price and no USD button (PIS #41, #46).
+    // CNY only with a Chinese checkout (cleanprint#13); without one, Chinese visitors see the USD price and pay on Gumroad (owner, cleanprint-ai-chat-to-pdf#72).
     var proZhUrl = pageState.lang === 'zh' ? String(proMeta.checkoutUrlZh || '').trim() : '';
     var proPriceEl = document.getElementById('lblProPrice');
     if (proPriceEl) {
@@ -73,13 +73,18 @@
 
     var buyProBtn = document.getElementById('btnCheckoutPro');
     if (buyProBtn) {
-      var proUrl = pageState.lang === 'zh' ? proZhUrl : String(proMeta.checkoutUrlEn || '').trim();
+      var proUrl = proZhUrl || String(proMeta.checkoutUrlEn || '').trim();
       if (proUrl) {
         buyProBtn.href = proUrl;
         buyProBtn.style.display = '';
       } else {
         buyProBtn.style.display = 'none';
       }
+    }
+
+    var buyProZhLabel = document.getElementById('lblBuyProZh');
+    if (buyProZhLabel && proZhUrl && proMeta.priceCny) {
+      buyProZhLabel.textContent = '获取 CleanPrint Pro 终身激活码（' + proMeta.priceCny + '）→';
     }
 
     var buyAllBtn = document.getElementById('btnCheckoutAllAccess');
